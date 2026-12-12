@@ -28,10 +28,10 @@ Host selection. It is not a per-host policy or an authentication mechanism.
 | Per-peer connections/second | 8 | 256 |
 | Per-peer burst | 16 | 384 |
 
-Both profiles retain four ordinary workers, at most two running jobs per peer,
-256 peer-table entries and independent service/streaming budgets. The subsequent
-[staged-delivery change](delivery.md) separates header and ready-queue deadlines
-and releases ordinary workers during downstream writes. IPv6 peers share a /64; mapped IPv4 shares its IPv4 key.
+Both profiles use four cooperative workers, 256 peer-table entries and
+independent service and streaming budgets. The [I/O reactor](delivery.md)
+separates header and ready-queue deadlines and releases ordinary workers
+during downstream writes. IPv6 peers share a /64. Mapped IPv4 shares its IPv4 key.
 Forwarded headers never select an admission identity. The larger queue stores
 owned sockets/permits and bounded collected heads, not parsed request bodies.
 It does not create a thread per connection or promise completion before each
@@ -42,8 +42,8 @@ The larger peer burst accommodates a reviewed 24-client cold-asset workload;
 it also permits a larger unauthenticated burst. Select it only after assessing
 the deployment. It is not a guarantee of 24 users for every application, network,
 storage device or workload. Distributed floods can still consume global budgets.
-The scheduler leaves workers available to other peers, including CA validation;
-that is not an availability guarantee under arbitrary load.
+The per-peer admission cap leaves room for other peers, including CA validators.
+It does not reserve a worker for them.
 
 The browser-reload revision raises the shared-NAT refill rates from
 128/64 to 512/256 global/per-peer connections per second. A 24-browser
@@ -78,9 +78,10 @@ the startup-identity comparison. Seventeen additional Lean statements establish
 finite capacity/credit arithmetic, queue-plus-workers consistency, a strictly
 smaller peer cap, equivalence of the standard profile to the old gate, drain and
 exhausted-credit rejection, bounded diagnostic codes, totality and unchanged
-capacity on accepted reload. That revision audited 275 statements; staged delivery raises the complete audit
-to 289. This
-does not formally verify the KDL adapter, locks, sockets, clocks or OS resources.
+capacity on accepted reload. That revision audited 275 statements, and the
+staged delivery revision audited 289. The [proof registry](../proofs/registry.json)
+records current coverage. The KDL adapter, locks, sockets, clocks and OS
+resources remain outside those proofs.
 
 KDL surface review covers one optional flat node before the bounded site list,
 one decoded string argument, canonical enum matching and fail-closed handling of

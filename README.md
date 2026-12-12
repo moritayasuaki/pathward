@@ -54,8 +54,8 @@ curl -H 'Host: example.com' http://127.0.0.1:8080/
 
 Prepare the configured root/files first. Linux 5.6+ and trusted procfs are required;
 there is no file-opening fallback on other platforms. The explicit HTTP mode
-accepts loopback listeners only, supports GET/HEAD for static sites, bounds connection/head/write
-resources, and never serves an unlisted URL. File resolution rejects symlinks,
+accepts loopback listeners only and bounds connection, header and write resources.
+Static GET/HEAD requests require an exact publication. File resolution rejects symlinks,
 mount crossings below the root, special files and observed multiple hard links.
 
 Read the [HTTP guide](docs/http-serving.md), [historical HTTP audit](docs/http-audit.md),
@@ -141,37 +141,35 @@ uninterrupted hour on Linux; `make soak-check` exercises the test oracles.
 
 ## Server dependencies
 
-Future proxy integration may use `std`, `axum`, `tower-http`, `rustls`, and `rustls-acme`
-after audit. The [dated dependency audit](docs/dependency-audit.md) records a
-fixed candidate graph, RustSec results, source-review findings, and requirements
-for safely connecting it to the proved core. The candidate is isolated under
-`audit/server-stack`; it does not add dependencies to the core; the actual TLS implementation has its own smaller, independently locked graph. Dependencies and their integration are outside the current Lean proof.
+The server and reverse proxy use the [server lockfile](server/Cargo.lock)
+and [reviewed dependency graph](server/reviewed-graph.json). The
+[dated candidate audit](docs/dependency-audit.md) covers a separate evaluation
+under `audit/server-stack`. Third-party implementations and their integration
+remain outside the Lean proof.
 
 Run `make dependency-audit-setup` once, then `make dependency-audit` to check the
-reviewed graph against fresh RustSec advisories and yanked packages. Both commands
+reviewed graphs against fresh RustSec advisories and yanked packages. Both commands
 need network access. `make dependency-check` compiles the candidate. The existing
 `make check` verifies the Rust/Lean core, configuration and HTTP adapter; CI runs both tracks.
 
 ## Policy
 
-Input is the **raw, undecoded URL path**, as bytes. Query strings and fragments
+Static publication checks use the **raw, undecoded URL path** as bytes. Query strings and fragments
 are not accepted by this API. The caller must supply exactly the path that will
 be used for dispatch, without decoding or normalizing it before or after checking.
 
 - Length: 1–4096 bytes, starting with `/`.
 - `/` is a valid path, but must still be explicitly published.
-- Other paths have nonempty `/`-separated components.
+- Other paths have nonempty `/`-separated components and may end in a single `/`.
 - Components start and end with ASCII letters, digits, `_`, `-`, or `+`.
 - Dots are allowed only inside components, e.g. `main.min.js` or `file..txt`.
 - Percent escapes, backslashes, non-ASCII bytes, controls, spaces, queries,
   fragments, empty interior components, and dot-prefixed components
   are rejected. Nothing is decoded, repaired, or silently canonicalized.
 - Authorization is byte-for-byte, case-sensitive membership in an explicit
-  allowlist. No prefix rules, wildcards, directory grants, or implicit index files.
+  allowlist. No prefix rules, wildcards, recursive grants, or implicit index files.
 - An invalid path is denied even if it appears in the allowlist.
 - At most 4096 allowlist entries. A larger list is rejected in its entirety.
-  Lookup uses bounded recursion (at most 257 calls); path scanning and byte
-  comparison use loops. This avoids a nested-borrow loop limitation in Aeneas.
 
 ```rust
 use pathward::is_public;
@@ -183,19 +181,18 @@ assert!(!is_public(b"/assets/../secret", published));
 assert!(!is_public(b"/%2e%2e/secret", published));
 ```
 
-This intentionally accepts a small URL language. International filenames,
-percent-encoded names, and directory URLs need a future, explicitly verified
-extension to the policy.
+For example, `publish "/guide/" "guide/index.html"` grants only `/guide/`.
+Neither `/guide` nor `/guide/index.html` inherits that permission. A file target
+must be a relative name without a trailing slash. See
+[directory URLs and redirects](docs/site-compatibility.md).
 
 ## Scope and trust boundary
 
 The core is a lexical authorization and rule-compilation library. Its output is
 a decision or relative target, not a capability to an opened file. The separate
 Linux HTTP adapter applies descriptor-based confinement as described in its
-audit; those OS operations are not included in the Lean proofs.
-Filesystem confinement requires a separate implementation that handles symlinks,
-mount points, hard links, platform-specific filename aliases, and races during
-lookup. An allowlisted URL must map only to its intended resource.
+[file-opening guide](docs/http-serving.md). The Lean proofs exclude those OS
+operations. An allowlisted URL must map only to its intended resource.
 
 HTTP parsing, proxy behavior, TLS, authentication, OS behavior, side channels,
 and denial of service of a complete server are outside the formal proof.
@@ -275,7 +272,9 @@ selection and memory allocation remain outside the extracted Rust model.
 The [serving proofs](proofs/ServingProofs.lean) extend the extracted model to
 literal raw-path/query splitting, GET/HEAD and host gating, HEAD's no-body grant,
 and file metadata admission (regular, single-link, bounded size, identical
-pinned/reopened inode). The axiom audit covers all 598 named statements and helper lemmas. Linux resolution,
+pinned/reopened inode). The [proof registry](proofs/registry.json) records the
+audited statements and their axioms. The [roadmap](proofs/roadmap.json) tracks
+open goals and axiom reduction. Linux resolution,
 procfs reopening, HTTP/KDL parsing and actual writes to the socket remain trusted
 integration code, with focused reviews and Linux tests.
 
@@ -292,8 +291,10 @@ are not proved.
 
 The loop/recursion proofs explicitly establish slice indexing bounds and
 non-overflowing index increments. The Rust semantics modeled by Aeneas do not
-model exhaustion of the native machine's stack. Lookup is bounded to at most
-257 recursive calls; deployment still needs an adequate stack.
+model exhaustion of the native machine's stack. The recursive lookup helpers
+`listed` and `lookup_from` each make at most 4097 calls per lookup, including
+the terminating call after a miss on a full list. Deployment still needs an
+adequate stack.
 
 The axiom audit permits only Lean's standard `propext`, `Classical.choice`, and
 `Quot.sound`. No `sorry`, custom security axiom, or native-evaluation proof is

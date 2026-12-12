@@ -1,5 +1,37 @@
 # Server dependency audit — 2026-10-30
 
+## JSON and async dependency review, 2026-12-12
+
+The administrator and the vendored ACME manifest now pin `serde_json` 1.0.157
+in place of 1.0.154. This covers the RustSec fixes for
+[raw JSON validation](https://rustsec.org/advisories/RUSTSEC-2026-0649.html),
+[parser stack exhaustion](https://rustsec.org/advisories/RUSTSEC-2026-0650.html)
+and [invalid error text](https://rustsec.org/advisories/RUSTSEC-2026-0659.html).
+The three affected graphs enable only `std` on `serde_json`. The advisory
+matches identify affected versions. They do not establish reachability of
+each affected code path in PathWard.
+
+The [administrator decoder](../admin/src/codec.rs) bounds records to 1 MiB,
+rejects duplicate keys and serializes canonical records used for recovery.
+The [ACME transport](../vendor/rustls-acme/src/https_helper.rs) limits response
+bodies to 1 MiB before decoding. Regression checks include the administrator
+contract and publication tests, ACME transport tests and the Linux Pebble
+issuance, renewal and restart tests.
+
+Cargo also reported yanked releases. The server and candidate lockfiles move
+`pin-project-lite` from 0.2.17 to 0.2.19. All three affected lockfiles move
+`serde`, `serde_core` and `serde_derive` from 1.0.229 to 1.0.230. The
+[candidate](../audit/server-stack/reviewed-graph.json),
+[server](../server/reviewed-graph.json) and
+[administrator](../admin/reviewed-graph.json) inventories retain the same
+package names, features, licenses, build-script flags and procedural macro flags.
+Only the manifest changed in the vendored ACME tree.
+
+`cargo-audit` 0.22.2 with RustSec revision
+[`9af89d8`](https://github.com/RustSec/advisory-db/commit/9af89d8dc6de67777f9d58b78106c8add835ea2b)
+reported no findings or warnings across the core, configuration, server,
+administrator and candidate lockfiles. No advisories were ignored.
+
 ## Candidate review update, 2026-11-20
 
 Upstream `rustls-acme` 0.15.4 requires `chrono`. The upstream high-level ACME

@@ -1,14 +1,11 @@
 # HTTP serving and Linux file opening
 
-Current transport/concurrency additions are described in [Modern HTTP](modern-http.md).
-The dated results and earlier limits below describe their recorded revisions.
-
-The `pathward-server` crate implements a deliberately small **HTTP/1.1, loopback-only**
-static server, with a separate [bounded reverse-proxy mode](reverse-proxy.md).
-The behavior below describes static sites. It uses the existing KDL configuration and verified publication
-rules. GET and HEAD work; TLS/ACME does not run. This milestone is suitable for
-local evaluation, not a complete replacement for Caddy. See the
-[HTTP/file audit](http-audit.md) and [remaining production work](production-readiness.md).
+This guide describes static files served by `pathward-server serve-http` over
+loopback HTTP/1.1. The public [TLS/ACME mode](tls-serving.md) uses the same
+publication rules and Linux file opener for HTTP/1.1, HTTP/2 and
+[opt-in experimental HTTP/3](modern-http.md#connection-protocols).
+Sites can also combine [proxy, static and denial rules](routing-and-limits.md).
+See the [HTTP/file audit](http-audit.md) and [remaining production work](production-readiness.md).
 
 ## Run on Linux
 
@@ -41,33 +38,38 @@ ports 80/443 or deployed to an existing host.
 
 ## HTTP behavior
 
-- HTTP/1.1 only, strict CRLF and request-line spacing. GET/HEAD only; other methods
-  receive 405 with `Allow: GET, HEAD`. HEAD has the same successful Content-Length
-  as GET and no body. All error responses have zero-length bodies.
+- `serve-http` requires HTTP/1.1 with strict CRLF and request-line spacing.
+  Static routes accept GET and HEAD. Other methods reaching the static method
+  check receive 405 with `Allow: GET, HEAD`. HEAD sends no body and ignores Range.
 - Exactly one Host header. Hostnames are ASCII DNS-style names, folded to
   lowercase for exact configured-host selection. An optional decimal port must
-  match the listener's actual port; missing ports are accepted. IP-literal IPv6
+  match the loopback listener's port. In TLS mode the public authority ports
+  are 443 for HTTPS and 80 for the optional plaintext redirect listener.
+  Omitted ports are accepted. IP-literal IPv6
   Host values, wildcard/trailing-dot hosts, malformed ports and duplicate Host
-  fields are rejected. Unknown configured-host matches receive 421.
+  fields are rejected. Unknown hosts receive 421.
 - The request target is origin-form only. The verified core takes the byte prefix
   before the first `?` without rewriting or percent decoding. The query may contain
-  visible ASCII except `#`, is ignored for authorization, and is never forwarded
-  or executed. Total target limit is 8192 bytes; the path still follows the
-  original 4096-byte canonical grammar. Invalid/unpublished paths receive 404.
-- There are no router fallbacks, implicit indexes, prefix grants, redirects,
-  directory listings or path-based file service. Only the explicit declared
-  relative target is passed to the file opener after the verified grant.
-- Request bodies are not supported. Transfer-Encoding, Trailer, Upgrade and
+  visible ASCII except `#`. Static authorization ignores the query, and configured
+  301/308 redirects preserve it. The target limit is 8192 bytes including the
+  query, with at most 4096 bytes for the canonical path.
+- Static lookup requires an exact publication and returns 404 on a miss.
+  Publishing `/guide/` grants neither `/guide` nor any children. Configure a
+  redirect explicitly if both spellings should work. Only the declared relative
+  target reaches the opener. There are no implicit indexes or directory listings.
+- Static requests cannot carry bodies. Transfer-Encoding, Trailer, Upgrade and
   Expect are rejected. Content-Length may be absent or a single canonical `0`;
   duplicate lengths and other values are rejected. Unsupported Connection tokens
   are rejected. `Forwarded`/`X-Forwarded-*` are ignored, not trusted for routing.
-- One response per connection, always `Connection: close`. Bytes already read
-  after the complete head are rejected. If later pipelined bytes arrive after
-  processing starts, they are never dispatched as another request.
+- Finite HTTP/1.1 responses allow [sequential connection reuse](modern-http.md#connection-protocols)
+  by default. Each exchange uses a fresh configuration snapshot and rate credit.
+  `Connection: close` ends reuse. Pipelining is unsupported. Static requests
+  with extra bytes already read after the head are rejected.
 - Common static content types, `X-Content-Type-Options: nosniff`, Date and exact
   Content-Length are emitted. Unknown extensions use `application/octet-stream`.
-  Responses use `Cache-Control: no-store`. Range and conditional caching semantics
-  are not implemented; their fields do not create alternate serving paths.
+  Cache policy defaults to `no-store`. Published files support
+  [single byte ranges, conditional requests and weak validators](site-compatibility.md#static-representations).
+  Eligible responses can use [opt-in gzip or zstd](modern-http.md#http-compression).
 
 The parser and HTTP framing adapter are source-reviewed and tested. The Lean
 proofs cover the extracted pure dispatch decisions, not the complete HTTP parser,
@@ -109,7 +111,7 @@ A link count of one at the two observations is a policy check, not a proof that
 an inode has never had another name or cannot be linked later. Do not grant an
 untrusted uploader write access to a published tree. In-place concurrent writes
 can change bytes during a response; publish immutable releases or separately
-coordinate writers. Content snapshots/hashes are not implemented.
+coordinate writers. The opener does not snapshot file bytes or hash their content.
 
 The root descriptor is a capability to the directory opened at startup. Renaming
 or replacing the configured root pathname does not retarget the running server;
@@ -123,8 +125,9 @@ retain their admitted inode across later renames. Plan deployments accordingly.
 | Request head | 16 KiB, at most 32 headers |
 | Request target | 8192 bytes including query |
 | File size | 1 GiB at admission |
-| Ordinary handlers | 4 fixed threads; one separate input/output thread |
-| Admitted ordinary connections | 12 standard / 256 shared-NAT, including input, queue and output |
+| Ordinary handlers | 4 cooperative worker threads and a separate I/O thread |
+| Admitted ordinary connections, global / per peer | 12 / 6 standard, 256 / 192 shared-NAT |
+| HTTP/1.1 reuse | Up to 100 exchanges, 120-second admission window and 5-second idle timeout |
 | Request-head deadline | 5 seconds for header collection; separate 5-second ready queue |
 | Static response deadline | 120 seconds total; 5 seconds without output progress |
 | Error response deadline | 1 second |
@@ -133,11 +136,12 @@ retain their admitted inode across later renames. Plan deployments accordingly.
 The accept loop has at most one additional socket while enqueueing; the kernel
 also owns its bounded listen backlog. There is no per-request thread creation. See [staged delivery](delivery.md) for
 retained-response byte bounds, shutdown and TLS phase accounting.
-The write deadline is not reset by small successful writes. Filesystem lookup,
+Output progress resets the idle timeout while the total deadline stays fixed. Filesystem lookup,
 metadata and read syscalls on a blocked device/FUSE/network filesystem cannot be
 interrupted by these socket deadlines. Slow/untrusted storage is outside this
 implementation's hard-time guarantee; use trusted local storage and an external
-service supervisor. Comprehensive throughput/per-client limits are still absent.
+service supervisor. The [capacity profiles](nat-capacity.md) bound concurrency
+and request rates without guaranteeing bandwidth fairness.
 
 `Server::serve` accepts a programmatic shutdown flag. The CLI now connects
 SIGTERM/SIGINT to draining and SIGHUP to atomic publication/root reload. Structured
@@ -145,8 +149,9 @@ logs and optional loopback monitoring are described in [runtime operation](runti
 
 ## Verification
 
-`make check` checks the core, configuration and server; it regenerates and compares
-the actual Rust extraction and checks Lean proofs/246 axiom-audited statements.
+`make check` tests the core, configuration and server, compares regenerated
+Rust extraction with the checked-in model, and checks Lean proofs and axioms
+against the [proof registry](../proofs/registry.json).
 On Linux, server tests exercise real TCP serving, virtual-host isolation,
 GET/HEAD/query behavior, malformed framing, limits, excess connections, symlinks,
 hard links, special files, pinned roots and directory/symlink replacement races.
@@ -157,9 +162,6 @@ runner. `python3 scripts/http_smoke.py` tests the built release CLI.
 Linux behavior is not emulated by the macOS stub: unsupported platforms return
 an error. The kernel's confinement guarantees are exercised by integration tests
 and source/API review, not asserted as Lean theorems about the OS.
-
-TLS is available through the separate explicit [TLS/ACME mode](tls-serving.md).
-Its adapter reuses the same HTTP framing, verified grants and file opener.
 
 ## Production basics extension
 

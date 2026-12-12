@@ -1,6 +1,6 @@
 {
-  "manifest_sha256": "04d6da64edb6fd5ea483d1784e018272397b1761ac5494b445d092593321acd6",
-  "lockfile_sha256": "f516345a20719bfcea53b16e8826200003ee15e69f5ccb44a46532a11518532a",
+  "manifest_sha256": "a5755724852715a20ad9c9f627b9a2e95b22a86633f604b42556dc3a88bf5716",
+  "lockfile_sha256": "d287c9b5163e621ae17604a941ddd0eddc318a46e0c7aa5053717d2362fb9248",
   "packages": [
     {
       "name": "bitflags",
@@ -169,7 +169,7 @@
     },
     {
       "name": "serde",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": [
@@ -180,7 +180,7 @@
     },
     {
       "name": "serde_core",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": [
@@ -192,7 +192,7 @@
     },
     {
       "name": "serde_derive",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": [
@@ -203,7 +203,7 @@
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": [

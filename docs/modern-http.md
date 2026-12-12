@@ -12,7 +12,9 @@ apply. `capacity "shared-nat"` is necessary for a 24-client workload; the standa
 12/6 active limits deliberately remain conservative. Per-service `connections`
 now accepts 1–64 (default 2). Before an upstream side effect, a request can wait
 cooperatively for at most one second for service and byte reservations, within
-its existing total deadline. No upstream request is retried. Raising concurrency
+its existing total deadline. A [backend pool](reverse-proxy.md#local-backend-pools)
+can try another TCP connection before sending. It never replays a request
+after writing any bytes. Raising concurrency
 also requires appropriate request/response caps. Request storage is charged
 before upstream contact; response storage uses validated framing before allocation
 (see below). HTTP/2/3 additionally reserve bounded input translation buffers.
@@ -177,9 +179,9 @@ content without any of these signals must not opt into compression.
 ## Verification and dependency boundary
 
 The extracted Rust gates cover reuse/draining/credit, task and multiplex limits,
-encoding exclusions, early-read authorization and raw wire arithmetic. The project
-now audits **397 named Lean statements and helper lemmas**, with no new axioms or proof holes. The
-zero-dependency core remains zero-dependency. Parser adapters, asynchronous
+encoding exclusions, early-read authorization and raw wire arithmetic. The
+[proof registry](../proofs/registry.json) lists each statement and its axioms.
+The core uses no external dependencies. Parser adapters, asynchronous
 scheduling, TLS/QUIC/HPACK/QPACK/codecs, RAII, allocator and Linux remain reviewed
 and tested trusted code, not a proved server.
 
