@@ -110,13 +110,17 @@ TCP handshakes have a
 four ordinary workers and startup-profile queue bound handshakes and upstream
 work; [staged delivery](delivery.md) collects HTTP heads and sends completed
 responses independently under finite connection and byte budgets. [Admission gates](production-basics.md#admission-limits-and-test-scope) now bound
-per-peer concurrency and rate before TLS, with at most two running jobs per peer
-and bounded queuing for further validation connections. Sustained denial-of-service protection
-still requires deployment controls.
+per-peer concurrency and rate before TLS. Validation connections share these
+limits with ordinary traffic. Check the [capacity profile](nat-capacity.md)
+when a proxy or NAT presents many clients under one address. Sustained
+denial-of-service protection still requires deployment controls.
 
 See [audit and proof boundaries](tls-audit.md) and
 [remaining deployment work](production-readiness.md). To reproduce the local CA
 test, explicitly run `make acme-test-setup` then `make acme-integration` on Linux.
+Pebble can open three validation connections per group at once. The two-group
+test uses the standard six-connection peer limit. Its polling client binds
+`127.0.0.2` so that it cannot consume a validation slot on `127.0.0.1`.
 
 For SIGHUP reload, SIGTERM/SIGINT draining, redacted JSON logging and the optional
 loopback `--monitor` endpoints, see [runtime operation](runtime.md). Hostname and

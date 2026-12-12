@@ -8,7 +8,7 @@ use rustls::{
 use std::{
     fs,
     io::{self, Read, Write},
-    net::{TcpListener, TcpStream},
+    net::{Ipv4Addr, SocketAddrV4, TcpListener, TcpStream},
     os::unix::fs::PermissionsExt,
     path::PathBuf,
     sync::{
@@ -42,6 +42,34 @@ fn fetch(
 ) -> io::Result<(Vec<u8>, Vec<u8>)> {
     fetch_named(port, cfg, method, host, "one.pathward.test")
 }
+// Two parallel Pebble challenges can use all six standard peer slots on
+// 127.0.0.1. Keep the test's polling client on its own loopback address.
+fn probe_connection(port: u16) -> io::Result<TcpStream> {
+    use rustix::net::{AddressFamily, SocketFlags, SocketType, bind, connect, socket_with};
+    let fd = socket_with(
+        AddressFamily::INET,
+        SocketType::STREAM,
+        SocketFlags::CLOEXEC,
+        None,
+    )?;
+    bind(&fd, &SocketAddrV4::new(Ipv4Addr::new(127, 0, 0, 2), 0))?;
+    connect(&fd, &SocketAddrV4::new(Ipv4Addr::LOCALHOST, port))?;
+    Ok(fd.into())
+}
+
+#[test]
+fn acme_probe_has_a_separate_loopback_peer() -> io::Result<()> {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
+    let address = listener.local_addr()?;
+    let _validator = TcpStream::connect(address)?;
+    let (_, validator) = listener.accept()?;
+    let _probe = probe_connection(address.port())?;
+    let (_, probe) = listener.accept()?;
+    assert!(probe.ip().is_loopback());
+    assert_ne!(probe.ip(), validator.ip());
+    Ok(())
+}
+
 fn fetch_named(
     port: u16,
     cfg: Arc<ClientConfig>,
@@ -49,7 +77,7 @@ fn fetch_named(
     host: &str,
     sni: &'static str,
 ) -> io::Result<(Vec<u8>, Vec<u8>)> {
-    let socket = TcpStream::connect(("127.0.0.1", port))?;
+    let socket = probe_connection(port)?;
     socket.set_read_timeout(Some(Duration::from_secs(2)))?;
     socket.set_write_timeout(Some(Duration::from_secs(2)))?;
     let conn =
@@ -88,7 +116,12 @@ fn wait_for_name(
         }
         assert!(
             Instant::now() < deadline,
-            "certificate issuance/renewal timed out"
+            "certificate {} timed out for {name}",
+            if different.is_some() {
+                "renewal"
+            } else {
+                "issuance"
+            }
         );
         thread::sleep(Duration::from_millis(200));
     }
