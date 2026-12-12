@@ -63,8 +63,9 @@ maximum even if its eventual response would be small.
 
 `DeliveryProofs.lean` checks the four actual extracted Rust gates for reservation
 limits/overflow, draining, non-increasing reservation shrink, absolute phase
-expiry and idle-versus-partial timeout classification. The axiom audit contains
-289 named proofs across the project. It does not prove the reactor's scheduling,
+expiry and idle-versus-partial timeout classification. See the
+[proof registry](../proofs/registry.json) for each statement's axioms.
+The proofs exclude the reactor's scheduling,
 RAII/Mutex implementation, allocator, clock, TLS or filesystem.
 
 Source review covers ownership transfers on every failure path, lease retention

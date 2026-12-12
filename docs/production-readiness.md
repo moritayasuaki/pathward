@@ -1,12 +1,10 @@
 # Production readiness
 
-Current transport/concurrency additions are described in [Modern HTTP](modern-http.md).
-The dated results and earlier limits below describe their recorded revisions.
-
-PathWard now has a verified policy core, KDL configuration compiler, and a minimal
-Linux HTTP/1.1 static server with TLS/ACME, private key persistence and automatic
-renewal, atomic config reload, graceful shutdown and operational telemetry. HTTP file serving stays loopback-only; explicit TLS mode can bind public TLS
-and optional redirect-only plaintext listeners. It is not yet a complete Caddy replacement.
+PathWard serves static files and proxies requests to local applications on Linux.
+`serve-http` binds loopback HTTP/1.1 only. `serve-tls` supports public HTTP/1.1
+and HTTP/2 over TLS, opt-in experimental HTTP/3 and an optional plaintext
+redirect-only listener. See [Modern HTTP](modern-http.md) for protocol limits.
+Dated test results below describe their recorded revisions.
 
 ## Implemented
 
@@ -16,8 +14,10 @@ and optional redirect-only plaintext listeners. It is not yet a complete Caddy r
 
 - Explicit whole-host reverse proxy to a numeric loopback HTTP application, with
   bounded body buffering, strict framing, regenerated forwarding fields, TLS/Host
-  checks and atomic upstream/header reload. No added dependencies; 29 new extracted
-  Lean statements. [Guide, source audit and limits](reverse-proxy.md).
+  checks and atomic upstream/header reload. [Local backend pools](reverse-proxy.md#local-backend-pools)
+  support health checks, draining and failover before the first write. Before
+  enabling pools on Linux, configure the sleep coordinator and run the
+  [read-only preflight](pool-platform-contract.md#read-only-pool-preflight).
 
 - P0.1: automatic HTTP→HTTPS and configured exact/component-prefix 301/308
   redirects to configured hosts, with validated query preservation.
@@ -43,14 +43,16 @@ and optional redirect-only plaintext listeners. It is not yet a complete Caddy r
 - Additional extracted Lean contracts for TLS identity, secret metadata,
   persist-before-activation and renewal arithmetic; local Pebble lifecycle tests.
 
-- GET/HEAD over HTTP/1.1, exact virtual-host and publication selection, unchanged
-  path bytes, separately validated/ignored queries, and no fallback/index grants.
+- Static GET/HEAD with exact virtual-host and publication selection, unchanged
+  path bytes and separately validated queries. Publishing a directory URL
+  grants exactly that spelling, without an implicit index or child grants.
 - Linux descriptor-based file opening with `openat2` confinement, symlink/mount
   rejection, O_PATH type checks, checked procfs reopening, regular/single-link/
   size policy and stable inode selection. There is no fallback on unsupported OSes.
-- Strict request framing, one request per connection, bounded headers, four fixed
-  workers, eight queued accepted sockets, total socket deadlines and bounded file
-  copying. See the [HTTP guide](http-serving.md) for exact limits and assumptions.
+- Strict request framing, bounded HTTP/1.1 connection reuse, multiplexed HTTP/2
+  and HTTP/3 streams, cooperative workers, socket deadlines and bounded file
+  copying. See the [HTTP guide](http-serving.md#resource-bounds) for static
+  HTTP/1.1 limits and [capacity profiles](nat-capacity.md) for admission limits.
 - Additional Lean proofs for the pure request/dispatch/file-metadata decisions.
   The parser, adapters, std and Linux kernel are reviewed/tested trusted code.
 
@@ -60,8 +62,8 @@ content-consistency assertions. The 2026-11-01 review-fix run passed 57,598
 ordinary-load requests, 36,010 fresh post-commit probes (including 7,202 revoked-URL
 checks), and 80 renewals. Public Host ports are validated independently of internal
 forwarding ports, and final RSS growth is asserted before reporting success.
-The current axiom audit covers 289 statements. The dispatcher prevents a single peer from
-occupying all workers while retaining queued CA validation connections.
+The [proof registry](../proofs/registry.json) lists audited statements and
+their axioms. See the [roadmap](../proofs/roadmap.json) for remaining proof goals.
 
 ## Still required before public production serving
 
@@ -90,7 +92,8 @@ occupying all workers while retaining queued CA validation connections.
    Evaluate the explicit [capacity profiles](nat-capacity.md) and
    [24-browser rehearsal](browser-capacity.md) against same-NAT
    clients, cold assets and reconnect bursts; neither profile establishes an
-   application user-count guarantee. Add bandwidth fairness where needed. Keep-alive and HTTP/2 still require separate protocol/resource review.
+   application user-count guarantee. Test HTTP/1.1 reuse and multiplexed
+   connections under the intended load. Add bandwidth fairness where needed.
    Opt-in WebSocket/SSE is implemented with bounded buffers and cancellation;
    realistic application streaming load/reconnect tests remain required. The bounded
    local proxy regenerates forwarding fields and does not trust incoming chains. IPv6 transport is supported for loopback binding,
@@ -98,9 +101,10 @@ occupying all workers while retaining queued CA validation connections.
 5. **Deployment-specific HTTP parity.** Single byte ranges, conditional requests,
    weak metadata validators, typed cache policies and explicit directory URLs are
    implemented; see [site compatibility](site-compatibility.md). Check the actual
-   manifest, runtime-generated assets and legacy URLs. Multipart ranges, strong
-   If-Range validation, implicit indexes, broader encoded/Unicode static paths and
-   HTTP compression remain unsupported.
+   manifest, runtime-generated assets and legacy URLs. If enabling gzip or zstd,
+   check [compression eligibility and limits](modern-http.md#http-compression).
+   Multipart ranges, strong If-Range validation, implicit indexes and
+   percent-encoded or Unicode static paths remain unsupported.
 
 The [TLS integration audit](tls-audit.md) records how the actual implementation
 addresses the historical candidate findings without using its high-level runtime.

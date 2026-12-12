@@ -112,9 +112,10 @@ The existing header-name/value safety gate remains mandatory.
 
 ## Verification and dependency review
 
-No runtime dependency, feature or lockfile was added. Core policies remain free
-of external dependencies; the KDL stack has eight and the server 104 external
-locked packages. A fresh RustSec scan also checks the 163-package candidate stack.
+These compatibility changes added no runtime dependency or feature. For the
+reviewed packages see the [KDL](../config/reviewed-graph.json) and
+[server](../server/reviewed-graph.json) graphs. The RustSec scan also checks
+the [candidate stack](../audit/server-stack/reviewed-graph.json).
 Parser changes retain flat, bounded KDL preflight, exact argument counts and
 canonical numeric loopback endpoints. Publication duplicate validation remains
 quadratic but is capped at 4096 entries per site and 1 MiB of input.
@@ -122,7 +123,8 @@ quadratic but is capped at 4096 entries per site and 1 MiB of input.
 Lean verifies the current Rust extraction, including range bounds without wrap,
 conditional precedence, restrictions on shared caches, read-only/bodyless/anonymous
 probe gates, bounded candidate counts, 404-only discovery continuation and terminal
-authorization/gone statuses. The complete axiom audit covers 275 statements.
+authorization/gone statuses. The [proof registry](../proofs/registry.json)
+tracks the current axiom audit.
 Socket orchestration, header parsing, filesystem metadata and application ownership
 semantics are tested/audited adapters, outside those proofs. The discovery gate's
 GET/credential flags are tied to the fixed constructed probe in that adapter.

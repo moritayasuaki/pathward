@@ -207,17 +207,17 @@ rehearsal remain necessary before migration.
 
 ## Audit and proof boundary
 
-No external dependency, Cargo feature/manifest/lockfile or vendored-source change is
-required. Core/configuration/server external package counts remain 0/8/104.
-The latest RustSec/graph scan is recorded in
-[server/audit-result.json](../server/audit-result.json). Source review covers
+Streaming required no new dependency, Cargo feature or vendored code.
+See the [reviewed server graph](../server/reviewed-graph.json) and
+[recorded RustSec scan](../server/audit-result.json). Source review covers
 handshake header ownership, canonical nonce encoding, Origin/subprotocol policy,
 chunk parser boundaries, partial nonblocking writes and flushes, TLS record
 ownership, fixed buffers, quota lifetime and cancellation. RFC HTTP framing rules
 remain the baseline in [RFC 9112 §6.3](https://www.rfc-editor.org/rfc/rfc9112.html#section-6.3).
 
-[StreamingProofs.lean](../proofs/StreamingProofs.lean) now contains 36 statements,
-bringing the full axiom audit to **221**. Charon/Aeneas extracts the actual
+The [proof registry](../proofs/registry.json) lists the statements in
+[StreamingProofs.lean](../proofs/StreamingProofs.lean) and their axioms.
+Charon/Aeneas extracts the actual
 dependency-free Rust request/response upgrade gates, SSE selection, cumulative byte
 arithmetic, idle/total validity, continuation, global/peer/service admission,
 Origin decision and deflate selection gates. Proofs establish no unrequested
