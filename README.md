@@ -154,7 +154,7 @@ need network access. `make dependency-check` compiles the candidate. The existin
 
 ## Policy
 
-Input is the **raw, undecoded URL path**, as bytes. Query strings and fragments
+Static publication checks use the **raw, undecoded URL path** as bytes. Query strings and fragments
 are not accepted by this API. The caller must supply exactly the path that will
 be used for dispatch, without decoding or normalizing it before or after checking.
 
@@ -167,7 +167,7 @@ be used for dispatch, without decoding or normalizing it before or after checkin
   fragments, empty interior components, and dot-prefixed components
   are rejected. Nothing is decoded, repaired, or silently canonicalized.
 - Authorization is byte-for-byte, case-sensitive membership in an explicit
-  allowlist. No prefix rules, wildcards, directory grants, or implicit index files.
+  allowlist. No prefix rules, wildcards, recursive grants, or implicit index files.
 - An invalid path is denied even if it appears in the allowlist.
 - At most 4096 allowlist entries. A larger list is rejected in its entirety.
 

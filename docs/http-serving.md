@@ -5,8 +5,7 @@ loopback HTTP/1.1. The public [TLS/ACME mode](tls-serving.md) uses the same
 publication rules and Linux file opener for HTTP/1.1, HTTP/2 and
 [opt-in experimental HTTP/3](modern-http.md#connection-protocols).
 Sites can also combine [proxy, static and denial rules](routing-and-limits.md).
-See the
-[HTTP/file audit](http-audit.md) and [remaining production work](production-readiness.md).
+See the [HTTP/file audit](http-audit.md) and [remaining production work](production-readiness.md).
 
 ## Run on Linux
 

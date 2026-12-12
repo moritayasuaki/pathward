@@ -118,7 +118,7 @@ checks, round-robin selection and per-route drain for interchangeable replicas.
 Remaining limits include general-purpose streaming, arbitrary WebSocket extensions,
 context-takeover compression, cross-machine load balancing,
 remote HTTPS upstreams, authentication, wildcard
-domains, environment expansion, includes, directory grants or implicit indexes.
+domains, environment expansion, includes, recursive directory grants or implicit indexes.
 The KDL profile supports ordinary quoted values and line comments, with 1 MiB,
 16 sites and 4096 exact mappings per site. Explicit directory URLs are supported;
 static publication/redirect paths remain ASCII and reject percent encoding and hidden components.
