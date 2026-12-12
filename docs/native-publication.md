@@ -135,6 +135,14 @@ collection after rename, unlink and partial completion-record writing. The
 historical Python guard runs only to establish the legacy starting fixture;
 native migration then tombstones it before subsequent boots/collection.
 
+Before creating VM media, the runner checks each selected executable and the
+exact bytes of `SOURCE_COMMIT` against the bundle's `SHA256SUMS`. It rejects
+duplicate filenames and applies the same checks to a retained bridge runtime.
+Retained tools must use a single naming scheme, either current or historical.
+These checks detect inconsistent inputs. The manifest is unsigned, so still
+[verify the workflow commit, archive digest and contents](staging-rehearsal.md)
+independently for each bundle.
+
 `PublicationProofs.lean` proves the extracted Rust decision contracts and a
 separate interrupted-trash transition model. The filesystem traversal, JSON
 parser, hashes, systemd observations, process locking and OS/fsync guarantees are

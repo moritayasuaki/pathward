@@ -46,6 +46,7 @@ admin-build:
 
 .PHONY: recovery-check
 recovery-check:
+	node --test scripts/test_publication_bundle.mjs
 	cargo build --offline --locked --release --bin pathward-recovery
 	python3 -m unittest discover -s scripts -p 'test_recovery.py'
 	python3 -m unittest discover -s scripts -p 'test_guard_upgrade.py'
