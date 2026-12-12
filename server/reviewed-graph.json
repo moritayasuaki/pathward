@@ -1,6 +1,6 @@
 {
   "manifest_sha256": "348a8b599feb846232c418ecf33fc041bf1b91045d02f0d7f1fe52f12a158b6b",
-  "lockfile_sha256": "00b3997489169e7a52e49c822c03b83d6d8c946b6c598aa0459cd02681af5c79",
+  "lockfile_sha256": "2685292bdd5dfbd02526c8d910bf5e291550097248d3153b7eb252f5f09be73b",
   "packages": [
     {
       "name": "adler2",
@@ -931,7 +931,7 @@
     },
     {
       "name": "pin-project-lite",
-      "version": "0.2.17",
+      "version": "0.2.19",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
       "features": [],
@@ -1210,7 +1210,7 @@
     },
     {
       "name": "serde",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": [
@@ -1223,7 +1223,7 @@
     },
     {
       "name": "serde_core",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": [
@@ -1236,7 +1236,7 @@
     },
     {
       "name": "serde_derive",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": [
@@ -1247,7 +1247,7 @@
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": [
@@ -1832,7 +1832,7 @@
     }
   ],
   "vendor_files_sha256": {
-    "Cargo.toml": "c8569051a2ae737fc1f3d8f11d646b03c59d3fa64841e7dce2cf8b122d5279b2",
+    "Cargo.toml": "640695468e86e5a9d3475fc5d844f23937d8fca7bb0b06841939794113642ee4",
     "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
     "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
     "PROVENANCE.md": "1c9ed212ccb017f6eefc4318294b9fd8dd37f2373dc8a045ce4256a9292521f1",
