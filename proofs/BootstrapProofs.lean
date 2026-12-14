@@ -4,45 +4,58 @@ namespace BootstrapProofs
 
 theorem preparation_iff (r c s j : Bool) :
     bootstrap.preparation_allowed r c s j = ok true ↔ r = true ∧ c = true ∧ s = true ∧ j = true := by
-  cases r <;> cases c <;> cases s <;> cases j <;> simp [bootstrap.preparation_allowed]
+  cases r <;> cases c <;> cases s <;> cases j <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem no_rescue_no_install (c s j : Bool) :
     bootstrap.preparation_allowed false c s j = ok false := rfl
 theorem changed_initial_request_denied (r s j : Bool) :
-    bootstrap.preparation_allowed r false s j ≠ ok true := by simp [preparation_iff]
+    bootstrap.preparation_allowed r false s j ≠ ok true := by
+  cases r <;> intro h <;> cases h
 theorem candidate_running_denies_prepare (r c j : Bool) :
-    bootstrap.preparation_allowed r c false j ≠ ok true := by simp [preparation_iff]
+    bootstrap.preparation_allowed r c false j ≠ ok true := by
+  cases r <;> cases c <;> intro h <;> cases h
 theorem pending_jobs_deny_prepare (r c s : Bool) :
-    bootstrap.preparation_allowed r c s false ≠ ok true := by simp [preparation_iff]
+    bootstrap.preparation_allowed r c s false ≠ ok true := by
+  cases r <;> cases c <;> cases s <;> intro h <;> cases h
 
 theorem package_iff (s e p u : Bool) :
     bootstrap.package_allowed s e p u = ok true ↔ s = true ∧ e = true ∧ p = true ∧ u = true := by
-  cases s <;> cases e <;> cases p <;> cases u <;> simp [bootstrap.package_allowed]
+  cases s <;> cases e <;> cases p <;> cases u <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem tampered_upload_denied (e p u : Bool) :
     bootstrap.package_allowed false e p u = ok false := rfl
 theorem stale_upload_denied (s e p : Bool) :
-    bootstrap.package_allowed s e p false ≠ ok true := by simp [package_iff]
+    bootstrap.package_allowed s e p false ≠ ok true := by
+  cases s <;> cases e <;> cases p <;> intro h <;> cases h
 theorem wrong_profile_configuration_denied (s p u : Bool) :
-    bootstrap.package_allowed s false p u ≠ ok true := by simp [package_iff]
+    bootstrap.package_allowed s false p u ≠ ok true := by
+  cases s <;> intro h <;> cases h
 
 theorem asset_iff (k a i e : Bool) :
     bootstrap.asset_allowed k a i e = ok true ↔
     (k = true ∨ a = true) ∧ (i = false ∨ k = false ∨ e = true) := by
-  cases k <;> cases a <;> cases i <;> cases e <;> simp [bootstrap.asset_allowed]
+  cases k <;> cases a <;> cases i <;> cases e <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem unknown_route_denied (i e : Bool) :
     bootstrap.asset_allowed false false i e = ok false := rfl
 theorem immutable_collision_denied (a : Bool) :
-    bootstrap.asset_allowed true a true false ≠ ok true := by simp [asset_iff]
+    bootstrap.asset_allowed true a true false ≠ ok true := by
+  intro h
+  cases h
 theorem identical_immutable_asset_allowed (a : Bool) :
     bootstrap.asset_allowed true a true true = ok true := by cases a <;> rfl
 theorem restore_iff (s o v : Bool) :
     bootstrap.restore_allowed s o v = ok true ↔ s = true ∧ o = true ∧ v = true := by
-  cases s <;> cases o <;> cases v <;> simp [bootstrap.restore_allowed]
+  cases s <;> cases o <;> cases v <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem newer_edit_not_replaced (s v : Bool) :
-    bootstrap.restore_allowed s false v ≠ ok true := by simp [restore_iff]
+    bootstrap.restore_allowed s false v ≠ ok true := by
+  cases s <;> intro h <;> cases h
 theorem changed_backend_not_restored (o v : Bool) :
     bootstrap.restore_allowed false o v = ok false := rfl
 theorem unverified_backup_not_restored (s o : Bool) :
-    bootstrap.restore_allowed s o false ≠ ok true := by simp [restore_iff]
+    bootstrap.restore_allowed s o false ≠ ok true := by
+  cases s <;> cases o <;> intro h <;> cases h
 
 /-- The I/O adapter must preserve these preconditions. Installation steps cannot
 authorize the candidate. This model does not prove systemd or filesystem behavior. -/
@@ -72,14 +85,20 @@ theorem every_interrupted_preparation_keeps_source (a b : Preparation) (h : Run 
 def restoreFile (current written previous : Nat) : Nat :=
   if current = written then previous else current
 theorem restore_keeps_newer_file (c w p : Nat) (h : c ≠ w) : restoreFile c w p = c := by
-  simp [restoreFile,h]
+  exact if_neg h
 theorem repeated_restore_is_idempotent (c w p : Nat) :
     restoreFile (restoreFile c w p) w p = restoreFile c w p := by
-  unfold restoreFile
-  split_ifs <;> simp_all
+  cases Nat.decEq c w with
+  | isTrue h =>
+    have first : restoreFile c w p = p := if_pos h
+    rw [first]
+    unfold restoreFile
+    split <;> rfl
+  | isFalse h => exact congrArg (fun current => restoreFile current w p) (restore_keeps_newer_file c w p h)
 theorem reviewed_asset_iff (c o e : Bool) :
     bootstrap.reviewed_asset_allowed c o e = ok true ↔ c = true ∧ (o = true ∨ e = true) := by
-  cases c <;> cases o <;> cases e <;> simp [bootstrap.reviewed_asset_allowed]
+  cases c <;> cases o <;> cases e <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem reviewed_exception_cannot_escape (o e : Bool) :
     bootstrap.reviewed_asset_allowed false o e = ok false := rfl
 theorem unreviewed_exception_denied :
@@ -89,15 +108,19 @@ theorem explicit_public_exception_allowed :
 theorem bridge_receipt_iff (p b s f : Bool) :
     bootstrap.bridge_receipt_allowed p b s f = ok true ↔
     p = true ∧ b = true ∧ s = true ∧ f = true := by
-  cases p <;> cases b <;> cases s <;> cases f <;> simp [bootstrap.bridge_receipt_allowed]
+  cases p <;> cases b <;> cases s <;> cases f <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem another_policy_receipt_denied (b s f : Bool) :
     bootstrap.bridge_receipt_allowed false b s f = ok false := rfl
 theorem previous_boot_receipt_denied (p s f : Bool) :
-    bootstrap.bridge_receipt_allowed p false s f ≠ ok true := by simp [bridge_receipt_iff]
+    bootstrap.bridge_receipt_allowed p false s f ≠ ok true := by
+  cases p <;> intro h <;> cases h
 theorem previous_bridge_process_receipt_denied (p b f : Bool) :
-    bootstrap.bridge_receipt_allowed p b false f ≠ ok true := by simp [bridge_receipt_iff]
+    bootstrap.bridge_receipt_allowed p b false f ≠ ok true := by
+  cases p <;> cases b <;> intro h <;> cases h
 theorem stale_bridge_receipt_denied (p b s : Bool) :
-    bootstrap.bridge_receipt_allowed p b s false ≠ ok true := by simp [bridge_receipt_iff]
+    bootstrap.bridge_receipt_allowed p b s false ≠ ok true := by
+  cases p <;> cases b <;> cases s <;> intro h <;> cases h
 
 /-- A cooperative-writer model. OS lock lifetime, inode identity, process identity,
 and the wrapper's observation of the current bridge are adapter obligations. -/
@@ -116,7 +139,11 @@ inductive BridgeStep : BridgeState → BridgeState → Prop
   | finish (s) : BridgeStep s {s with switching := false}
 theorem bridge_step_preserves_exclusion (a b : BridgeState) (h : BridgeStep a b)
     (safe : BridgeSafe a) : BridgeSafe b := by
-  cases h <;> simp_all [BridgeSafe]
+  cases h with
+  | acquire idle => exact fun active => Bool.noConfusion (idle.symm.trans active)
+  | release => exact fun active => congrArg (fun n => n - 1) (safe active)
+  | exclusive empty _ | switch empty _ => exact fun _ => empty
+  | finish => exact fun active => Bool.noConfusion active
 theorem bridge_step_epoch_nondecreasing (a b : BridgeState) (h : BridgeStep a b) :
     a.epoch ≤ b.epoch := by
   cases h with
@@ -144,8 +171,28 @@ theorem switch_rejects_staged_publication (s : BridgeState) :
     ¬ EpochMatches {s with switching := true, epoch := s.epoch + 1} s.epoch := by
   intro h
   exact Bool.noConfusion h.1
+
+/-- A run that actually switched. The prefix and suffix can include other
+    switches, including returning to the initial operating mode. -/
+inductive ContainsSwitch (a b : BridgeState) : Prop where
+  | atState (s : BridgeState) (before : BridgeRun a s)
+      (empty : s.readers = 0) (idle : s.switching = false)
+      (after : BridgeRun {s with switching := true, epoch := s.epoch + 1} b)
+
+theorem switched_epoch_increases {a b : BridgeState} (run : ContainsSwitch a b) :
+    BridgeRun a b ∧ a.epoch < b.epoch := by
+  have append {x y z : BridgeState} (p : BridgeRun x y) (q : BridgeRun y z) : BridgeRun x z := by
+    induction p with
+    | done => exact q
+    | next step _ ih => exact .next step (ih q)
+  cases run with
+  | atState s pre empty idle post =>
+    refine ⟨append pre (.next (.switch s empty idle) post), ?_⟩
+    exact Nat.le_trans (Nat.succ_le_succ (bridge_run_epoch_nondecreasing _ _ pre))
+      (bridge_run_epoch_nondecreasing _ _ post)
+
 theorem rollback_to_same_mode_cannot_revive_stale_upload (before after : BridgeState)
-    (h : before.epoch < after.epoch) : ¬ EpochMatches after before.epoch := by
+    (run : ContainsSwitch before after) : ¬ EpochMatches after before.epoch := by
   intro valid
-  exact (Nat.ne_of_lt h) valid.2
+  exact (Nat.ne_of_lt (switched_epoch_increases run).2) valid.2
 end BootstrapProofs

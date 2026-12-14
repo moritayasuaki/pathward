@@ -6,7 +6,8 @@ open recovery
 theorem install_iff (a b c d e f : Bool) :
     contract_install_allowed a b c d e f = ok true ↔
     a = true ∧ b = true ∧ c = true ∧ d = true ∧ e = true ∧ f = true := by
-  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> simp [contract_install_allowed]
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem missing_rescue_denied (b c d e f : Bool) :
     contract_install_allowed false b c d e f = ok false := rfl
 theorem running_source_denied (a c d e f : Bool) :
@@ -23,7 +24,8 @@ theorem unverified_contract_denied (a b c d e : Bool) :
 theorem commit_iff (a b c d e f : Bool) :
     contract_commit_allowed a b c d e f = ok true ↔
     a = true ∧ b = true ∧ c = true ∧ d = true ∧ e = true ∧ f = true := by
-  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> simp [contract_commit_allowed]
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem failed_health_cannot_commit (a b c e f : Bool) :
     contract_commit_allowed a b c false e f = ok false := by cases a <;> cases b <;> cases c <;> rfl
 theorem missing_fallback_cannot_commit (a b c d f : Bool) :
@@ -34,27 +36,36 @@ theorem mixed_running_contract_cannot_commit (a b d e f : Bool) :
 theorem gate_iff (choice : ContractChoice) (m b r p i : Bool) :
     contract_gate_allowed choice m b r p i = ok true ↔
     choice ≠ ContractChoice.Hold ∧ m = true ∧ b = true ∧ r = true ∧ p = true ∧ i = true := by
-  cases choice <;> cases m <;> cases b <;> cases r <;> cases p <;> cases i <;>
-    simp [contract_gate_allowed]
+  cases choice with
+  | Hold => exact iff_of_false (fun h => nomatch h) (fun h => h.1 rfl)
+  | Source | Fallback | Primary =>
+      refine Iff.trans ?_ (and_iff_right (by intro h; cases h)).symm
+      cases m <;> cases b <;> cases r <;> cases p <;> cases i <;>
+        apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem held_gate_denied (m b r p i : Bool) :
     contract_gate_allowed ContractChoice.Hold m b r p i = ok false := rfl
 theorem old_boot_cannot_start (choice : ContractChoice) (m r p i : Bool) :
     contract_gate_allowed choice m false r p i ≠ ok true := by
-  intro h; have := (gate_iff ..).mp h; simp_all
+  intro h
+  exact Bool.noConfusion ((gate_iff ..).mp h).2.2.1
 theorem old_request_cannot_start (choice : ContractChoice) (m b p i : Bool) :
     contract_gate_allowed choice m b false p i ≠ ok true := by
-  intro h; have := (gate_iff ..).mp h; simp_all
+  intro h
+  exact Bool.noConfusion ((gate_iff ..).mp h).2.2.2.1
 theorem nonmember_cannot_start (choice : ContractChoice) (b r p i : Bool) :
     contract_gate_allowed choice false b r p i ≠ ok true := by
-  intro h; have := (gate_iff ..).mp h; simp_all
+  intro h
+  exact Bool.noConfusion ((gate_iff ..).mp h).2.1
 theorem partially_installed_contract_cannot_start (choice : ContractChoice) (m b r p : Bool) :
     contract_gate_allowed choice m b r p false ≠ ok true := by
-  intro h; have := (gate_iff ..).mp h; simp_all
+  intro h
+  exact Bool.noConfusion ((gate_iff ..).mp h).2.2.2.2.2
 
 theorem uncommitted_boot_uses_source (f p o : Bool) :
     contract_recovery_choice false f p o true = ok ContractChoice.Source := rfl
 theorem uncommitted_never_selects_primary (f p o s : Bool) :
-    contract_recovery_choice false f p o s ≠ ok ContractChoice.Primary := by cases s <;> simp [contract_recovery_choice]
+    contract_recovery_choice false f p o s ≠ ok ContractChoice.Primary := by
+  cases s <;> intro h <;> cases h
 theorem failed_primary_uses_verified_fallback (s : Bool) :
     contract_recovery_choice true false false true s = ok ContractChoice.Fallback := rfl
 theorem requested_fallback_does_not_restart_primary (p s : Bool) :
@@ -64,13 +75,14 @@ theorem no_verified_role_holds (c f : Bool) :
 theorem primary_requires_commit_and_validation (c f p o s : Bool)
     (h : contract_recovery_choice c f p o s = ok ContractChoice.Primary) :
     c = true ∧ f = false ∧ p = true := by
-  cases c <;> cases f <;> cases p <;> cases o <;> cases s <;> simp_all [contract_recovery_choice]
+  cases c <;> cases f <;> cases p <;> cases o <;> cases s <;> first | exact ⟨rfl, rfl, rfl⟩ | cases h
 theorem invalid_target_can_restore_source (f : Bool) :
     contract_recovery_choice true f false false true = ok ContractChoice.Source := by cases f <;> rfl
 
 theorem watchdog_iff (c i r : Bool) :
     contract_watchdog_allowed c i r = ok true ↔ c = false ∧ i = true ∧ r = true := by
-  cases c <;> cases i <;> cases r <;> simp [contract_watchdog_allowed]
+  cases c <;> cases i <;> cases r <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem watchdog_cannot_undo_commit (i r : Bool) :
     contract_watchdog_allowed true i r = ok false := rfl
 theorem stale_watchdog_denied (c i : Bool) :

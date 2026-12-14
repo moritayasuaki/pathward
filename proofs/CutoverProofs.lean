@@ -9,7 +9,7 @@ theorem stop_old_eq (pending armed preflight unchanged : Bool) :
 
 theorem cannot_stop_without_guard (pending preflight unchanged : Bool) :
     cutover.stop_old_allowed pending false preflight unchanged = ok false := by
-  simp [stop_old_eq]
+  cases pending <;> rfl
 
 theorem window_eq (boot : Bool) (started now : U64) :
     cutover.window_allowed boot started now = ok (decide
@@ -50,7 +50,8 @@ theorem commit_eq (awaiting verified window armed : Bool) :
 theorem commit_requires_all_checks (awaiting verified window armed : Bool)
     (h : cutover.commit_allowed awaiting verified window armed = ok true) :
     awaiting = true ∧ verified = true ∧ window = true ∧ armed = true := by
-  simpa [commit_eq] using h
+  rw [commit_eq] at h
+  exact of_decide_eq_true (RustM.ok.inj h)
 
 theorem disarm_eq (committed : Bool) (persisted current : U64) :
     cutover.disarm_allowed committed persisted current = ok
@@ -161,6 +162,7 @@ theorem process_failures_keep_guard (first last : State) (run : Run first last)
 theorem watchdog_cannot_undo_durable_commit (s : State) (committed : s.phase = .committed) :
     cutover.watchdog_required (decide (s.phase = .committed))
       (decide (s.phase = .prepared)) (decide (s.phase = .restored)) = ok false := by
-  simp [committed, watchdog_eq]
+  rw [committed]
+  rfl
 
 end CutoverProofs

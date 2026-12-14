@@ -1,6 +1,7 @@
 //! Fixed-space admission before TLS/HTTP work. Transport peers only; no forwarded headers.
 use std::{
-    collections::HashMap,
+    collections::{HashMap, hash_map::RandomState},
+    hash::BuildHasher,
     net::{IpAddr, Ipv6Addr},
     sync::{Arc, Mutex},
     time::{Duration, Instant},
@@ -66,26 +67,48 @@ struct Bucket {
     burst: u64,
 }
 impl Bucket {
-    fn new(now: Instant, rate: u64, burst: u64) -> Self {
+    fn new(now: Instant, shared_nat: bool, peer: bool) -> Self {
+        let (rate, burst, credit) = pathward::release::capacity_bucket(shared_nat, peer);
         Self {
-            credit: burst * 1000,
+            credit,
             updated: now,
             rate,
             burst,
         }
     }
     fn refill(&mut self, now: Instant) {
-        let ms = now
-            .saturating_duration_since(self.updated)
-            .as_millis()
-            .min(60_000) as u64;
-        if ms > 0 {
-            self.credit = self
-                .credit
-                .saturating_add(ms * self.rate)
-                .min(self.burst * 1000);
+        let elapsed_ns = now.saturating_duration_since(self.updated).as_nanos();
+        let (credit, advance) =
+            pathward::release::capacity_refill(self.credit, self.rate, self.burst, elapsed_ns);
+        self.credit = credit;
+        if advance {
             self.updated = now;
         }
+    }
+}
+/// A listener's unverified senders must never allocate entries in the
+/// regular peer table or spend its credits. Randomly keyed hash slots
+/// bound memory even for arbitrary source addresses. Collisions only share
+/// a challenge limit. The HTTP/3 accept loop owns both debits.
+pub(crate) struct RetryBudget {
+    global: Bucket,
+    slots: [Bucket; PEERS],
+    hash: RandomState,
+}
+impl RetryBudget {
+    pub(crate) fn take(&mut self, ip: IpAddr, now: Instant) -> bool {
+        let slot = self.hash.hash_one(key(ip)) as usize % PEERS;
+        let peer = &mut self.slots[slot];
+        self.global.refill(now);
+        peer.refill(now);
+        let Some((global_credit, peer_credit)) =
+            pathward::release::retry_take(self.global.credit, peer.credit)
+        else {
+            return false;
+        };
+        self.global.credit = global_credit;
+        peer.credit = peer_credit;
+        true
     }
 }
 struct Peer {
@@ -121,15 +144,20 @@ impl Admission {
         Self(
             Mutex::new(State {
                 active: 0,
-                global: Bucket::new(
-                    Instant::now(),
-                    pathward::release::capacity_rate(shared_nat, false),
-                    pathward::release::capacity_burst(shared_nat, false),
-                ),
+                global: Bucket::new(Instant::now(), shared_nat, false),
                 peers: HashMap::new(),
             }),
             shared_nat,
         )
+    }
+    pub(crate) fn retry_budget(&self) -> RetryBudget {
+        let now = Instant::now();
+        let bucket = |peer| Bucket::new(now, self.1, peer);
+        RetryBudget {
+            global: bucket(false),
+            slots: std::array::from_fn(|_| bucket(true)),
+            hash: RandomState::new(),
+        }
     }
     pub fn acquire(self: &Arc<Self>, ip: IpAddr, draining: bool) -> Result<Permit, Rejection> {
         self.at(ip, draining, Instant::now())
@@ -159,11 +187,7 @@ impl Admission {
                 ip,
                 Peer {
                     active: 0,
-                    bucket: Bucket::new(
-                        now,
-                        pathward::release::capacity_rate(self.1, true),
-                        pathward::release::capacity_burst(self.1, true),
-                    ),
+                    bucket: Bucket::new(now, self.1, true),
                     seen: now,
                 },
             );
@@ -241,6 +265,133 @@ impl Drop for Permit {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pathward::release::{
+        RetryGate, capacity_burst, capacity_millis, capacity_rate, capacity_refill, retry_gate,
+        retry_take,
+    };
+
+    #[test]
+    fn retry_gate_and_paired_debit_cover_all_boundaries() {
+        assert_eq!(retry_gate(true, false), RetryGate::CheckLimits);
+        assert_eq!(retry_gate(false, false), RetryGate::Ignore);
+        for validated in [false, true] {
+            assert_eq!(retry_gate(validated, true), RetryGate::CheckBudget);
+        }
+        for global in [0, 999, 1000, 1001, u64::MAX] {
+            for peer in [0, 999, 1000, 1001, u64::MAX] {
+                assert_eq!(
+                    retry_take(global, peer),
+                    global.checked_sub(1000).zip(peer.checked_sub(1000))
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn refill_matches_duration_rounding_and_keeps_the_timestamp_until_one_ms() {
+        assert_eq!(capacity_millis(999_999), 0);
+        assert_eq!(capacity_millis(1_000_000), 1);
+        assert_eq!(capacity_millis(59_999_999_999), 59_999);
+        assert_eq!(capacity_millis(60_000_000_000), 60_000);
+        assert_eq!(capacity_millis(u128::MAX), 60_000);
+        let start = Instant::now();
+        for nat in [false, true] {
+            for peer in [false, true] {
+                let rate = capacity_rate(nat, peer);
+                let burst = capacity_burst(nat, peer);
+                let mut bucket = Bucket::new(start, nat, peer);
+                assert_eq!(bucket.credit, burst * 1000);
+                bucket.credit = 0;
+                let mut previous = start;
+                let mut expected = 0;
+                for nanos in [
+                    0,
+                    999_999,
+                    1_000_000,
+                    0,
+                    1_999_999,
+                    2_000_001,
+                    90_000_000_000,
+                ] {
+                    let now = start + Duration::from_nanos(nanos);
+                    let ms = now
+                        .saturating_duration_since(previous)
+                        .as_millis()
+                        .min(60_000) as u64;
+                    if ms != 0 {
+                        expected = (expected + ms * rate).min(burst * 1000);
+                        previous = now;
+                    }
+                    bucket.refill(now);
+                    assert_eq!((bucket.credit, bucket.updated), (expected, previous));
+                }
+            }
+        }
+        for (credit, rate, burst) in [(512_001, 1, 1), (0, 513, 1), (0, 1, 513)] {
+            assert_eq!(capacity_refill(credit, rate, burst, u128::MAX), (0, false));
+        }
+    }
+
+    #[test]
+    fn retry_slot_respects_elapsed_time_at_every_submillisecond_sample() {
+        let ip = IpAddr::from([127, 0, 0, 1]);
+        for nat in [false, true] {
+            let mut budget = Admission::new(nat).retry_budget();
+            let start = budget.global.updated;
+            let burst = capacity_burst(nat, true);
+            let rate = capacity_rate(nat, true);
+            for _ in 0..burst {
+                assert!(budget.take(ip, start));
+            }
+            let mut issued = burst;
+            for micros in (0..=1_000_000).step_by(250) {
+                issued += u64::from(budget.take(ip, start + Duration::from_micros(micros)));
+                assert!(issued <= burst + micros * rate / 1_000_000);
+            }
+            assert_eq!(issued, burst + rate);
+        }
+    }
+
+    #[test]
+    fn retry_credit_is_bounded_separate_and_charged_only_in_pairs() {
+        let admission = Arc::new(Admission::new(false));
+        let mut budget = admission.retry_budget();
+        let now = Instant::now();
+        let ip = IpAddr::from([127, 0, 0, 1]);
+        for _ in 0..16 {
+            assert!(budget.take(ip, now));
+        }
+        let global = budget.global.credit;
+        assert!(!budget.take("::ffff:127.0.0.1".parse().unwrap(), now));
+        assert_eq!(budget.global.credit, global);
+        assert!(admission.0.lock().unwrap().peers.is_empty());
+        let _permit = admission.at(ip, false, now).unwrap();
+        assert!(!budget.take(ip, now + Duration::from_millis(124)));
+        let next = now + Duration::from_millis(125);
+        budget.global.updated = next;
+        budget.global.credit = 999;
+        assert!(!budget.take(ip, next));
+        budget.global.credit = 1000;
+        assert!(budget.take(ip, next));
+        assert_eq!(budget.global.credit, 0);
+        assert!(!budget.take(ip, now));
+    }
+
+    #[test]
+    fn retry_budget_groups_ipv6_prefixes_and_allows_shared_nat_reconnections() {
+        let mut budget = Admission::new(true).retry_budget();
+        let now = Instant::now();
+        let ip = "2001:db8::1".parse().unwrap();
+        for _ in 0..pathward::release::capacity_burst(true, true) {
+            assert!(budget.take(ip, now));
+        }
+        assert!(!budget.take("2001:db8::2".parse().unwrap(), now));
+        let later = now + Duration::from_secs(1);
+        for _ in 0..24 {
+            assert!(budget.take(ip, later));
+        }
+    }
+
     #[test]
     fn reuse_charges_both_request_buckets_without_another_connection() {
         let a = Arc::new(Admission::new(false));

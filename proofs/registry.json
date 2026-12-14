@@ -1,45 +1,51 @@
 {
   "schema": 1,
   "lean_toolchain": "leanprover/lean4:v4.31.0",
-  "theorem_count": 738,
-  "axiom_free_count": 112,
+  "theorem_count": 776,
+  "axiom_free_count": 268,
   "axiom_counts": {
-    "Classical.choice": 482,
-    "Quot.sound": 497,
-    "propext": 626
+    "Classical.choice": 480,
+    "Quot.sound": 492,
+    "propext": 508
   },
   "source_sha256": {
     "audit/pool-linux-target.json": "88647d84f929b1751cd980970b7d7949f5765ff8f1fc4827cb4d0525951681ea",
-    "proofs/AuthorityProofs.lean": "78cab77f87ab19123a05725a6e1ec43dfcb3c7ea427031d60aa28d7e3804264f",
-    "proofs/BootstrapProofs.lean": "734b5f49564ceb6a6c73427dcb5b91424005bd976351269fd8ea0e853928c807",
-    "proofs/CancellationProofs.lean": "bc731a80b63c4cfa6465c97fadee7f65d6e170019a8ffa3a0a42b1f957cdacc9",
-    "proofs/ConnectionProofs.lean": "733b4ef54040445d2748b6e1cecc08c2c8066bc2eee6ac7358f27315d7dc9973",
+    "proofs/AuthorityProofs.lean": "62c6a6428be2ce91b113895940d9f01aeca7d4713b5d84bdfedeede11c8a8680",
+    "proofs/BootstrapProofs.lean": "7b750998a59d86a9fe8e737b155e536afbdcbed3843361ab3c3bb4b06fcd083d",
+    "proofs/CancellationProofs.lean": "cd1a339f1193362355303efa483b69755158d3c82941b1abd9252cd7f1a58df6",
+    "proofs/ConnectionProofs.lean": "0970c4a4ffd9ea8de5076359c089f4447d147ca63e276c56f89695ac86b812f6",
     "proofs/ContentProofs.lean": "f42c02ede522d988bc6e9413eae444759c26ee51cab6ec11645b2a6aa5afbda5",
-    "proofs/ContractMigrationProofs.lean": "90b90df4b459e7f9d7ac7fb25098b17024c0457a98ffef8204501f347df67c69",
-    "proofs/CutoverProofs.lean": "352f578413c2c57f315b058c93b22d1ed5f23811f2adb6440c44dd2e6fc98ad0",
-    "proofs/DeliveryProofs.lean": "d975f9d35187198123bbee361b997954df959cbdf96c1faddc48fb4ab37f7184",
+    "proofs/ContractMigrationProofs.lean": "aa4764ef35b5b313448bb141459800cba66239263f3e386b80b0fc094702f143",
+    "proofs/CutoverProofs.lean": "ce9b916db3120d608b7bea956a893890b8745c5a5f57147c0af289a5f0ed2310",
+    "proofs/DeliveryProofs.lean": "9189deb130da2f05bb0ce597eb8e8ead72b757136839c3d531b4afeb7dbe094c",
     "proofs/Generated/GuardPaths.lean": "3d9fdb1e9bd9256dacbf55cfc14c0e327ab105d65d00dee1e32c3ec4f6c72bce",
-    "proofs/Generated/Pathward.lean": "9f68e9a5b6e3fe24a18fb16ed947ef274bf7e2a27bdc00dd05458356a19030cc",
-    "proofs/GuardUpgradeProofs.lean": "cd580b9c1bbd44aff63391244270d14cd01f30006590da4cc3b6b59dd50da5fb",
-    "proofs/LinuxProofs.lean": "9ff095533170796182627dce1023671f941ee45a0db4147e3b94388ce6b2db18",
+    "proofs/Generated/Pathward.lean": "d6d69123815b9d9804050d61b51425d6c4391be0d9687cf5daf6546a076402f9",
+    "proofs/GuardUpgradeProofs.lean": "04f2824dadd2134ce029a59bb6f975a819f610364734dd2c4737d9edc1eb22d7",
+    "proofs/LinuxProofs.lean": "c72487f4efa58f68c9b961863bd1107dea9c1ab73fd63e7182bfe644630987a3",
     "proofs/PathwardProofs.lean": "94ad7cb4763dc8d57da14253e30e16c1ad517d99d1bf1b2d387ad17575b90a67",
-    "proofs/PlanMigrationProofs.lean": "13e8dffab53a690381384dc14ab825c5c82d4e3d4454d80f62245d36eb83e031",
-    "proofs/PlatformProofs.lean": "4163ca58e7eeee39063a2c1d666741ba7243066211a416fa43365d27956529e9",
-    "proofs/ProxyProofs.lean": "e649ba86e4402e503f56bd77c663714836f73dddf8c0973d838aaf0bbe779bfc",
-    "proofs/PublicationProofs.lean": "19d944dd10f50b1f2b2fe4676c2409c279060b2e47ed68628eeb506eb6802222",
-    "proofs/RecoveryProofs.lean": "cfd7a898f0bfc7315ca17620f002b0b2ef98d04eab4e61df32bdcf89d0e4f8d6",
-    "proofs/ReleaseProofs.lean": "2bd88430955ec82ec760fde212b70aa5423c5a628f59a0df856650acaab9c977",
+    "proofs/PlanMigrationProofs.lean": "97387c14cad8b4637d2f7631d5be89e9aa2ef25b1a758bad408ed753186e9d2f",
+    "proofs/PlatformProofs.lean": "f36d4853dfda93ab2ddadb0cfcbecac124ae2aeb88a3e02991be1f2296b18018",
+    "proofs/ProxyProofs.lean": "f5e8fa698ee6a5681b75b501fb8983bc7bec676b72a44302254acfaf5466ad0e",
+    "proofs/PublicationProofs.lean": "98f710553d27bbd2f7dbf19fd61412c94dbb98cf32642eb9d294b31b496e05ca",
+    "proofs/RecoveryProofs.lean": "3ab4e3fd19d24a211f25ef3edb0de82e6c01a8dbab3e74e9cda8e66ca14ffc78",
+    "proofs/ReleaseProofs.lean": "180b205174dd844286e19272937a8924af2e237542e6b0b69341727bbb5ed2e3",
     "proofs/ResponseProofs.lean": "061343c2b849bea0fd68ed6b5992de66cd3c23b7ee1368693db5197c28b1dc53",
-    "proofs/RoutingProofs.lean": "72240b68db96e7840996eac9f3fb2c20e68b91a6e13bef7a87ca16df2fc3e7b7",
+    "proofs/RetryProofs.lean": "bd04c43ba200906a7356f6a12cc44d98dfb1b21c5770ca6011119bd05e0ab60e",
+    "proofs/RetryRustProofs.lean": "808ba3eb592d02ef595c8a0f1e40ee70738e6e22692427c5c5e63e30c7616f08",
+    "proofs/RoutingProofs.lean": "22fa59258eb356fcbeb301bc272524cc0d10977d85895f5b56a55ddb02c47be0",
     "proofs/RulesProofs.lean": "7d1cf96a83901846448a8dc4a271fb8509a6fb09d41c5ccf3431cab02ff99611",
-    "proofs/RuntimeProofs.lean": "59c26e771cd0c24d173ed60c8b355284c81e36f19a5d65e5a1bbc5271e2630cb",
+    "proofs/RuntimeProofs.lean": "8e16e8d744bdadfb36a06482a9598a8f39cf6de866abbf80ac06e0e8224cbb21",
     "proofs/SafetyProofs.lean": "e9d16ab6900e76f64b3e52040a37e92f6126ec01bf44f81a639905f9c9792c97",
     "proofs/ServingProofs.lean": "7a4a1b0f7fe826402024350d81c9d2afa058d5fe4d43db224bcbf6067097ca3e",
-    "proofs/StreamingProofs.lean": "07ac50b458bd8a6e83a34aeace3ba8b53a40911add293c24577fe491822b8ebd",
-    "proofs/TlsProofs.lean": "55adcddb5cd9ca110e57c851652dbc6e7f0f396184cb99199fc64b82db948023",
-    "proofs/UpstreamProofs.lean": "a95e83a3caa039d96763fc4e4e3346dfc51ca1b241f5f9ccdbf2329bb7b968de",
-    "scripts/extract.py": "b44d005c9fd02cdfec71fa6663873514db81a28571e40487786e5fbb5689632b",
+    "proofs/StreamingProofs.lean": "bbb18335ae64bb0ded1cdecade5503b973f214476a8d9655956b43e731b5aa6f",
+    "proofs/TlsProofs.lean": "4635a0bb0552faff84695ae68cb1a3ab4657c76eaec61a98c98940bf6911e09e",
+    "proofs/UpstreamProofs.lean": "70cb4acb00150f6b397cd42727be047bbf5a12f7e2669463da291d821c179d83",
+    "scripts/check_retry_traces.mjs": "f265cff39d53b1140385e8979e6252818c24fc3e99e38e7e4f4f59bee2edac52",
+    "scripts/extract.py": "192d44993b4eb7541a278a9a079d8dad6f49b41b013aad9cf8f0937405ce365b",
     "scripts/pool_guard_paths.mjs": "34ea5aa000291cdc3d03a05114c463d82e902ec80436b9eb173a3afa61e32a2f",
+    "server/src/admission.rs": "e751881dd3303b19a7fdae139554064747794fef8df9a0d837da5253614a717f",
+    "server/src/http3.rs": "80a106cca865e3807eed0c758276ed225c6c8628bb71d246ca1300d358578a83",
+    "server/src/http3_retry_tests.rs": "09fd30512aeb258ead64d96587f1e634cfcd128de4806cc1a6d4669272618b0c",
     "server/src/pool_locks.rs": "dee90bb64996e68a7c663bcb5f7492afc9841cf482a8fd290424204d9a2ebf26",
     "src/bootstrap.rs": "0e2efcce51aed2270e5e52b448afd7a452d212e6362a18d21097bc93d1a6e15a",
     "src/connection.rs": "fb64164b7aa53b7e586dea21fa3cddade8d8b3e74be21fce9dfa827e22d460b8",
@@ -50,7 +56,7 @@
     "src/proxy.rs": "a34cabef0563d6fadd5c6b72773f559ee2f2b53bbacd42cee2b4e527fbcf6eab",
     "src/publication.rs": "016a30064cb274c8e89263cdb4d2f80f849cb9305fd6a70d1df28ad9170d82ce",
     "src/recovery.rs": "54b03d1cf25d4b795eaf6aa0233630d7d0aac9b703fc59e181e93d7cdde74f99",
-    "src/release.rs": "e068f4a741db6426be1d8ef72dffe0b242a93469fcda5317f3fa5a756b6121d8",
+    "src/release.rs": "1b9b858dfc84f85079864efe317b7038488fed14437b7e3cb08fe64fd0eb7d57",
     "src/response.rs": "be89e77047ea6c6272f4e90ee4f31895a401ebd0595ac57a1fbcdb5c10ab6df6",
     "src/routing.rs": "3b8389ea373035950377b1f52624c1a7db144725b0033860bf67e0f4a7aac460",
     "src/rules.rs": "47afdd758a71cccfc513ec1a4f6ec6aed290c5419ac2c2760001107e3f45d166",
@@ -66,15 +72,13 @@
       "source": "proofs/AuthorityProofs.lean",
       "line": 5,
       "statement": "theorem sealed_resource_iff (c p e : Bool) :\n    bootstrap.sealed_resource_allowed c p e = ok true ↔\n    c = true ∧ p = true ∧ e = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "AuthorityProofs.noncanonical_resource_denied",
       "source": "proofs/AuthorityProofs.lean",
-      "line": 9,
+      "line": 10,
       "statement": "theorem noncanonical_resource_denied (p e : Bool) :\n    bootstrap.sealed_resource_allowed false p e = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -82,7 +86,7 @@
     {
       "name": "AuthorityProofs.unpinned_authority_resource_denied",
       "source": "proofs/AuthorityProofs.lean",
-      "line": 11,
+      "line": 12,
       "statement": "theorem unpinned_authority_resource_denied (c e : Bool) :\n    bootstrap.sealed_resource_allowed c false e = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -90,7 +94,7 @@
     {
       "name": "AuthorityProofs.changed_authority_resource_denied",
       "source": "proofs/AuthorityProofs.lean",
-      "line": 13,
+      "line": 14,
       "statement": "theorem changed_authority_resource_denied (c p : Bool) :\n    bootstrap.sealed_resource_allowed c p false = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -98,17 +102,15 @@
     {
       "name": "AuthorityProofs.license_text_iff",
       "source": "proofs/AuthorityProofs.lean",
-      "line": 16,
+      "line": 17,
       "statement": "theorem license_text_iff (t n e : Bool) :\n    bootstrap.license_text_allowed t n e = ok true ↔ t = true ∧ n = true ∧ e = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "AuthorityProofs.outside_license_tree_denied",
       "source": "proofs/AuthorityProofs.lean",
-      "line": 19,
+      "line": 21,
       "statement": "theorem outside_license_tree_denied (n e : Bool) :\n    bootstrap.license_text_allowed false n e = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -116,7 +118,7 @@
     {
       "name": "AuthorityProofs.unknown_license_text_name_denied",
       "source": "proofs/AuthorityProofs.lean",
-      "line": 21,
+      "line": 23,
       "statement": "theorem unknown_license_text_name_denied (t e : Bool) :\n    bootstrap.license_text_allowed t false e = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -124,7 +126,7 @@
     {
       "name": "AuthorityProofs.non_text_license_exception_denied",
       "source": "proofs/AuthorityProofs.lean",
-      "line": 23,
+      "line": 25,
       "statement": "theorem non_text_license_exception_denied (t n : Bool) :\n    bootstrap.license_text_allowed t n false = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -134,15 +136,13 @@
       "source": "proofs/BootstrapProofs.lean",
       "line": 5,
       "statement": "theorem preparation_iff (r c s j : Bool) :\n    bootstrap.preparation_allowed r c s j = ok true ↔ r = true ∧ c = true ∧ s = true ∧ j = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.no_rescue_no_install",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 8,
+      "line": 9,
       "statement": "theorem no_rescue_no_install (c s j : Bool) :\n    bootstrap.preparation_allowed false c s j = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -150,47 +150,39 @@
     {
       "name": "BootstrapProofs.changed_initial_request_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 10,
+      "line": 11,
       "statement": "theorem changed_initial_request_denied (r s j : Bool) :\n    bootstrap.preparation_allowed r false s j ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.candidate_running_denies_prepare",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 12,
+      "line": 14,
       "statement": "theorem candidate_running_denies_prepare (r c j : Bool) :\n    bootstrap.preparation_allowed r c false j ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.pending_jobs_deny_prepare",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 14,
+      "line": 17,
       "statement": "theorem pending_jobs_deny_prepare (r c s : Bool) :\n    bootstrap.preparation_allowed r c s false ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.package_iff",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 17,
+      "line": 21,
       "statement": "theorem package_iff (s e p u : Bool) :\n    bootstrap.package_allowed s e p u = ok true ↔ s = true ∧ e = true ∧ p = true ∧ u = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.tampered_upload_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 20,
+      "line": 25,
       "statement": "theorem tampered_upload_denied (e p u : Bool) :\n    bootstrap.package_allowed false e p u = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -198,37 +190,31 @@
     {
       "name": "BootstrapProofs.stale_upload_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 22,
+      "line": 27,
       "statement": "theorem stale_upload_denied (s e p : Bool) :\n    bootstrap.package_allowed s e p false ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.wrong_profile_configuration_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 24,
+      "line": 30,
       "statement": "theorem wrong_profile_configuration_denied (s p u : Bool) :\n    bootstrap.package_allowed s false p u ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.asset_iff",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 27,
+      "line": 34,
       "statement": "theorem asset_iff (k a i e : Bool) :\n    bootstrap.asset_allowed k a i e = ok true ↔\n    (k = true ∨ a = true) ∧ (i = false ∨ k = false ∨ e = true)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.unknown_route_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 31,
+      "line": 39,
       "statement": "theorem unknown_route_denied (i e : Bool) :\n    bootstrap.asset_allowed false false i e = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -236,17 +222,15 @@
     {
       "name": "BootstrapProofs.immutable_collision_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 33,
+      "line": 41,
       "statement": "theorem immutable_collision_denied (a : Bool) :\n    bootstrap.asset_allowed true a true false ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.identical_immutable_asset_allowed",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 35,
+      "line": 45,
       "statement": "theorem identical_immutable_asset_allowed (a : Bool) :\n    bootstrap.asset_allowed true a true true = ok true",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -254,27 +238,23 @@
     {
       "name": "BootstrapProofs.restore_iff",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 37,
+      "line": 47,
       "statement": "theorem restore_iff (s o v : Bool) :\n    bootstrap.restore_allowed s o v = ok true ↔ s = true ∧ o = true ∧ v = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.newer_edit_not_replaced",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 40,
+      "line": 51,
       "statement": "theorem newer_edit_not_replaced (s v : Bool) :\n    bootstrap.restore_allowed s false v ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.changed_backend_not_restored",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 42,
+      "line": 54,
       "statement": "theorem changed_backend_not_restored (o v : Bool) :\n    bootstrap.restore_allowed false o v = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -282,17 +262,15 @@
     {
       "name": "BootstrapProofs.unverified_backup_not_restored",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 44,
+      "line": 56,
       "statement": "theorem unverified_backup_not_restored (s o : Bool) :\n    bootstrap.restore_allowed s o false ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.preparation_step_preserves_source",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 58,
+      "line": 71,
       "statement": "theorem preparation_step_preserves_source (a b : Preparation) (h : Step a b) :\n    b.sourceRunning = a.sourceRunning",
       "axioms": [],
       "scope": "transition_model"
@@ -300,7 +278,7 @@
     {
       "name": "BootstrapProofs.preparation_step_does_not_grant_candidate",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 60,
+      "line": 73,
       "statement": "theorem preparation_step_does_not_grant_candidate (a b : Preparation) (h : Step a b) :\n    b.candidatePermit = a.candidatePermit",
       "axioms": [],
       "scope": "transition_model"
@@ -308,7 +286,7 @@
     {
       "name": "BootstrapProofs.every_interrupted_preparation_keeps_source",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 65,
+      "line": 78,
       "statement": "theorem every_interrupted_preparation_keeps_source (a b : Preparation) (h : Run a b) :\n    b.sourceRunning = a.sourceRunning ∧ b.candidatePermit = a.candidatePermit",
       "axioms": [],
       "scope": "transition_model"
@@ -316,37 +294,31 @@
     {
       "name": "BootstrapProofs.restore_keeps_newer_file",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 74,
+      "line": 87,
       "statement": "theorem restore_keeps_newer_file (c w p : Nat) (h : c ≠ w) : restoreFile c w p = c",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "BootstrapProofs.repeated_restore_is_idempotent",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 76,
+      "line": 89,
       "statement": "theorem repeated_restore_is_idempotent (c w p : Nat) :\n    restoreFile (restoreFile c w p) w p = restoreFile c w p",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "BootstrapProofs.reviewed_asset_iff",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 80,
+      "line": 98,
       "statement": "theorem reviewed_asset_iff (c o e : Bool) :\n    bootstrap.reviewed_asset_allowed c o e = ok true ↔ c = true ∧ (o = true ∨ e = true)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.reviewed_exception_cannot_escape",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 83,
+      "line": 102,
       "statement": "theorem reviewed_exception_cannot_escape (o e : Bool) :\n    bootstrap.reviewed_asset_allowed false o e = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -354,7 +326,7 @@
     {
       "name": "BootstrapProofs.unreviewed_exception_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 85,
+      "line": 104,
       "statement": "theorem unreviewed_exception_denied :\n    bootstrap.reviewed_asset_allowed true false false = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -362,7 +334,7 @@
     {
       "name": "BootstrapProofs.explicit_public_exception_allowed",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 87,
+      "line": 106,
       "statement": "theorem explicit_public_exception_allowed :\n    bootstrap.reviewed_asset_allowed true false true = ok true",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -370,17 +342,15 @@
     {
       "name": "BootstrapProofs.bridge_receipt_iff",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 89,
+      "line": 108,
       "statement": "theorem bridge_receipt_iff (p b s f : Bool) :\n    bootstrap.bridge_receipt_allowed p b s f = ok true ↔\n    p = true ∧ b = true ∧ s = true ∧ f = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.another_policy_receipt_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 93,
+      "line": 113,
       "statement": "theorem another_policy_receipt_denied (b s f : Bool) :\n    bootstrap.bridge_receipt_allowed false b s f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -388,47 +358,39 @@
     {
       "name": "BootstrapProofs.previous_boot_receipt_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 95,
+      "line": 115,
       "statement": "theorem previous_boot_receipt_denied (p s f : Bool) :\n    bootstrap.bridge_receipt_allowed p false s f ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.previous_bridge_process_receipt_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 97,
+      "line": 118,
       "statement": "theorem previous_bridge_process_receipt_denied (p b f : Bool) :\n    bootstrap.bridge_receipt_allowed p b false f ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.stale_bridge_receipt_denied",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 99,
+      "line": 121,
       "statement": "theorem stale_bridge_receipt_denied (p b s : Bool) :\n    bootstrap.bridge_receipt_allowed p b s false ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "BootstrapProofs.bridge_step_preserves_exclusion",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 117,
+      "line": 140,
       "statement": "theorem bridge_step_preserves_exclusion (a b : BridgeState) (h : BridgeStep a b)\n    (safe : BridgeSafe a) : BridgeSafe b",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "BootstrapProofs.bridge_step_epoch_nondecreasing",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 120,
+      "line": 147,
       "statement": "theorem bridge_step_epoch_nondecreasing (a b : BridgeState) (h : BridgeStep a b) :\n    a.epoch ≤ b.epoch",
       "axioms": [],
       "scope": "transition_model"
@@ -436,17 +398,15 @@
     {
       "name": "BootstrapProofs.every_bridge_interleaving_excludes_writers",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 131,
+      "line": 158,
       "statement": "theorem every_bridge_interleaving_excludes_writers (a b : BridgeState)\n    (h : BridgeRun a b) (safe : BridgeSafe a) : BridgeSafe b",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "BootstrapProofs.bridge_run_epoch_nondecreasing",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 136,
+      "line": 163,
       "statement": "theorem bridge_run_epoch_nondecreasing (a b : BridgeState) (h : BridgeRun a b) :\n    a.epoch ≤ b.epoch",
       "axioms": [],
       "scope": "transition_model"
@@ -454,16 +414,24 @@
     {
       "name": "BootstrapProofs.switch_rejects_staged_publication",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 143,
+      "line": 170,
       "statement": "theorem switch_rejects_staged_publication (s : BridgeState) :\n    ¬ EpochMatches {s with switching := true, epoch := s.epoch + 1} s.epoch",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "BootstrapProofs.switched_epoch_increases",
+      "source": "proofs/BootstrapProofs.lean",
+      "line": 182,
+      "statement": "theorem switched_epoch_increases {a b : BridgeState} (run : ContainsSwitch a b) :\n    BridgeRun a b ∧ a.epoch < b.epoch",
       "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "BootstrapProofs.rollback_to_same_mode_cannot_revive_stale_upload",
       "source": "proofs/BootstrapProofs.lean",
-      "line": 147,
-      "statement": "theorem rollback_to_same_mode_cannot_revive_stale_upload (before after : BridgeState)\n    (h : before.epoch < after.epoch) : ¬ EpochMatches after before.epoch",
+      "line": 194,
+      "statement": "theorem rollback_to_same_mode_cannot_revive_stale_upload (before after : BridgeState)\n    (run : ContainsSwitch before after) : ¬ EpochMatches after before.epoch",
       "axioms": [],
       "scope": "transition_model"
     },
@@ -664,15 +632,13 @@
       "source": "proofs/CancellationProofs.lean",
       "line": 119,
       "statement": "theorem h2_close_requires_retirement (close stopping pending : Bool)\n    (h : delivery.h2_close_ready close stopping pending = ok true) : close = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "CancellationProofs.h2_drain_expired_eq",
       "source": "proofs/CancellationProofs.lean",
-      "line": 123,
+      "line": 125,
       "statement": "theorem h2_drain_expired_eq (pending retiring held : Bool) (quiet active : U64) :\n    delivery.h2_drain_expired pending retiring quiet active held = ok (decide\n      (pending = true ∧ retiring = true ∧ 30000 ≤ quiet.val ∧ active.val = 0 ∧ held = false))",
       "axioms": [
         "Classical.choice",
@@ -684,7 +650,7 @@
     {
       "name": "CancellationProofs.h2_drain_before_deadline",
       "source": "proofs/CancellationProofs.lean",
-      "line": 130,
+      "line": 132,
       "statement": "theorem h2_drain_before_deadline (pending retiring held : Bool) (quiet active : U64)\n    (h : quiet.val < 30000) :\n    delivery.h2_drain_expired pending retiring quiet active held = ok false",
       "axioms": [
         "Classical.choice",
@@ -696,7 +662,7 @@
     {
       "name": "CancellationProofs.h2_drain_preserves_work",
       "source": "proofs/CancellationProofs.lean",
-      "line": 136,
+      "line": 138,
       "statement": "theorem h2_drain_preserves_work (pending retiring held : Bool) (quiet active : U64)\n    (h : 0 < active.val ∨ held = true) :\n    delivery.h2_drain_expired pending retiring quiet active held = ok false",
       "axioms": [
         "Classical.choice",
@@ -708,7 +674,7 @@
     {
       "name": "CancellationProofs.h2_stuck_output_times_out",
       "source": "proofs/CancellationProofs.lean",
-      "line": 144,
+      "line": 146,
       "statement": "theorem h2_stuck_output_times_out (quiet : U64) (h : 30000 ≤ quiet.val) :\n    delivery.h2_drain_expired true true quiet 0#u64 false = ok true",
       "axioms": [
         "Classical.choice",
@@ -720,7 +686,7 @@
     {
       "name": "CancellationProofs.h2_peer_drain_eq",
       "source": "proofs/CancellationProofs.lean",
-      "line": 148,
+      "line": 150,
       "statement": "theorem h2_peer_drain_eq (elapsed received : U64) :\n    delivery.h2_peer_drain_allowed elapsed received = ok (decide\n      (elapsed.val < 30000 ∧ received.val < 1048576))",
       "axioms": [
         "Classical.choice",
@@ -732,7 +698,7 @@
     {
       "name": "CancellationProofs.h2_peer_drain_bounded",
       "source": "proofs/CancellationProofs.lean",
-      "line": 154,
+      "line": 156,
       "statement": "theorem h2_peer_drain_bounded (elapsed received : U64)\n    (h : delivery.h2_peer_drain_allowed elapsed received = ok true) :\n    elapsed.val < 30000 ∧ received.val < 1048576",
       "axioms": [
         "Classical.choice",
@@ -744,7 +710,7 @@
     {
       "name": "CancellationProofs.h2_peer_drain_time_limit",
       "source": "proofs/CancellationProofs.lean",
-      "line": 159,
+      "line": 161,
       "statement": "theorem h2_peer_drain_time_limit (elapsed received : U64) (h : 30000 ≤ elapsed.val) :\n    delivery.h2_peer_drain_allowed elapsed received = ok false",
       "axioms": [
         "Classical.choice",
@@ -756,7 +722,7 @@
     {
       "name": "CancellationProofs.h2_peer_drain_byte_limit",
       "source": "proofs/CancellationProofs.lean",
-      "line": 164,
+      "line": 166,
       "statement": "theorem h2_peer_drain_byte_limit (elapsed received : U64) (h : 1048576 ≤ received.val) :\n    delivery.h2_peer_drain_allowed elapsed received = ok false",
       "axioms": [
         "Classical.choice",
@@ -890,15 +856,13 @@
       "source": "proofs/ConnectionProofs.lean",
       "line": 78,
       "statement": "theorem initial_valid (started budget : Nat) :\n    Valid ⟨0, 0, 0, 0, false, started, budget, 0⟩",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "ConnectionProofs.step_preserves_ownership",
       "source": "proofs/ConnectionProofs.lean",
-      "line": 98,
+      "line": 99,
       "statement": "theorem step_preserves_ownership (before after : Window) (step : Step before after)\n    (valid : Valid before) : Valid after",
       "axioms": [
         "Classical.choice",
@@ -910,7 +874,7 @@
     {
       "name": "ConnectionProofs.step_keeps_request_clock",
       "source": "proofs/ConnectionProofs.lean",
-      "line": 116,
+      "line": 117,
       "statement": "theorem step_keeps_request_clock (before after : Window) (step : Step before after) :\n    after.started = before.started ∧ after.budget = before.budget ∧ before.elapsed ≤ after.elapsed",
       "axioms": [
         "Classical.choice",
@@ -922,7 +886,7 @@
     {
       "name": "ConnectionProofs.terminal_does_not_launch",
       "source": "proofs/ConnectionProofs.lean",
-      "line": 120,
+      "line": 121,
       "statement": "theorem terminal_does_not_launch (before after : Window) (step : Step before after)\n    (closed : before.closed = true) : after.closed = true ∧ after.launched = before.launched",
       "axioms": [
         "Classical.choice",
@@ -934,7 +898,7 @@
     {
       "name": "ConnectionProofs.every_interleaving_bounded",
       "source": "proofs/ConnectionProofs.lean",
-      "line": 128,
+      "line": 129,
       "statement": "theorem every_interleaving_bounded (first last : Window) (run : Run first last)\n    (valid : Valid first) : Valid last",
       "axioms": [
         "Classical.choice",
@@ -946,7 +910,7 @@
     {
       "name": "ConnectionProofs.attempts_cannot_extend_deadline",
       "source": "proofs/ConnectionProofs.lean",
-      "line": 134,
+      "line": 135,
       "statement": "theorem attempts_cannot_extend_deadline (first last : Window) (run : Run first last) :\n    last.started = first.started ∧ last.budget = first.budget ∧ first.elapsed ≤ last.elapsed",
       "axioms": [
         "Classical.choice",
@@ -958,7 +922,7 @@
     {
       "name": "ConnectionProofs.terminal_run_cannot_redial",
       "source": "proofs/ConnectionProofs.lean",
-      "line": 142,
+      "line": 143,
       "statement": "theorem terminal_run_cannot_redial (first last : Window) (run : Run first last)\n    (closed : first.closed = true) : last.closed = true ∧ last.launched = first.launched",
       "axioms": [
         "Classical.choice",
@@ -970,7 +934,7 @@
     {
       "name": "ConnectionProofs.terminal_releases_pending",
       "source": "proofs/ConnectionProofs.lean",
-      "line": 151,
+      "line": 152,
       "statement": "theorem terminal_releases_pending (first last : Window) (run : Run first last)\n    (valid : Valid first) (closed : last.closed = true) :\n    last.held = 0 ∧ last.released + last.winner = last.launched ∧ last.winner ≤ 1",
       "axioms": [
         "Classical.choice",
@@ -1116,15 +1080,13 @@
       "source": "proofs/ContractMigrationProofs.lean",
       "line": 6,
       "statement": "theorem install_iff (a b c d e f : Bool) :\n    contract_install_allowed a b c d e f = ok true ↔\n    a = true ∧ b = true ∧ c = true ∧ d = true ∧ e = true ∧ f = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.missing_rescue_denied",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 10,
+      "line": 11,
       "statement": "theorem missing_rescue_denied (b c d e f : Bool) :\n    contract_install_allowed false b c d e f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1132,7 +1094,7 @@
     {
       "name": "ContractMigrationProofs.running_source_denied",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 12,
+      "line": 13,
       "statement": "theorem running_source_denied (a c d e f : Bool) :\n    contract_install_allowed a false c d e f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1140,7 +1102,7 @@
     {
       "name": "ContractMigrationProofs.pending_jobs_denied",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 14,
+      "line": 15,
       "statement": "theorem pending_jobs_denied (a b d e f : Bool) :\n    contract_install_allowed a b false d e f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1148,7 +1110,7 @@
     {
       "name": "ContractMigrationProofs.live_permit_denied",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 16,
+      "line": 17,
       "statement": "theorem live_permit_denied (a b c e f : Bool) :\n    contract_install_allowed a b c false e f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1156,7 +1118,7 @@
     {
       "name": "ContractMigrationProofs.stale_install_denied",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 18,
+      "line": 19,
       "statement": "theorem stale_install_denied (a b c d f : Bool) :\n    contract_install_allowed a b c d false f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1164,7 +1126,7 @@
     {
       "name": "ContractMigrationProofs.unverified_contract_denied",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 20,
+      "line": 21,
       "statement": "theorem unverified_contract_denied (a b c d e : Bool) :\n    contract_install_allowed a b c d e false = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1172,17 +1134,15 @@
     {
       "name": "ContractMigrationProofs.commit_iff",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 23,
+      "line": 24,
       "statement": "theorem commit_iff (a b c d e f : Bool) :\n    contract_commit_allowed a b c d e f = ok true ↔\n    a = true ∧ b = true ∧ c = true ∧ d = true ∧ e = true ∧ f = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.failed_health_cannot_commit",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 27,
+      "line": 29,
       "statement": "theorem failed_health_cannot_commit (a b c e f : Bool) :\n    contract_commit_allowed a b c false e f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1190,7 +1150,7 @@
     {
       "name": "ContractMigrationProofs.missing_fallback_cannot_commit",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 29,
+      "line": 31,
       "statement": "theorem missing_fallback_cannot_commit (a b c d f : Bool) :\n    contract_commit_allowed a b c d false f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1198,7 +1158,7 @@
     {
       "name": "ContractMigrationProofs.mixed_running_contract_cannot_commit",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 31,
+      "line": 33,
       "statement": "theorem mixed_running_contract_cannot_commit (a b d e f : Bool) :\n    contract_commit_allowed a b false d e f = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1206,17 +1166,15 @@
     {
       "name": "ContractMigrationProofs.gate_iff",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 34,
+      "line": 36,
       "statement": "theorem gate_iff (choice : ContractChoice) (m b r p i : Bool) :\n    contract_gate_allowed choice m b r p i = ok true ↔\n    choice ≠ ContractChoice.Hold ∧ m = true ∧ b = true ∧ r = true ∧ p = true ∧ i = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.held_gate_denied",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 39,
+      "line": 45,
       "statement": "theorem held_gate_denied (m b r p i : Bool) :\n    contract_gate_allowed ContractChoice.Hold m b r p i = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1224,47 +1182,39 @@
     {
       "name": "ContractMigrationProofs.old_boot_cannot_start",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 41,
+      "line": 47,
       "statement": "theorem old_boot_cannot_start (choice : ContractChoice) (m r p i : Bool) :\n    contract_gate_allowed choice m false r p i ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.old_request_cannot_start",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 44,
+      "line": 51,
       "statement": "theorem old_request_cannot_start (choice : ContractChoice) (m b p i : Bool) :\n    contract_gate_allowed choice m b false p i ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.nonmember_cannot_start",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 47,
+      "line": 55,
       "statement": "theorem nonmember_cannot_start (choice : ContractChoice) (b r p i : Bool) :\n    contract_gate_allowed choice false b r p i ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.partially_installed_contract_cannot_start",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 50,
+      "line": 59,
       "statement": "theorem partially_installed_contract_cannot_start (choice : ContractChoice) (m b r p : Bool) :\n    contract_gate_allowed choice m b r p false ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.uncommitted_boot_uses_source",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 54,
+      "line": 64,
       "statement": "theorem uncommitted_boot_uses_source (f p o : Bool) :\n    contract_recovery_choice false f p o true = ok ContractChoice.Source",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1272,17 +1222,15 @@
     {
       "name": "ContractMigrationProofs.uncommitted_never_selects_primary",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 56,
+      "line": 66,
       "statement": "theorem uncommitted_never_selects_primary (f p o s : Bool) :\n    contract_recovery_choice false f p o s ≠ ok ContractChoice.Primary",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.failed_primary_uses_verified_fallback",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 58,
+      "line": 69,
       "statement": "theorem failed_primary_uses_verified_fallback (s : Bool) :\n    contract_recovery_choice true false false true s = ok ContractChoice.Fallback",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1290,7 +1238,7 @@
     {
       "name": "ContractMigrationProofs.requested_fallback_does_not_restart_primary",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 60,
+      "line": 71,
       "statement": "theorem requested_fallback_does_not_restart_primary (p s : Bool) :\n    contract_recovery_choice true true p true s = ok ContractChoice.Fallback",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1298,7 +1246,7 @@
     {
       "name": "ContractMigrationProofs.no_verified_role_holds",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 62,
+      "line": 73,
       "statement": "theorem no_verified_role_holds (c f : Bool) :\n    contract_recovery_choice c f false false false = ok ContractChoice.Hold",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1306,17 +1254,15 @@
     {
       "name": "ContractMigrationProofs.primary_requires_commit_and_validation",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 64,
+      "line": 75,
       "statement": "theorem primary_requires_commit_and_validation (c f p o s : Bool)\n    (h : contract_recovery_choice c f p o s = ok ContractChoice.Primary) :\n    c = true ∧ f = false ∧ p = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.invalid_target_can_restore_source",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 68,
+      "line": 79,
       "statement": "theorem invalid_target_can_restore_source (f : Bool) :\n    contract_recovery_choice true f false false true = ok ContractChoice.Source",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1324,17 +1270,15 @@
     {
       "name": "ContractMigrationProofs.watchdog_iff",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 71,
+      "line": 82,
       "statement": "theorem watchdog_iff (c i r : Bool) :\n    contract_watchdog_allowed c i r = ok true ↔ c = false ∧ i = true ∧ r = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ContractMigrationProofs.watchdog_cannot_undo_commit",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 74,
+      "line": 86,
       "statement": "theorem watchdog_cannot_undo_commit (i r : Bool) :\n    contract_watchdog_allowed true i r = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1342,7 +1286,7 @@
     {
       "name": "ContractMigrationProofs.stale_watchdog_denied",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 76,
+      "line": 88,
       "statement": "theorem stale_watchdog_denied (c i : Bool) :\n    contract_watchdog_allowed c i false = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1350,7 +1294,7 @@
     {
       "name": "ContractMigrationProofs.rescue_boundary_safe",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 112,
+      "line": 124,
       "statement": "theorem rescue_boundary_safe (source : Nat) :\n    safe ⟨some source,some source,some source,true,true⟩",
       "axioms": [],
       "scope": "transition_model"
@@ -1358,7 +1302,7 @@
     {
       "name": "ContractMigrationProofs.step_preserves_contract_safety",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 114,
+      "line": 126,
       "statement": "theorem step_preserves_contract_safety (a b : State) (h : safe a) (step : Step a b) : safe b",
       "axioms": [],
       "scope": "transition_model"
@@ -1366,7 +1310,7 @@
     {
       "name": "ContractMigrationProofs.every_interrupted_prefix_safe",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 127,
+      "line": 139,
       "statement": "theorem every_interrupted_prefix_safe (a b : State) (h : safe a) (run : Run a b) : safe b",
       "axioms": [],
       "scope": "transition_model"
@@ -1374,7 +1318,7 @@
     {
       "name": "ContractMigrationProofs.partial_install_has_no_start_authority",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 131,
+      "line": 143,
       "statement": "theorem partial_install_has_no_start_authority (s : State) (h : safe s) (mixed : s.installed = none) :\n    s.permit = none ∧ s.running = none",
       "axioms": [],
       "scope": "transition_model"
@@ -1382,7 +1326,7 @@
     {
       "name": "ContractMigrationProofs.permit_and_running_contract_agree",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 140,
+      "line": 152,
       "statement": "theorem permit_and_running_contract_agree (s : State) (h : safe s) (p r : Nat)\n    (hp : s.permit = some p) (hr : s.running = some r) : p = r",
       "axioms": [],
       "scope": "transition_model"
@@ -1390,7 +1334,7 @@
     {
       "name": "ContractMigrationProofs.changing_contract_requires_drain",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 143,
+      "line": 155,
       "statement": "theorem changing_contract_requires_drain (a b : State) (step : Step a b)\n    (changed : a.installed ≠ b.installed) : a.permit = none ∧ a.running = none",
       "axioms": [],
       "scope": "transition_model"
@@ -1398,7 +1342,7 @@
     {
       "name": "ContractMigrationProofs.source_and_rescue_survive",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 149,
+      "line": 161,
       "statement": "theorem source_and_rescue_survive (a b : State) (h : safe a) (run : Run a b) :\n    b.rescue = true ∧ b.sourceKept = true",
       "axioms": [],
       "scope": "transition_model"
@@ -1406,7 +1350,7 @@
     {
       "name": "ContractMigrationProofs.reboot_revokes_all_volatile_authority",
       "source": "proofs/ContractMigrationProofs.lean",
-      "line": 153,
+      "line": 165,
       "statement": "theorem reboot_revokes_all_volatile_authority (s : State) :\n    ({s with permit := none, running := none} : State).permit = none ∧\n    ({s with permit := none, running := none} : State).running = none",
       "axioms": [],
       "scope": "transition_model"
@@ -1424,9 +1368,7 @@
       "source": "proofs/CutoverProofs.lean",
       "line": 10,
       "statement": "theorem cannot_stop_without_guard (pending preflight unchanged : Bool) :\n    cutover.stop_old_allowed pending false preflight unchanged = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -1502,15 +1444,13 @@
       "source": "proofs/CutoverProofs.lean",
       "line": 50,
       "statement": "theorem commit_requires_all_checks (awaiting verified window armed : Bool)\n    (h : cutover.commit_allowed awaiting verified window armed = ok true) :\n    awaiting = true ∧ verified = true ∧ window = true ∧ armed = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "CutoverProofs.disarm_eq",
       "source": "proofs/CutoverProofs.lean",
-      "line": 55,
+      "line": 56,
       "statement": "theorem disarm_eq (committed : Bool) (persisted current : U64) :\n    cutover.disarm_allowed committed persisted current = ok\n      (decide (committed = true ∧ 0 < current.val ∧ persisted = current))",
       "axioms": [
         "Classical.choice",
@@ -1522,7 +1462,7 @@
     {
       "name": "CutoverProofs.disarm_requires_same_durable_epoch",
       "source": "proofs/CutoverProofs.lean",
-      "line": 61,
+      "line": 62,
       "statement": "theorem disarm_requires_same_durable_epoch (committed : Bool) (persisted current : U64)\n    (h : cutover.disarm_allowed committed persisted current = ok true) :\n    committed = true ∧ 0 < current.val ∧ persisted = current",
       "axioms": [
         "Classical.choice",
@@ -1534,7 +1474,7 @@
     {
       "name": "CutoverProofs.stale_commit_cannot_disarm",
       "source": "proofs/CutoverProofs.lean",
-      "line": 66,
+      "line": 67,
       "statement": "theorem stale_commit_cannot_disarm (committed : Bool) (persisted current : U64)\n    (stale : persisted ≠ current) : cutover.disarm_allowed committed persisted current = ok false",
       "axioms": [
         "Classical.choice",
@@ -1546,7 +1486,7 @@
     {
       "name": "CutoverProofs.watchdog_eq",
       "source": "proofs/CutoverProofs.lean",
-      "line": 70,
+      "line": 71,
       "statement": "theorem watchdog_eq (committed prepared restored : Bool) :\n    cutover.watchdog_required committed prepared restored = ok\n      (decide (committed = false ∧ prepared = false ∧ restored = false))",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1554,7 +1494,7 @@
     {
       "name": "CutoverProofs.watchdog_preserves_commit",
       "source": "proofs/CutoverProofs.lean",
-      "line": 75,
+      "line": 76,
       "statement": "theorem watchdog_preserves_commit (prepared restored : Bool) :\n    cutover.watchdog_required true prepared restored = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1562,7 +1502,7 @@
     {
       "name": "CutoverProofs.gates_total",
       "source": "proofs/CutoverProofs.lean",
-      "line": 78,
+      "line": 79,
       "statement": "theorem gates_total (boot : Bool) (started now : U64) :\n    ∃ b, cutover.window_allowed boot started now = ok b",
       "axioms": [
         "Classical.choice",
@@ -1574,7 +1514,7 @@
     {
       "name": "CutoverProofs.prepared_is_safe",
       "source": "proofs/CutoverProofs.lean",
-      "line": 99,
+      "line": 100,
       "statement": "theorem prepared_is_safe (epoch : U64) :\n    Safe ⟨.prepared, false, false, false, epoch, 0#u64⟩",
       "axioms": [
         "Classical.choice",
@@ -1586,7 +1526,7 @@
     {
       "name": "CutoverProofs.step_preserves_guard_coverage",
       "source": "proofs/CutoverProofs.lean",
-      "line": 123,
+      "line": 124,
       "statement": "theorem step_preserves_guard_coverage (before after : State) (step : Step before after)\n    (safe : Safe before) : Safe after",
       "axioms": [
         "Classical.choice",
@@ -1598,7 +1538,7 @@
     {
       "name": "CutoverProofs.disarm_step_has_commit",
       "source": "proofs/CutoverProofs.lean",
-      "line": 141,
+      "line": 142,
       "statement": "theorem disarm_step_has_commit (before after : State) (step : Step before after)\n    (stopped : after.oldStopped = true) (unguarded : after.guard = false)\n    (safe : Safe before) : after.phase = .committed ∧ after.durableEpoch = after.epoch",
       "axioms": [
         "Classical.choice",
@@ -1610,7 +1550,7 @@
     {
       "name": "CutoverProofs.process_failures_keep_guard",
       "source": "proofs/CutoverProofs.lean",
-      "line": 155,
+      "line": 156,
       "statement": "theorem process_failures_keep_guard (first last : State) (run : Run first last)\n    (safe : Safe first) : Safe last",
       "axioms": [
         "Classical.choice",
@@ -1622,11 +1562,9 @@
     {
       "name": "CutoverProofs.watchdog_cannot_undo_durable_commit",
       "source": "proofs/CutoverProofs.lean",
-      "line": 161,
+      "line": 162,
       "statement": "theorem watchdog_cannot_undo_durable_commit (s : State) (committed : s.phase = .committed) :\n    cutover.watchdog_required (decide (s.phase = .committed))\n      (decide (s.phase = .prepared)) (decide (s.phase = .restored)) = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
@@ -1682,15 +1620,13 @@
       "source": "proofs/DeliveryProofs.lean",
       "line": 32,
       "statement": "theorem multiplex_body_exact (b : U64) (n : Option U64) (t : Bool) :\n    delivery.multiplex_body_allowed b n t =\n      ok (decide (t = false ∧ (n = none ∨ n = some b)))",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "DeliveryProofs.multiplex_request_trailers_rejected",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 38,
+      "line": 52,
       "statement": "theorem multiplex_request_trailers_rejected (b : U64) (n : Option U64) :\n    delivery.multiplex_body_allowed b n true = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1698,27 +1634,23 @@
     {
       "name": "DeliveryProofs.multiplex_body_no_mismatched_length",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 41,
+      "line": 55,
       "statement": "theorem multiplex_body_no_mismatched_length (b n : U64) (t : Bool) (h : b ≠ n) :\n    delivery.multiplex_body_allowed b (some n) t = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "DeliveryProofs.multiplex_body_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 45,
+      "line": 61,
       "statement": "theorem multiplex_body_total (b : U64) (n : Option U64) (t : Bool) :\n    ∃ allowed, delivery.multiplex_body_allowed b n t = ok allowed",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "DeliveryProofs.reserve_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 49,
+      "line": 65,
       "statement": "theorem reserve_eq (g p n : U64) (d : Bool) :\n    delivery.reserve_allowed g p n d = ok (decide\n      (d = false ∧ 0 < n.val ∧ g.val + n.val ≤ 268435456 ∧ p.val + n.val ≤ 201326592))",
       "axioms": [
         "Classical.choice",
@@ -1730,7 +1662,7 @@
     {
       "name": "DeliveryProofs.reserve_bounded",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 76,
+      "line": 92,
       "statement": "theorem reserve_bounded (g p n : U64) (d : Bool)\n    (h : delivery.reserve_allowed g p n d = ok true) :\n    g.val + n.val ≤ 268435456 ∧ p.val + n.val ≤ 201326592 ∧ d = false",
       "axioms": [
         "Classical.choice",
@@ -1742,7 +1674,7 @@
     {
       "name": "DeliveryProofs.reserve_no_overflow",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 82,
+      "line": 98,
       "statement": "theorem reserve_no_overflow (g p n : U64) (d : Bool)\n    (h : delivery.reserve_allowed g p n d = ok true) :\n    g.val + n.val < 2^64 ∧ p.val + n.val < 2^64",
       "axioms": [
         "Classical.choice",
@@ -1754,7 +1686,7 @@
     {
       "name": "DeliveryProofs.reserve_no_draining",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 88,
+      "line": 104,
       "statement": "theorem reserve_no_draining (g p n : U64) :\n    delivery.reserve_allowed g p n true = ok false",
       "axioms": [
         "Classical.choice",
@@ -1766,7 +1698,7 @@
     {
       "name": "DeliveryProofs.reserve_positive",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 91,
+      "line": 107,
       "statement": "theorem reserve_positive (g p n : U64) (d : Bool)\n    (h : delivery.reserve_allowed g p n d = ok true) : 0 < n.val",
       "axioms": [
         "Classical.choice",
@@ -1778,7 +1710,7 @@
     {
       "name": "DeliveryProofs.reserve_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 96,
+      "line": 112,
       "statement": "theorem reserve_total (g p n : U64) (d : Bool) :\n    ∃ b, delivery.reserve_allowed g p n d = ok b",
       "axioms": [
         "Classical.choice",
@@ -1790,7 +1722,7 @@
     {
       "name": "DeliveryProofs.shrink_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 99,
+      "line": 115,
       "statement": "theorem shrink_eq (b a : U64) :\n    delivery.shrink_allowed b a = ok (decide (a.val ≤ b.val))",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1798,17 +1730,15 @@
     {
       "name": "DeliveryProofs.shrink_cannot_add_credit",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 102,
+      "line": 118,
       "statement": "theorem shrink_cannot_add_credit (b a : U64)\n    (h : delivery.shrink_allowed b a = ok true) : a.val ≤ b.val",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "DeliveryProofs.response_storage_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 106,
+      "line": 123,
       "statement": "theorem response_storage_eq (body credit : U64) :\n    delivery.response_storage body credit = ok (decide\n      (2 * body.val + 262144 ≤ credit.val ∧ credit.val ≤ 134479872))",
       "axioms": [
         "Classical.choice",
@@ -1820,7 +1750,7 @@
     {
       "name": "DeliveryProofs.response_storage_covers_copies",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 127,
+      "line": 144,
       "statement": "theorem response_storage_covers_copies (body credit : U64)\n    (h : delivery.response_storage body credit = ok true) :\n    2 * body.val + 262144 ≤ credit.val ∧ body.val ≤ 67108864",
       "axioms": [
         "Classical.choice",
@@ -1832,7 +1762,7 @@
     {
       "name": "DeliveryProofs.response_storage_cannot_exceed_cap",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 133,
+      "line": 150,
       "statement": "theorem response_storage_cannot_exceed_cap (body credit : U64)\n    (h : delivery.response_storage body credit = ok true) :\n    credit.val ≤ 134479872 ∧ credit.val < 2^64",
       "axioms": [
         "Classical.choice",
@@ -1844,7 +1774,7 @@
     {
       "name": "DeliveryProofs.phase_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 139,
+      "line": 156,
       "statement": "theorem phase_eq (e b : U64) (d : Bool) :\n    delivery.phase_live e b d = ok (decide (d = false ∧ 0 < b.val ∧ b.val ≤ 120000 ∧ e.val < b.val))",
       "axioms": [
         "Classical.choice",
@@ -1856,7 +1786,7 @@
     {
       "name": "DeliveryProofs.phase_bounded",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 144,
+      "line": 161,
       "statement": "theorem phase_bounded (e b : U64) (d : Bool)\n    (h : delivery.phase_live e b d = ok true) : e.val < 120000 ∧ d = false",
       "axioms": [
         "Classical.choice",
@@ -1868,7 +1798,7 @@
     {
       "name": "DeliveryProofs.phase_expired",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 149,
+      "line": 166,
       "statement": "theorem phase_expired (e b : U64) (d : Bool) (h : b.val ≤ e.val) :\n    delivery.phase_live e b d = ok false",
       "axioms": [
         "Classical.choice",
@@ -1880,7 +1810,7 @@
     {
       "name": "DeliveryProofs.phase_no_draining",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 154,
+      "line": 171,
       "statement": "theorem phase_no_draining (e b : U64) : delivery.phase_live e b true = ok false",
       "axioms": [
         "Classical.choice",
@@ -1892,7 +1822,7 @@
     {
       "name": "DeliveryProofs.idle_has_no_http_timeout",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 156,
+      "line": 173,
       "statement": "theorem idle_has_no_http_timeout : delivery.input_timeout_status 0#u64 = ok 0#u16",
       "axioms": [
         "Classical.choice",
@@ -1904,7 +1834,7 @@
     {
       "name": "DeliveryProofs.partial_head_times_out",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 158,
+      "line": 175,
       "statement": "theorem partial_head_times_out (n : U64) (h : 0 < n.val) :\n    delivery.input_timeout_status n = ok 408#u16",
       "axioms": [
         "Classical.choice",
@@ -1916,7 +1846,7 @@
     {
       "name": "DeliveryProofs.reuse_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 163,
+      "line": 180,
       "statement": "theorem reuse_eq (c a : U64) (r d : Bool) :\n    delivery.reuse_allowed c a r d = ok (decide\n      (r = true ∧ d = false ∧ 0 < c.val ∧ c.val < 100 ∧ a.val < 120000))",
       "axioms": [
         "Classical.choice",
@@ -1928,7 +1858,7 @@
     {
       "name": "DeliveryProofs.http1_persistence_exact",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 169,
+      "line": 186,
       "statement": "theorem http1_persistence_exact (upgrade close : Bool) :\n    delivery.http1_persistent upgrade close = ok (!upgrade && !close)",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -1936,7 +1866,7 @@
     {
       "name": "DeliveryProofs.http1_close_blocks_reuse",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 173,
+      "line": 190,
       "statement": "theorem http1_close_blocks_reuse (c a : U64) (upgrade draining : Bool) :\n    (do let requested ← delivery.http1_persistent upgrade true\n        delivery.reuse_allowed c a requested draining) = ok false",
       "axioms": [
         "Classical.choice",
@@ -1948,7 +1878,7 @@
     {
       "name": "DeliveryProofs.reuse_bounded",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 178,
+      "line": 195,
       "statement": "theorem reuse_bounded (c a : U64) (r d : Bool)\n    (h : delivery.reuse_allowed c a r d = ok true) :\n    c.val < 100 ∧ a.val < 120000 ∧ r = true ∧ d = false",
       "axioms": [
         "Classical.choice",
@@ -1960,7 +1890,7 @@
     {
       "name": "DeliveryProofs.reuse_no_draining",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 184,
+      "line": 201,
       "statement": "theorem reuse_no_draining (c a : U64) (r : Bool) :\n    delivery.reuse_allowed c a r true = ok false",
       "axioms": [
         "Classical.choice",
@@ -1972,7 +1902,7 @@
     {
       "name": "DeliveryProofs.reuse_expired",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 187,
+      "line": 204,
       "statement": "theorem reuse_expired (c a : U64) (r d : Bool) (h : 120000 ≤ a.val) :\n    delivery.reuse_allowed c a r d = ok false",
       "axioms": [
         "Classical.choice",
@@ -1984,7 +1914,7 @@
     {
       "name": "DeliveryProofs.reuse_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 192,
+      "line": 209,
       "statement": "theorem reuse_total (c a : U64) (r d : Bool) :\n    ∃ b, delivery.reuse_allowed c a r d = ok b",
       "axioms": [
         "Classical.choice",
@@ -1996,7 +1926,7 @@
     {
       "name": "DeliveryProofs.reused_grant_requires_current_mapping",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 201,
+      "line": 218,
       "statement": "theorem reused_grant_requires_current_mapping (count age : U64) (requested draining : Bool)\n    (m h c t : Slice U8) (active : Slice rules.Publication) (g : serving.Grant)\n    (hg : grantAfterReuse count age requested draining m h c t active = ok (some g)) :\n    ∃ p, serving.request_path t = ok (some p) ∧\n      ∃ rule ∈ active.val, p.val = rule.path.val ∧ rule.target = g.target",
       "axioms": [
         "Classical.choice",
@@ -2008,7 +1938,7 @@
     {
       "name": "DeliveryProofs.request_credit_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 215,
+      "line": 232,
       "statement": "theorem request_credit_eq (g p : U64) (d : Bool) :\n    delivery.request_credit g p d = ok (decide (d = false ∧ 0 < g.val ∧ 0 < p.val))",
       "axioms": [
         "Classical.choice",
@@ -2020,7 +1950,7 @@
     {
       "name": "DeliveryProofs.request_credit_positive",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 220,
+      "line": 237,
       "statement": "theorem request_credit_positive (g p : U64) (d : Bool)\n    (h : delivery.request_credit g p d = ok true) :\n    0 < g.val ∧ 0 < p.val ∧ d = false",
       "axioms": [
         "Classical.choice",
@@ -2032,7 +1962,7 @@
     {
       "name": "DeliveryProofs.request_credit_no_draining",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 226,
+      "line": 243,
       "statement": "theorem request_credit_no_draining (g p : U64) :\n    delivery.request_credit g p true = ok false",
       "axioms": [
         "Classical.choice",
@@ -2044,7 +1974,7 @@
     {
       "name": "DeliveryProofs.request_credit_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 229,
+      "line": 246,
       "statement": "theorem request_credit_total (g p : U64) (d : Bool) :\n    ∃ b, delivery.request_credit g p d = ok b",
       "axioms": [
         "Classical.choice",
@@ -2056,7 +1986,7 @@
     {
       "name": "DeliveryProofs.task_slot_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 232,
+      "line": 249,
       "statement": "theorem task_slot_eq (n : U64) :\n    delivery.task_slot n = ok (decide (n.val < 64))",
       "axioms": [
         "Classical.choice",
@@ -2068,7 +1998,7 @@
     {
       "name": "DeliveryProofs.tasks_bounded",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 235,
+      "line": 252,
       "statement": "theorem tasks_bounded (n : U64) (h : delivery.task_slot n = ok true) : n.val + 1 ≤ 64",
       "axioms": [
         "Classical.choice",
@@ -2080,7 +2010,7 @@
     {
       "name": "DeliveryProofs.encode_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 239,
+      "line": 256,
       "statement": "theorem encode_eq (e : Bool) (n : U64) (s : U16) (m p r c t x : Bool) :\n    delivery.encode_allowed e n s m p r c t x = ok (decide\n      (e = true ∧ 1024 ≤ n.val ∧ n.val ≤ 4194304 ∧ s.val = 200 ∧ m = true ∧\n       p = false ∧ r = false ∧ c = false ∧ t = false ∧ x = true))",
       "axioms": [
         "Classical.choice",
@@ -2092,7 +2022,7 @@
     {
       "name": "DeliveryProofs.encode_safe",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 246,
+      "line": 263,
       "statement": "theorem encode_safe (e : Bool) (n : U64) (s : U16) (m p r c t x : Bool)\n    (h : delivery.encode_allowed e n s m p r c t x = ok true) :\n    n.val ≤ 4194304 ∧ p = false ∧ r = false ∧ c = false ∧ t = false",
       "axioms": [
         "Classical.choice",
@@ -2104,7 +2034,7 @@
     {
       "name": "DeliveryProofs.encode_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 252,
+      "line": 269,
       "statement": "theorem encode_total (e : Bool) (n : U64) (s : U16) (m p r c t x : Bool) :\n    ∃ b, delivery.encode_allowed e n s m p r c t x = ok b",
       "axioms": [
         "Classical.choice",
@@ -2116,7 +2046,7 @@
     {
       "name": "DeliveryProofs.multiplex_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 255,
+      "line": 272,
       "statement": "theorem multiplex_eq (a n t : U64) (d : Bool) :\n    delivery.multiplex_slot a n t d = ok (decide (d = false ∧ a.val < 32 ∧ n.val < 100 ∧ t.val < 120000))",
       "axioms": [
         "Classical.choice",
@@ -2128,7 +2058,7 @@
     {
       "name": "DeliveryProofs.multiplex_bounded",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 260,
+      "line": 277,
       "statement": "theorem multiplex_bounded (a n t : U64) (d : Bool)\n    (h : delivery.multiplex_slot a n t d = ok true) :\n    a.val + 1 ≤ 32 ∧ n.val + 1 ≤ 100 ∧ t.val < 120000 ∧ d = false",
       "axioms": [
         "Classical.choice",
@@ -2140,7 +2070,7 @@
     {
       "name": "DeliveryProofs.multiplex_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 267,
+      "line": 284,
       "statement": "theorem multiplex_total (a n t : U64) (d : Bool) :\n    ∃ b, delivery.multiplex_slot a n t d = ok b",
       "axioms": [
         "Classical.choice",
@@ -2152,7 +2082,7 @@
     {
       "name": "DeliveryProofs.early_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 270,
+      "line": 287,
       "statement": "theorem early_eq (c r p : Bool) (n : U64) (s : Bool) :\n    delivery.early_allowed c r p n s = ok (decide (c = true ∨ (r = true ∧ p = true ∧ n.val = 0 ∧ s = false)))",
       "axioms": [
         "Classical.choice",
@@ -2164,7 +2094,7 @@
     {
       "name": "DeliveryProofs.early_only_published_reads",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 275,
+      "line": 292,
       "statement": "theorem early_only_published_reads (r p : Bool) (n : U64) (s : Bool)\n    (h : delivery.early_allowed false r p n s = ok true) :\n    r = true ∧ p = true ∧ n.val = 0 ∧ s = false",
       "axioms": [
         "Classical.choice",
@@ -2176,7 +2106,7 @@
     {
       "name": "DeliveryProofs.early_no_proxy",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 279,
+      "line": 296,
       "statement": "theorem early_no_proxy (r : Bool) (n : U64) (s : Bool) :\n    delivery.early_allowed false r false n s = ok false",
       "axioms": [
         "Classical.choice",
@@ -2188,7 +2118,7 @@
     {
       "name": "DeliveryProofs.early_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 282,
+      "line": 299,
       "statement": "theorem early_total (c r p : Bool) (n : U64) (s : Bool) :\n    ∃ b, delivery.early_allowed c r p n s = ok b",
       "axioms": [
         "Classical.choice",
@@ -2200,7 +2130,7 @@
     {
       "name": "DeliveryProofs.wire_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 285,
+      "line": 302,
       "statement": "theorem wire_eq (u n l : U64) :\n    delivery.wire_fits u n l = ok (decide (l.val ≤ 134283264 ∧ u.val + n.val ≤ l.val))",
       "axioms": [
         "Classical.choice",
@@ -2212,7 +2142,7 @@
     {
       "name": "DeliveryProofs.wire_bounded",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 297,
+      "line": 314,
       "statement": "theorem wire_bounded (u n l : U64) (h : delivery.wire_fits u n l = ok true) :\n    u.val + n.val ≤ l.val ∧ l.val ≤ 134283264 ∧ u.val + n.val < 2^64",
       "axioms": [
         "Classical.choice",
@@ -2224,7 +2154,7 @@
     {
       "name": "DeliveryProofs.wire_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 302,
+      "line": 319,
       "statement": "theorem wire_total (u n l : U64) :\n    ∃ b, delivery.wire_fits u n l = ok b",
       "axioms": [
         "Classical.choice",
@@ -2236,7 +2166,7 @@
     {
       "name": "DeliveryProofs.cancel_slot_eq",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 305,
+      "line": 322,
       "statement": "theorem cancel_slot_eq (n t : U64) :\n    delivery.cancel_slot n t = ok (decide (n.val < 256 ∧ t.val < 120000))",
       "axioms": [
         "Classical.choice",
@@ -2248,7 +2178,7 @@
     {
       "name": "DeliveryProofs.cancelled_heads_bounded",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 310,
+      "line": 327,
       "statement": "theorem cancelled_heads_bounded (n t : U64)\n    (h : delivery.cancel_slot n t = ok true) :\n    n.val + 1 ≤ 256 ∧ t.val < 120000 ∧ n.val + 1 < 2^64",
       "axioms": [
         "Classical.choice",
@@ -2260,7 +2190,7 @@
     {
       "name": "DeliveryProofs.cancel_slot_total",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 316,
+      "line": 333,
       "statement": "theorem cancel_slot_total (n t : U64) :\n    ∃ b, delivery.cancel_slot n t = ok b",
       "axioms": [
         "Classical.choice",
@@ -2272,7 +2202,7 @@
     {
       "name": "DeliveryProofs.multiplex_refusal_is_retirement",
       "source": "proofs/DeliveryProofs.lean",
-      "line": 319,
+      "line": 336,
       "statement": "theorem multiplex_refusal_is_retirement (a n t : U64) (d : Bool)\n    (ha : a.val < 32) (h : delivery.multiplex_slot a n t d = ok false) :\n    d = true ∨ 100 ≤ n.val ∨ 120000 ≤ t.val",
       "axioms": [
         "Classical.choice",
@@ -2308,7 +2238,7 @@
     {
       "name": "GuardUpgradeProofs.finish_iff",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 41,
+      "line": 42,
       "statement": "theorem finish_iff (base target : U64) (a b r c s : Bool) :\n    upgrade_action base target a b r c s = ok .Finish ↔\n      r = true ∧ c = true ∧ s = true ∧ base.val < 18446744073709551615 ∧\n      target.val = base.val + 1 ∧ a = false ∧ b = true",
       "axioms": [
         "Classical.choice",
@@ -2320,7 +2250,7 @@
     {
       "name": "GuardUpgradeProofs.unready_rejects",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 48,
+      "line": 50,
       "statement": "theorem unready_rejects (base target : U64) (a b c s : Bool) :\n    upgrade_action base target a b false c s = ok .Reject",
       "axioms": [
         "Classical.choice",
@@ -2332,7 +2262,7 @@
     {
       "name": "GuardUpgradeProofs.incompatible_rejects",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 51,
+      "line": 53,
       "statement": "theorem incompatible_rejects (base target : U64) (a b r s : Bool) :\n    upgrade_action base target a b r false s = ok .Reject",
       "axioms": [
         "Classical.choice",
@@ -2344,7 +2274,7 @@
     {
       "name": "GuardUpgradeProofs.pending_cutover_rejects",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 54,
+      "line": 56,
       "statement": "theorem pending_cutover_rejects (base target : U64) (a b r c : Bool) :\n    upgrade_action base target a b r c false = ok .Reject",
       "axioms": [
         "Classical.choice",
@@ -2356,7 +2286,7 @@
     {
       "name": "GuardUpgradeProofs.stale_request_rejects",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 57,
+      "line": 59,
       "statement": "theorem stale_request_rejects (base target : U64) (r c s : Bool) :\n    upgrade_action base target false false r c s = ok .Reject",
       "axioms": [
         "Classical.choice",
@@ -2368,7 +2298,7 @@
     {
       "name": "GuardUpgradeProofs.ambiguous_identity_rejects",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 61,
+      "line": 63,
       "statement": "theorem ambiguous_identity_rejects (base target : U64) (r c s : Bool) :\n    upgrade_action base target true true r c s = ok .Reject",
       "axioms": [
         "Classical.choice",
@@ -2380,7 +2310,7 @@
     {
       "name": "GuardUpgradeProofs.exhausted_epoch_rejects",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 65,
+      "line": 67,
       "statement": "theorem exhausted_epoch_rejects (target : U64) (a b r c s : Bool) :\n    upgrade_action 18446744073709551615#u64 target a b r c s = ok .Reject",
       "axioms": [
         "Classical.choice",
@@ -2392,7 +2322,7 @@
     {
       "name": "GuardUpgradeProofs.cannot_skip_or_rewind",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 69,
+      "line": 71,
       "statement": "theorem cannot_skip_or_rewind (base target : U64) (a b r c s : Bool)\n    (wrong : target.val ≠ base.val + 1) :\n    upgrade_action base target a b r c s = ok .Reject",
       "axioms": [
         "Classical.choice",
@@ -2404,8 +2334,8 @@
     {
       "name": "GuardUpgradeProofs.installed_retry_only_finishes",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 74,
-      "statement": "theorem installed_retry_only_finishes (base target : U64)\n    (space : base.val < 18446744073709551615) (next : target.val = base.val + 1) :\n    upgrade_action base target false true true true true = ok .Finish",
+      "line": 76,
+      "statement": "theorem installed_retry_only_finishes (base target : U64)\n    (next : target.val = base.val + 1) :\n    upgrade_action base target false true true true true = ok .Finish",
       "axioms": [
         "Classical.choice",
         "Quot.sound",
@@ -2416,7 +2346,7 @@
     {
       "name": "GuardUpgradeProofs.install_strictly_increases_epoch",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 79,
+      "line": 84,
       "statement": "theorem install_strictly_increases_epoch (base target : U64) (a b r c s : Bool)\n    (h : upgrade_action base target a b r c s = ok .Install) : base.val < target.val",
       "axioms": [
         "Classical.choice",
@@ -2428,67 +2358,47 @@
     {
       "name": "GuardUpgradeProofs.initial_safe",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 113,
+      "line": 118,
       "statement": "theorem initial_safe (base app : Nat) : safe base app ⟨base, false, false, false, app⟩",
-      "axioms": [
-        "Classical.choice",
-        "Quot.sound",
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "GuardUpgradeProofs.step_preserves_safe",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 116,
+      "line": 121,
       "statement": "theorem step_preserves_safe (base app : Nat) (a b : State)\n    (h : safe base app a) (step : Step base a b) : safe base app b",
-      "axioms": [
-        "Classical.choice",
-        "Quot.sound",
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "GuardUpgradeProofs.every_interrupted_prefix_safe",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 120,
+      "line": 129,
       "statement": "theorem every_interrupted_prefix_safe (base app : Nat) (a b : State)\n    (h : safe base app a) (run : Run base a b) : safe base app b",
-      "axioms": [
-        "Classical.choice",
-        "Quot.sound",
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "GuardUpgradeProofs.step_never_decreases_epoch",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 126,
+      "line": 135,
       "statement": "theorem step_never_decreases_epoch (base : Nat) (a b : State) (h : Step base a b) : a.current ≤ b.current",
-      "axioms": [
-        "Classical.choice",
-        "Quot.sound",
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "GuardUpgradeProofs.run_never_decreases_epoch",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 129,
+      "line": 140,
       "statement": "theorem run_never_decreases_epoch (base : Nat) (a b : State) (h : Run base a b) : a.current ≤ b.current",
-      "axioms": [
-        "Classical.choice",
-        "Quot.sound",
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "GuardUpgradeProofs.retries_are_idempotent",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 134,
+      "line": 145,
       "statement": "theorem retries_are_idempotent (s : State) : complete (complete s) = complete s",
       "axioms": [],
       "scope": "transition_model"
@@ -2496,7 +2406,7 @@
     {
       "name": "GuardUpgradeProofs.interrupted_activation_preserves_safe",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 141,
+      "line": 152,
       "statement": "theorem interrupted_activation_preserves_safe (base app : Nat) (targetSurvived : Bool) :\n    safe base app (recoveredActivation base app targetSurvived)",
       "axioms": [],
       "scope": "transition_model"
@@ -2504,13 +2414,9 @@
     {
       "name": "GuardUpgradeProofs.upgrade_preserves_application",
       "source": "proofs/GuardUpgradeProofs.lean",
-      "line": 147,
+      "line": 158,
       "statement": "theorem upgrade_preserves_application (base app : Nat) (a b : State)\n    (h : safe base app a) (run : Run base a b) : b.application = app",
-      "axioms": [
-        "Classical.choice",
-        "Quot.sound",
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
@@ -2519,7 +2425,6 @@
       "line": 21,
       "statement": "theorem all_emitted_guard_paths_are_scoped (p : List PoolMir.Event) (member : p ∈ PoolMir.paths) :\n    scopeValid .neither false p = true",
       "axioms": [
-        "Quot.sound",
         "propext"
       ],
       "scope": "pinned_rust_mir"
@@ -2527,18 +2432,15 @@
     {
       "name": "LinuxProofs.callback_returns_or_unwinds_through_both_drops",
       "source": "proofs/LinuxProofs.lean",
-      "line": 26,
+      "line": 27,
       "statement": "theorem callback_returns_or_unwinds_through_both_drops (p : List PoolMir.Event)\n    (emitted : p ∈ PoolMir.paths) (called : .invoke ∈ p) :\n    ∃ last, (last = PoolMir.Event.returned ∨ last = .unwind) ∧\n      p = [.takeGeneration, .takeHealth, .invoke, .dropHealth, .dropGeneration, last]",
-      "axioms": [
-        "Quot.sound",
-        "propext"
-      ],
+      "axioms": [],
       "scope": "pinned_rust_mir"
     },
     {
       "name": "LinuxProofs.acquire_after_publication_observes_complete_record",
       "source": "proofs/LinuxProofs.lean",
-      "line": 36,
+      "line": 43,
       "statement": "theorem acquire_after_publication_observes_complete_record (s : LockedState) (publisher reader : Nat)\n    (free : s.guards = .free) (revision now : U64) (status : U16) (h : upstream.PoolHealth)\n    (published : upstream.publish_health s.health revision now status = ok h) :\n    (do let record ← upstream.publish_health s.health revision now status\n        let acquired := lockRun s [(publisher, .publish record), (reader, .takeGeneration), (reader, .takeHealth)]\n        ok (acquired.guards, acquired.health, acquired.retired)) = ok (.both reader, h, s.retired)",
       "axioms": [
         "Classical.choice",
@@ -2550,17 +2452,15 @@
     {
       "name": "LinuxProofs.sleep_advances_health_clock",
       "source": "proofs/LinuxProofs.lean",
-      "line": 51,
+      "line": 58,
       "statement": "theorem sleep_advances_health_clock (c : Clocks) (ns : Nat) :\n    boot (sleepFor c ns) = boot c + ns",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.resume_expiry_preserves_writer",
       "source": "proofs/LinuxProofs.lean",
-      "line": 54,
+      "line": 62,
       "statement": "theorem resume_expiry_preserves_writer {W} (writer : upstream.FirstWriter W) (state : W)\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent : Bool)\n    (c : Clocks) (ns : Nat) (raw : U128) (sample : raw.val = boot (sleepFor c ns))\n    (adapter : upstream.pool_tick (some raw) = ok g.now)\n    (expired : g.health.at.val + 5000000000 ≤ boot c + ns) :\n    upstream.guarded_first_write writer m i g sent state = ok (none, sent, state)",
       "axioms": [
         "Classical.choice",
@@ -2572,7 +2472,7 @@
     {
       "name": "LinuxProofs.healthy_record_has_probe",
       "source": "proofs/LinuxProofs.lean",
-      "line": 89,
+      "line": 97,
       "statement": "theorem healthy_record_has_probe {old next : upstream.PoolHealth} {events : List HealthEvent}\n    (history : HealthHistory old events next) (healthy : 200 ≤ next.status.val) :\n    next = old ∨ ∃ expected start finish status, HealthEvent.probe expected start finish status ∈ events ∧\n      UpstreamProofs.WithinTTL start finish ∧ next.at = start ∧ next.status = status",
       "axioms": [
         "Classical.choice",
@@ -2584,7 +2484,7 @@
     {
       "name": "LinuxProofs.first_effect_after_expiry_requires_recheck",
       "source": "proofs/LinuxProofs.lean",
-      "line": 110,
+      "line": 118,
       "statement": "theorem first_effect_after_expiry_requires_recheck {W} (writer : upstream.FirstWriter W) (state : W)\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent spent : Bool)\n    (io : upstream.FirstIo) (state' : W) (initial : upstream.PoolHealth) (events : List HealthEvent)\n    (history : HealthHistory initial events g.health) (expired : initial.at.val + 5000000000 ≤ g.now.val)\n    (effect : upstream.guarded_first_write writer m i g sent state = ok (some io, spent, state')) :\n    ∃ expected start finish status, HealthEvent.probe expected start finish status ∈ events ∧\n      UpstreamProofs.WithinTTL start finish ∧ UpstreamProofs.WithinTTL start g.now ∧\n      200 ≤ status.val ∧ status.val < 300",
       "axioms": [
         "Classical.choice",
@@ -2596,19 +2496,15 @@
     {
       "name": "LinuxProofs.instant_delta_within_kernel_brackets",
       "source": "proofs/LinuxProofs.lean",
-      "line": 126,
-      "statement": "theorem instant_delta_within_kernel_brackets (lo₀ read₀ hi₀ lo₁ read₁ hi₁ origin : Nat)\n    (a : lo₀ ≤ read₀) (b : read₀ ≤ hi₀) (c : lo₁ ≤ read₁) (d : read₁ ≤ hi₁)\n    (originBound : origin ≤ lo₀) (ordered : hi₀ ≤ lo₁) :\n    lo₁ - hi₀ ≤ (read₁-origin) - (read₀-origin) ∧\n      (read₁-origin) - (read₀-origin) ≤ hi₁ - lo₀",
-      "axioms": [
-        "Classical.choice",
-        "Quot.sound",
-        "propext"
-      ],
+      "line": 136,
+      "statement": "theorem instant_delta_within_kernel_brackets (lo₀ read₀ hi₀ lo₁ read₁ hi₁ origin : Nat)\n    (a : lo₀ ≤ read₀) (b : read₀ ≤ hi₀) (c : lo₁ ≤ read₁) (d : read₁ ≤ hi₁)\n    (originBound : origin ≤ hi₀) :\n    lo₁ - hi₀ ≤ (read₁-origin) - (read₀-origin) ∧\n      (read₁-origin) - (read₀-origin) ≤ hi₁ - lo₀",
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.first_report_retains_errno",
       "source": "proofs/LinuxProofs.lean",
-      "line": 132,
+      "line": 171,
       "statement": "theorem first_report_retains_errno {E} (e : E) :\n    upstream.first_write_report (.Err e) = ok (.Failed, some e) ∧\n    upstream.first_write_report (E := E) (.Ok none) = ok (.Wait, none)",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -2616,7 +2512,7 @@
     {
       "name": "LinuxProofs.first_report_retains_partial_count",
       "source": "proofs/LinuxProofs.lean",
-      "line": 136,
+      "line": 175,
       "statement": "theorem first_report_retains_partial_count (E : Type) (n : Usize) :\n    upstream.first_write_report (E := E) (.Ok (some n)) = ok (.Written n, none)",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -2624,7 +2520,7 @@
     {
       "name": "LinuxProofs.fresh_at_io_iff_delay_fits",
       "source": "proofs/LinuxProofs.lean",
-      "line": 144,
+      "line": 183,
       "statement": "theorem fresh_at_io_iff_delay_fits {W} (writer : upstream.FirstWriter W) (state : W)\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent spent : Bool)\n    (event : upstream.FirstIo) (state' : W) (ioTime : U64)\n    (out : upstream.guarded_first_write writer m i g sent state = ok (some event, spent, state'))\n    (ordered : g.now.val ≤ ioTime.val) (finite : ioTime ≠ core.num.U64.MAX) :\n    UpstreamProofs.FreshAt g.health ioTime ↔\n      ioTime.val - g.now.val < 5000000000 - (g.now.val - g.health.at.val)",
       "axioms": [
         "Classical.choice",
@@ -2636,7 +2532,7 @@
     {
       "name": "LinuxProofs.resampling_at_expiry_skips_write",
       "source": "proofs/LinuxProofs.lean",
-      "line": 164,
+      "line": 203,
       "statement": "theorem resampling_at_expiry_skips_write {W} (writer : upstream.FirstWriter W) (state : W)\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (later : U64) (sent : Bool)\n    (expired : g.health.at.val + 5000000000 ≤ later.val) :\n    upstream.guarded_first_write writer m i {g with now := later} sent state = ok (none, sent, state)",
       "axioms": [
         "Classical.choice",
@@ -2648,7 +2544,7 @@
     {
       "name": "LinuxProofs.wait_then_resume_expiry_preserves_grant",
       "source": "proofs/LinuxProofs.lean",
-      "line": 175,
+      "line": 214,
       "statement": "theorem wait_then_resume_expiry_preserves_grant {W} (writer : upstream.FirstWriter W) (state next : W)\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (later : U64)\n    (permit : UpstreamProofs.MayWrite m i g false) (waited : writer.write_once state = ok (.Wait, next))\n    (expired : g.health.at.val + 5000000000 ≤ later.val) :\n    (do let (_, spent, w) ← upstream.guarded_first_write writer m i g false state\n        upstream.guarded_first_write writer m i {g with now := later} spent w) = ok (none, false, next)",
       "axioms": [
         "Classical.choice",
@@ -2660,7 +2556,7 @@
     {
       "name": "LinuxProofs.saved_sample_can_write_at_expiry",
       "source": "proofs/LinuxProofs.lean",
-      "line": 186,
+      "line": 225,
       "statement": "theorem saved_sample_can_write_at_expiry :\n    ∃ (m : Slice U32) (g : upstream.FirstWriteGate) (later : U64),\n      g.now.val + 5000000000 = later.val ∧\n      upstream.fresh_health g.health later = ok false ∧\n      upstream.guarded_first_write (reportedWriter (E := Unit) (.Ok (some 1#usize)))\n        m 0#usize g false none = ok (some (.Written 1#usize), true, none) ∧\n      upstream.guarded_first_write (reportedWriter (E := Unit) (.Ok (some 1#usize)))\n        m 0#usize {g with now := later} false none = ok (none, false, none)",
       "axioms": [
         "Classical.choice",
@@ -2672,7 +2568,7 @@
     {
       "name": "LinuxProofs.fatal_first_report_spends_grant_with_original_cause",
       "source": "proofs/LinuxProofs.lean",
-      "line": 204,
+      "line": 243,
       "statement": "theorem fatal_first_report_spends_grant_with_original_cause {E : Type} (e : E)\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (permit : UpstreamProofs.MayWrite m i g false) :\n    upstream.guarded_first_write (reportedWriter (.Err e)) m i g false none = ok (some .Failed, true, some e)",
       "axioms": [
         "Classical.choice",
@@ -2684,7 +2580,7 @@
     {
       "name": "LinuxProofs.retryable_first_report_requires_live_generation",
       "source": "proofs/LinuxProofs.lean",
-      "line": 210,
+      "line": 249,
       "statement": "theorem retryable_first_report_requires_live_generation {E : Type}\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (permit : UpstreamProofs.MayWrite m i g false) :\n    (do let (_, spent, next) ← upstream.guarded_first_write (reportedWriter (E := E) (.Ok none)) m i g false none\n        let retired ← upstream.retire_pool g.retired\n        upstream.guarded_first_write (reportedWriter (E := E) (.Ok none)) m i {g with retired} spent next) =\n      ok (none, false, none)",
       "axioms": [
         "Classical.choice",
@@ -2696,7 +2592,7 @@
     {
       "name": "LinuxProofs.stopped_preserves_errno_and_suffix",
       "source": "proofs/LinuxProofs.lean",
-      "line": 246,
+      "line": 285,
       "statement": "theorem stopped_preserves_errno_and_suffix {E} (id : U64) (why : Option E) (buf : Slice U8)\n    (tail : List (Report E)) : socketRun id (.stopped why buf) tail = ok (.stopped why buf)",
       "axioms": [
         "Quot.sound",
@@ -2707,7 +2603,7 @@
     {
       "name": "LinuxProofs.foreign_socket_is_rejected",
       "source": "proofs/LinuxProofs.lean",
-      "line": 252,
+      "line": 291,
       "statement": "theorem foreign_socket_is_rejected {E} (id other : U64) (different : other ≠ id) (buf : Slice U8)\n    (result : core.result.Result (Option Usize) E) :\n    socketStep id (.live buf) (other, result) = ok .wrongSocket",
       "axioms": [
         "Quot.sound",
@@ -2718,7 +2614,7 @@
     {
       "name": "LinuxProofs.retryable_report_keeps_socket_cursor",
       "source": "proofs/LinuxProofs.lean",
-      "line": 256,
+      "line": 295,
       "statement": "theorem retryable_report_keeps_socket_cursor {E} (id : U64) (buf : Slice U8) (tail : List (Report E)) :\n    socketRun id (.live buf) ((id, .Ok none) :: tail) = socketRun id (.live buf) tail",
       "axioms": [
         "Quot.sound",
@@ -2729,7 +2625,7 @@
     {
       "name": "LinuxProofs.fatal_after_partial_preserves_exact_unaccepted_suffix",
       "source": "proofs/LinuxProofs.lean",
-      "line": 260,
+      "line": 299,
       "statement": "theorem fatal_after_partial_preserves_exact_unaccepted_suffix {E} (id : U64) (buf rest : Slice U8)\n    (n : Usize) (positive : 0 < n.val)\n    (accepted : upstream.remaining_after_write buf (some n) = ok (some rest))\n    (e : E) (tail : List (Report E)) :\n    socketRun id (.live buf) ((id, .Ok (some n)) :: (id, .Err e) :: tail) = ok (.stopped (some e) rest) ∧\n    buf.val.take n.val ++ rest.val = buf.val",
       "axioms": [
         "Quot.sound",
@@ -2740,7 +2636,7 @@
     {
       "name": "LinuxProofs.awake_marker_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 302,
+      "line": 341,
       "statement": "theorem awake_marker_exact (n : U64) (b : U8) :\n    upstream.sleep_fence_awake n b = ok (decide (n = 1#u64 ∧ b = 65#u8))",
       "axioms": [
         "Classical.choice",
@@ -2752,11 +2648,9 @@
     {
       "name": "LinuxProofs.closing_requires_all_readers_released",
       "source": "proofs/LinuxProofs.lean",
-      "line": 306,
+      "line": 345,
       "statement": "theorem closing_requires_all_readers_released (f : Fence) (t : Nat) (s : Fence × Nat) :\n    powerStep (f, t) .close = some s ↔ f = .awake false 0 ∧ s = (.exclusive, t)",
       "axioms": [
-        "Classical.choice",
-        "Quot.sound",
         "propext"
       ],
       "scope": "transition_model"
@@ -2764,7 +2658,7 @@
     {
       "name": "LinuxProofs.orphaned_fence_cannot_write_or_restart",
       "source": "proofs/LinuxProofs.lean",
-      "line": 312,
+      "line": 358,
       "statement": "theorem orphaned_fence_cannot_write_or_restart (t : Nat) (e : PowerEvent) (tail : List PowerEvent) :\n    powerRun (.orphaned, t) (e :: tail) = none",
       "axioms": [
         "propext"
@@ -2774,7 +2668,7 @@
     {
       "name": "LinuxProofs.held_step_preserves_suspended_time",
       "source": "proofs/LinuxProofs.lean",
-      "line": 316,
+      "line": 362,
       "statement": "theorem held_step_preserves_suspended_time {n t : Nat} {e : PowerEvent} {out : Fence × Nat}\n    (keep : e ≠ .dropMine) (step : powerStep (.awake true n, t) e = some out) :\n    ∃ k, out = (.awake true k, t)",
       "axioms": [
         "propext"
@@ -2784,10 +2678,9 @@
     {
       "name": "LinuxProofs.held_lease_excludes_sleep",
       "source": "proofs/LinuxProofs.lean",
-      "line": 323,
+      "line": 369,
       "statement": "theorem held_lease_excludes_sleep (t : Nat) (events : List PowerEvent) (n : Nat) (out : Fence × Nat)\n    (keep : .dropMine ∉ events) (ran : powerRun (.awake true n, t) events = some out) :\n    ∃ k, out = (.awake true k, t)",
       "axioms": [
-        "Quot.sound",
         "propext"
       ],
       "scope": "transition_model"
@@ -2795,10 +2688,9 @@
     {
       "name": "LinuxProofs.held_lease_forbids_sleep_event",
       "source": "proofs/LinuxProofs.lean",
-      "line": 340,
+      "line": 387,
       "statement": "theorem held_lease_forbids_sleep_event (t ns : Nat) (events : List PowerEvent)\n    (n : Nat) (out : Fence × Nat) (keep : .dropMine ∉ events)\n    (ran : powerRun (.awake true n, t) events = some out) : .sleep ns ∉ events",
       "axioms": [
-        "Quot.sound",
         "propext"
       ],
       "scope": "transition_model"
@@ -2806,7 +2698,7 @@
     {
       "name": "LinuxProofs.sleep_wins_expired_first_write_is_inert",
       "source": "proofs/LinuxProofs.lean",
-      "line": 357,
+      "line": 405,
       "statement": "theorem sleep_wins_expired_first_write_is_inert {W} (writer : upstream.FirstWriter W)\n    (state : W) (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent : Bool)\n    (t ns active : Nat) (later : U64) (clock : later.val = active + (t + ns))\n    (expired : g.health.at.val + 5000000000 ≤ active + (t + ns)) :\n    powerRun (.awake false 0, t) [.close, .sleep ns, .reopen, .takeMine] =\n      some (.awake true 0, t + ns) ∧\n    upstream.guarded_first_write writer m i {g with now := later} sent state =\n      ok (none, sent, state)",
       "axioms": [
         "Classical.choice",
@@ -2818,7 +2710,7 @@
     {
       "name": "LinuxProofs.coordinated_resume_effect_requires_recheck",
       "source": "proofs/LinuxProofs.lean",
-      "line": 369,
+      "line": 417,
       "statement": "theorem coordinated_resume_effect_requires_recheck {W} (writer : upstream.FirstWriter W)\n    (state next : W) (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate)\n    (old : upstream.PoolHealth) (events : List HealthEvent) (sent spent : Bool) (io : upstream.FirstIo)\n    (t ns active : Nat)\n    (sample : g.now.val = active + (t + ns)) (expired : old.at.val + 5000000000 ≤ active + (t + ns))\n    (history : HealthHistory old events g.health)\n    (effect : upstream.guarded_first_write writer m i g sent state = ok (some io, spent, next)) :\n    powerRun (.awake false 0, t) [.close, .sleep ns, .reopen, .takeMine, .write] =\n      some (.awake true 0, t + ns) ∧\n    ∃ expected start finish status, HealthEvent.probe expected start finish status ∈ events ∧\n      UpstreamProofs.WithinTTL start finish ∧ UpstreamProofs.WithinTTL start g.now ∧\n      200 ≤ status.val ∧ status.val < 300",
       "axioms": [
         "Classical.choice",
@@ -2830,7 +2722,7 @@
     {
       "name": "LinuxProofs.long_sleep_requires_post_resume_probe",
       "source": "proofs/LinuxProofs.lean",
-      "line": 386,
+      "line": 434,
       "statement": "theorem long_sleep_requires_post_resume_probe {W} (writer : upstream.FirstWriter W)\n    (state next : W) (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate)\n    (old : upstream.PoolHealth) (events : List HealthEvent) (sent spent : Bool) (io : upstream.FirstIo)\n    (before resumed : U64) (prior : old.at.val ≤ before.val)\n    (elapsed : before.val + 5000000000 ≤ resumed.val) (ordered : resumed.val ≤ g.now.val)\n    (quiescent : ∀ e s f code, HealthEvent.probe e s f code ∈ events →\n      s.val ≤ before.val ∨ resumed.val ≤ s.val)\n    (history : HealthHistory old events g.health)\n    (effect : upstream.guarded_first_write writer m i g sent state = ok (some io, spent, next)) :\n    ∃ e s f code, HealthEvent.probe e s f code ∈ events ∧ resumed.val ≤ s.val ∧\n      UpstreamProofs.WithinTTL s f ∧ UpstreamProofs.WithinTTL s g.now ∧\n      200 ≤ code.val ∧ code.val < 300",
       "axioms": [
         "Classical.choice",
@@ -2842,7 +2734,7 @@
     {
       "name": "LinuxProofs.preflight_ready_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 405,
+      "line": 453,
       "statement": "theorem preflight_ready_exact (service host same : Bool) (modes : U8) :\n    upstream.pool_preflight_ready service host same modes =\n      ok (decide (service = true ∧ host = true ∧ same = true ∧ modes = 15#u8))",
       "axioms": [
         "Classical.choice",
@@ -2854,7 +2746,7 @@
     {
       "name": "LinuxProofs.service_witness_current_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 410,
+      "line": 458,
       "statement": "theorem service_witness_current_exact (boot : Bool) (atMs now : U64) :\n    upstream.pool_witness_current boot atMs now =\n      ok (decide (boot = true ∧ atMs.val ≤ now.val ∧ now.val - atMs.val < 30000))",
       "axioms": [
         "Classical.choice",
@@ -2866,7 +2758,7 @@
     {
       "name": "LinuxProofs.cold_first_write_preserves_writer",
       "source": "proofs/LinuxProofs.lean",
-      "line": 421,
+      "line": 469,
       "statement": "theorem cold_first_write_preserves_writer {W} (writer : upstream.FirstWriter W) (state : W)\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent : Bool) :\n    (do let initial ← upstream.cold_pool_health\n        upstream.guarded_first_write writer m i {g with health := initial} sent state) =\n      ok (none, sent, state)",
       "axioms": [
         "Classical.choice",
@@ -2878,7 +2770,7 @@
     {
       "name": "LinuxProofs.ready_preflight_cannot_warm_a_cold_member",
       "source": "proofs/LinuxProofs.lean",
-      "line": 431,
+      "line": 479,
       "statement": "theorem ready_preflight_cannot_warm_a_cold_member {W} (writer : upstream.FirstWriter W) (state : W)\n    (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent : Bool) :\n    (do let ready ← upstream.pool_preflight_ready true true true 15#u8\n        let initial ← upstream.cold_pool_health\n        let result ← upstream.guarded_first_write writer m i {g with health := initial} sent state\n        ok (ready, result)) = ok (true, none, sent, state)",
       "axioms": [
         "Classical.choice",
@@ -2890,7 +2782,7 @@
     {
       "name": "LinuxProofs.cold_history_effect_requires_timely_healthy_probe",
       "source": "proofs/LinuxProofs.lean",
-      "line": 441,
+      "line": 489,
       "statement": "theorem cold_history_effect_requires_timely_healthy_probe {W} (writer : upstream.FirstWriter W)\n    (state next : W) (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate)\n    (initial : upstream.PoolHealth) (cold : upstream.cold_pool_health = ok initial)\n    (events : List HealthEvent) (history : HealthHistory initial events g.health)\n    (sent spent : Bool) (event : upstream.FirstIo)\n    (effect : upstream.guarded_first_write writer m i g sent state = ok (some event, spent, next)) :\n    ∃ expected start finish code, HealthEvent.probe expected start finish code ∈ events ∧\n      UpstreamProofs.WithinTTL start finish ∧ UpstreamProofs.WithinTTL start g.now ∧\n      200 ≤ code.val ∧ code.val < 300",
       "axioms": [
         "Classical.choice",
@@ -2902,7 +2794,7 @@
     {
       "name": "LinuxProofs.online_recovery_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 459,
+      "line": 507,
       "statement": "theorem online_recovery_exact (marker groups : U8) (bound owned same idle : Bool) :\n    upstream.sleep_recovery_allowed marker bound owned same idle groups =\n    ok (decide ((marker = 81#u8 ∨ (marker = 83#u8 ∧ owned = true)) ∧ bound = true ∧\n      same = true ∧ idle = true ∧ groups = 15#u8))",
       "axioms": [
         "Classical.choice",
@@ -2914,7 +2806,7 @@
     {
       "name": "LinuxProofs.legacy_or_foreign_orphan_stays_closed",
       "source": "proofs/LinuxProofs.lean",
-      "line": 467,
+      "line": 515,
       "statement": "theorem legacy_or_foreign_orphan_stays_closed (groups : U8) (bound owned same idle : Bool)\n    (unknown : bound = false ∨ owned = false ∨ same = false) :\n    upstream.sleep_recovery_allowed 83#u8 bound owned same idle groups = ok false",
       "axioms": [
         "Classical.choice",
@@ -2926,7 +2818,7 @@
     {
       "name": "LinuxProofs.outstanding_power_work_denies_recovery",
       "source": "proofs/LinuxProofs.lean",
-      "line": 473,
+      "line": 521,
       "statement": "theorem outstanding_power_work_denies_recovery (marker groups : U8) (bound owned same idle : Bool)\n    (busy : idle = false ∨ groups ≠ 15#u8) :\n    upstream.sleep_recovery_allowed marker bound owned same idle groups = ok false",
       "axioms": [
         "Classical.choice",
@@ -2938,7 +2830,7 @@
     {
       "name": "LinuxProofs.quiescent_journal_prefix_can_retry",
       "source": "proofs/LinuxProofs.lean",
-      "line": 479,
+      "line": 527,
       "statement": "theorem quiescent_journal_prefix_can_retry (owner : Bool) :\n    upstream.sleep_fence_awake 1#u64 81#u8 = ok false ∧\n    upstream.sleep_recovery_allowed 81#u8 true owner true true 15#u8 = ok true",
       "axioms": [
         "Classical.choice",
@@ -2950,7 +2842,7 @@
     {
       "name": "LinuxProofs.journal_crash_prefix_keeps_owner",
       "source": "proofs/LinuxProofs.lean",
-      "line": 497,
+      "line": 545,
       "statement": "theorem journal_crash_prefix_keeps_owner (n : Nat) :\n    journalPrefixSafe (([.owner false, .marker 81#u8, .owner true, .marker 83#u8] :\n      List JournalWrite).take n |>.foldl journalWrite (65#u8, false)) ∧\n    journalPrefixSafe (([.marker 81#u8, .owner false, .marker 65#u8] :\n      List JournalWrite).take n |>.foldl journalWrite (83#u8, true))",
       "axioms": [
         "Classical.choice",
@@ -2962,7 +2854,7 @@
     {
       "name": "LinuxProofs.online_step_preserves_quiescence",
       "source": "proofs/LinuxProofs.lean",
-      "line": 543,
+      "line": 591,
       "statement": "theorem online_step_preserves_quiescence {s next : OnlineState} {event : OnlineEvent}\n    (safe : OnlineSafe s) (step : onlineStep s event = some next) : OnlineSafe next",
       "axioms": [
         "Classical.choice",
@@ -2974,7 +2866,7 @@
     {
       "name": "LinuxProofs.online_history_send_requires_empty_tree",
       "source": "proofs/LinuxProofs.lean",
-      "line": 550,
+      "line": 598,
       "statement": "theorem online_history_send_requires_empty_tree {manager : Bool} {workers : Nat}\n    {events : List OnlineEvent} {out next : OnlineState}\n    (run : OnlineRun ⟨manager,workers,false⟩ events out)\n    (send : onlineStep out .write = some next) : out.manager = false ∧ out.workers = 0",
       "axioms": [
         "Classical.choice",
@@ -2986,7 +2878,7 @@
     {
       "name": "LinuxProofs.delegates_write_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 564,
+      "line": 612,
       "statement": "theorem delegates_write_exact (service hypervisor : Bool) :\n    upstream.delegates_allow_write service hypervisor =\n      ok (decide (service = false ∧ hypervisor = false))",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -2994,7 +2886,7 @@
     {
       "name": "LinuxProofs.delegated_retirement_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 569,
+      "line": 617,
       "statement": "theorem delegated_retirement_exact (pending same terminal : Bool) :\n    upstream.delegate_can_retire pending same terminal =\n      ok (decide (pending = true ∧ same = true ∧ terminal = true))",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -3002,7 +2894,7 @@
     {
       "name": "LinuxProofs.pending_delegate_preserves_first_writer",
       "source": "proofs/LinuxProofs.lean",
-      "line": 574,
+      "line": 622,
       "statement": "theorem pending_delegate_preserves_first_writer {W} (writer : upstream.FirstWriter W) (state : W)\n    (members : Slice U32) (member : Usize) (gate : upstream.FirstWriteGate)\n    (sent service hypervisor : Bool) (pending : service = true ∨ hypervisor = true) :\n    (do let ready ← upstream.delegates_allow_write service hypervisor\n        if ready then upstream.guarded_first_write writer members member gate sent state\n        else ok (none, sent, state)) = ok (none, sent, state)",
       "axioms": [
         "Classical.choice",
@@ -3014,57 +2906,47 @@
     {
       "name": "LinuxProofs.stale_or_unconfirmed_ticket_cannot_retire",
       "source": "proofs/LinuxProofs.lean",
-      "line": 582,
+      "line": 630,
       "statement": "theorem stale_or_unconfirmed_ticket_cannot_retire (pending same terminal : Bool)\n    (missing : same = false ∨ terminal = false) :\n    upstream.delegate_can_retire pending same terminal = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "LinuxProofs.delegated_step_keeps_work_registered",
       "source": "proofs/LinuxProofs.lean",
-      "line": 605,
+      "line": 654,
       "statement": "theorem delegated_step_keeps_work_registered {s t} (h : DelegateSlotStep s t)\n    (safe : DelegateRecorded s) : DelegateRecorded t",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.delegated_history_keeps_registrations",
       "source": "proofs/LinuxProofs.lean",
-      "line": 629,
+      "line": 678,
       "statement": "theorem delegated_history_keeps_registrations {s} (past : DelegateHistory s) :\n    DelegateRecorded s.service ∧ DelegateRecorded s.hypervisor",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.delegated_history_write_requires_all_work_finished",
       "source": "proofs/LinuxProofs.lean",
-      "line": 637,
+      "line": 686,
       "statement": "theorem delegated_history_write_requires_all_work_finished {s} (past : DelegateHistory s)\n    (write : upstream.delegates_allow_write s.service.ticket.isSome s.hypervisor.ticket.isSome = ok true) :\n    s.service.outstanding = false ∧ s.hypervisor.outstanding = false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.reboot_with_unconfirmed_delegate_stays_closed",
       "source": "proofs/LinuxProofs.lean",
-      "line": 647,
+      "line": 699,
       "statement": "theorem reboot_with_unconfirmed_delegate_stays_closed {s} (past : DelegateHistory s)\n    (pending : s.service.ticket.isSome = true ∨ s.hypervisor.ticket.isSome = true) :\n    DelegateHistory s ∧ upstream.delegates_allow_write s.service.ticket.isSome s.hypervisor.ticket.isSome = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.original_stop_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 654,
+      "line": 707,
       "statement": "theorem original_stop_exact (armed created : Bool) :\n    upstream.original_stop_permitted armed created = ok (armed && created)",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -3072,7 +2954,7 @@
     {
       "name": "LinuxProofs.original_resume_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 658,
+      "line": 711,
       "statement": "theorem original_resume_exact (claim ack stop resume : Bool) :\n    upstream.original_resume_proven claim ack stop resume = ok (claim && ack && stop && resume)",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -3080,7 +2962,7 @@
     {
       "name": "LinuxProofs.recovery_ticket_exact",
       "source": "proofs/LinuxProofs.lean",
-      "line": 662,
+      "line": 715,
       "statement": "theorem recovery_ticket_exact (guest sameGuest guard sameGuard signed : Bool) :\n    upstream.reconcile_ticket guest sameGuest guard sameGuard signed =\n      ok (signed && (guest || guard) && (!guest || sameGuest) && (!guard || sameGuard))",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -3088,37 +2970,31 @@
     {
       "name": "LinuxProofs.conflicting_independent_ticket_cannot_clear",
       "source": "proofs/LinuxProofs.lean",
-      "line": 667,
+      "line": 720,
       "statement": "theorem conflicting_independent_ticket_cannot_clear (guest sameGuest signed : Bool) :\n    upstream.reconcile_ticket guest sameGuest true false signed = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "LinuxProofs.uncertain_original_cannot_clear",
       "source": "proofs/LinuxProofs.lean",
-      "line": 671,
+      "line": 724,
       "statement": "theorem uncertain_original_cannot_clear (guest sameGuest guard sameGuard : Bool) :\n    upstream.reconcile_ticket guest sameGuest guard sameGuard false = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "LinuxProofs.restored_guest_accepts_matching_receipt_only",
       "source": "proofs/LinuxProofs.lean",
-      "line": 675,
+      "line": 728,
       "statement": "theorem restored_guest_accepts_matching_receipt_only (sameGuard signed : Bool) :\n    upstream.reconcile_ticket false false true sameGuard signed = ok (signed && sameGuard)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "LinuxProofs.stale_guest_repair_keeps_newer_guard",
       "source": "proofs/LinuxProofs.lean",
-      "line": 679,
+      "line": 732,
       "statement": "theorem stale_guest_repair_keeps_newer_guard (verified : Bool) :\n    (do let retired ← upstream.delegate_can_retire true true verified\n        upstream.delegates_allow_write (!retired) true) = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -3126,37 +3002,31 @@
     {
       "name": "LinuxProofs.original_history_counts_submissions",
       "source": "proofs/LinuxProofs.lean",
-      "line": 720,
+      "line": 773,
       "statement": "theorem original_history_counts_submissions {t s} (h : OriginalHistory t s) :\n    s.stopCount = (if s.phase = .armed then 0 else 1)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.rollback_and_reconciliation_never_repeat_stop",
       "source": "proofs/LinuxProofs.lean",
-      "line": 724,
+      "line": 781,
       "statement": "theorem rollback_and_reconciliation_never_repeat_stop {t s} (h : OriginalHistory t s) :\n    s.stopCount ≤ 1",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.guarded_write_requires_original_release",
       "source": "proofs/LinuxProofs.lean",
-      "line": 729,
+      "line": 786,
       "statement": "theorem guarded_write_requires_original_release {t s} (h : OriginalHistory t s)\n    (write : upstream.delegates_allow_write s.guestPending (decide (s.phase ≠ .released)) = ok true) :\n    s.phase = .released ∧ s.stopCount = 1",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "LinuxProofs.original_release_has_prior_witness",
       "source": "proofs/LinuxProofs.lean",
-      "line": 745,
+      "line": 802,
       "statement": "theorem original_release_has_prior_witness {t s} (h : OriginalHistory t s) (ready : s.phase = .released) :\n    t = [.armed,.submitted,.finished,.witnessed,.released]",
       "axioms": [],
       "scope": "transition_model"
@@ -3164,7 +3034,7 @@
     {
       "name": "LinuxProofs.either_rollback_preserves_guard_and_submissions",
       "source": "proofs/LinuxProofs.lean",
-      "line": 756,
+      "line": 813,
       "statement": "theorem either_rollback_preserves_guard_and_submissions {t s} (h : OriginalHistory t s) (g m : Bool) :\n    OriginalHistory t ⟨s.phase,g,m,s.stopCount⟩",
       "axioms": [],
       "scope": "transition_model"
@@ -3598,9 +3468,7 @@
       "source": "proofs/PlanMigrationProofs.lean",
       "line": 5,
       "statement": "theorem migration_iff (a b c d e f : Bool) :\n    recovery.migration_allowed a b c d e f = ok true ↔\n    a = true ∧ b = true ∧ c = true ∧ d = true ∧ e = true ∧ f = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -3656,9 +3524,7 @@
       "source": "proofs/PlanMigrationProofs.lean",
       "line": 26,
       "statement": "theorem collection_iff (a b c d e f : Bool) :\n    recovery.collection_allowed a b c d e f = ok true ↔\n    a = true ∧ b = true ∧ c = true ∧ d = false ∧ e = true ∧ f = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -3714,45 +3580,37 @@
       "source": "proofs/PlanMigrationProofs.lean",
       "line": 70,
       "statement": "theorem initial_safe (service : Nat) : safe service ⟨false,some service,none,false,true⟩",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.step_preserves_safe",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 71,
+      "line": 72,
       "statement": "theorem step_preserves_safe (service : Nat) (a b : Handoff) (h : safe service a) (step : Step service a b) :\n    safe service b",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.interrupted_prefix_safe",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 73,
+      "line": 78,
       "statement": "theorem interrupted_prefix_safe (service : Nat) (a b : Handoff) (h : safe service a) (run : Run service a b) :\n    safe service b",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.source_retained",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 78,
+      "line": 83,
       "statement": "theorem source_retained (service : Nat) (a b : Handoff) (h : safe service a) (run : Run service a b) :\n    b.sourceKept = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.target_selection_agrees",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 80,
+      "line": 85,
       "statement": "theorem target_selection_agrees (service : Nat) (s : Handoff) (h : safe service s) (active : s.target = true) :\n    s.targetChoice = s.sourceChoice",
       "axioms": [],
       "scope": "transition_model"
@@ -3760,57 +3618,47 @@
     {
       "name": "PlanMigrationProofs.either_durable_pointer_safe",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 83,
+      "line": 88,
       "statement": "theorem either_durable_pointer_safe (service : Nat) (survived : Bool) :\n    safe service ⟨survived,some service,some service,true,true⟩",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.remove_preserves_roots",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 91,
+      "line": 97,
       "statement": "theorem remove_preserves_roots (roots live : Nat → Bool) (id : Nat)\n    (h : preserves roots live) (unpinned : roots id = false) : preserves roots (remove live id)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.remove_retry_idempotent",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 96,
+      "line": 105,
       "statement": "theorem remove_retry_idempotent (live : Nat → Bool) (id x : Nat) :\n    remove (remove live id) id x = remove live id x",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.interrupted_collection_preserves_roots",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 104,
+      "line": 116,
       "statement": "theorem interrupted_collection_preserves_roots (roots a b : Nat → Bool)\n    (h : preserves roots a) (run : Collection roots a b) : preserves roots b",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.current_and_parent_survive",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 109,
+      "line": 121,
       "statement": "theorem current_and_parent_survive (roots a b : Nat → Bool) (current parent : Nat)\n    (hc : roots current = true) (hp : roots parent = true) (h : preserves roots a)\n    (run : Collection roots a b) : b current = true ∧ b parent = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PlanMigrationProofs.reachable_is_marked",
       "source": "proofs/PlanMigrationProofs.lean",
-      "line": 119,
+      "line": 131,
       "statement": "theorem reachable_is_marked (root : Nat → Prop) (edge : Nat → Nat → Prop) (marked : Nat → Bool)\n    (start : ∀ x, root x → marked x = true)\n    (closed : ∀ a b, marked a = true → edge a b → marked b = true)\n    (x : Nat) (h : Reachable root edge x) : marked x = true",
       "axioms": [],
       "scope": "transition_model"
@@ -3948,7 +3796,6 @@
       "line": 71,
       "statement": "theorem positive_write_strictly_shortens (buf rest : Slice U8) (n : Usize) (pos : 0 < n.val)\n    (step : upstream.remaining_after_write buf (some n) = ok (some rest)) :\n    rest.val.length < buf.val.length",
       "axioms": [
-        "Classical.choice",
         "Quot.sound",
         "propext"
       ],
@@ -3957,7 +3804,7 @@
     {
       "name": "PlatformProofs.finite_trace_conserves_bytes",
       "source": "proofs/PlatformProofs.lean",
-      "line": 92,
+      "line": 96,
       "statement": "theorem finite_trace_conserves_bytes {buf events accepted rest}\n    (run : Transfer buf events accepted rest) : accepted ++ rest.val = buf.val",
       "axioms": [
         "Quot.sound",
@@ -3968,7 +3815,7 @@
     {
       "name": "PlatformProofs.completed_after_first_write_is_original",
       "source": "proofs/PlatformProofs.lean",
-      "line": 105,
+      "line": 109,
       "statement": "theorem completed_after_first_write_is_original {buf afterFirst rest : Slice U8}\n    {n events accepted} (first : upstream.write_suffix buf n = ok (some afterFirst))\n    (run : Transfer afterFirst events accepted rest) (finished : rest.val = []) :\n    buf.val.take n.val ++ accepted = buf.val",
       "axioms": [
         "Quot.sound",
@@ -3979,7 +3826,7 @@
     {
       "name": "PlatformProofs.partial_dispatch_cannot_replay",
       "source": "proofs/PlatformProofs.lean",
-      "line": 116,
+      "line": 120,
       "statement": "theorem partial_dispatch_cannot_replay {W V} (writer : upstream.FirstWriter W)\n    (alternate : upstream.FirstWriter V) (m m' : Slice U32) (i i' : Usize)\n    (g g' : upstream.FirstWriteGate) (w w' : W) (v : V) (n : Usize)\n    (permit : UpstreamProofs.MayWrite m i g false) (pos : 0 < n.val)\n    (io : writer.write_once w = ok (.Written n, w'))\n    {buf suffix rest : Slice U8} {events accepted}\n    (offset : upstream.write_suffix buf n = ok (some suffix))\n    (trace : Transfer suffix events accepted rest) (finished : rest.val = []) :\n    (do let (_, spent, _) ← upstream.guarded_first_write writer m i g false w\n        upstream.guarded_first_write alternate m' i' g' spent v) = ok (none, true, v) ∧\n    buf.val.take n.val ++ accepted = buf.val",
       "axioms": [
         "Classical.choice",
@@ -3991,7 +3838,7 @@
     {
       "name": "PlatformProofs.health_lock_requires_generation_first",
       "source": "proofs/PlatformProofs.lean",
-      "line": 162,
+      "line": 166,
       "statement": "theorem health_lock_requires_generation_first (s : LockedState) (actor : Nat)\n    (free : s.guards = .free) :\n    lockStep s actor .takeHealth = s ∧\n    (lockStep (lockStep s actor .takeGeneration) actor .takeHealth).guards = .both actor",
       "axioms": [
         "propext"
@@ -4001,7 +3848,7 @@
     {
       "name": "PlatformProofs.owner_releases_health_before_generation",
       "source": "proofs/PlatformProofs.lean",
-      "line": 168,
+      "line": 172,
       "statement": "theorem owner_releases_health_before_generation (s : LockedState) (owner : Nat)\n    (held : s.guards = .both owner) :\n    lockStep s owner .releaseGeneration = s ∧\n    (lockStep (lockStep s owner .releaseHealth) owner .releaseGeneration).guards = .free",
       "axioms": [
         "propext"
@@ -4011,7 +3858,7 @@
     {
       "name": "PlatformProofs.competing_events_preserve_both_guards",
       "source": "proofs/PlatformProofs.lean",
-      "line": 174,
+      "line": 178,
       "statement": "theorem competing_events_preserve_both_guards (s : LockedState) (owner actor : Nat)\n    (held : s.guards = .both owner) (other : actor ≠ owner) (e : Event) :\n    lockStep s actor e = s",
       "axioms": [
         "propext"
@@ -4021,7 +3868,7 @@
     {
       "name": "PlatformProofs.foreign_interleavings_keep_snapshot",
       "source": "proofs/PlatformProofs.lean",
-      "line": 179,
+      "line": 183,
       "statement": "theorem foreign_interleavings_keep_snapshot (s : LockedState) (owner : Nat)\n    (held : s.guards = .both owner) (events : List (Nat × Event))\n    (foreign : ∀ e ∈ events, e.1 ≠ owner) : lockRun s events = s",
       "axioms": [
         "propext"
@@ -4031,7 +3878,7 @@
     {
       "name": "PlatformProofs.retirement_survives_events",
       "source": "proofs/PlatformProofs.lean",
-      "line": 189,
+      "line": 193,
       "statement": "theorem retirement_survives_events (s : LockedState) (events : List (Nat × Event))\n    (retired : s.retired = true) : (lockRun s events).retired = true",
       "axioms": [
         "propext"
@@ -4041,7 +3888,7 @@
     {
       "name": "PlatformProofs.effect_needs_owned_snapshot",
       "source": "proofs/PlatformProofs.lean",
-      "line": 203,
+      "line": 207,
       "statement": "theorem effect_needs_owned_snapshot {W} (effect : upstream.FirstWriter W) (s : LockedState)\n    (actor : Nat) (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent : Bool) (w : W)\n    {event spent next} (out : lockedAttempt effect s actor m i g sent w = ok (some event, spent, next)) :\n    s.guards = .both actor ∧ s.retired = false ∧ UpstreamProofs.FreshAt s.health g.now ∧\n    200 ≤ s.health.status.val ∧ s.health.status.val < 300",
       "axioms": [
         "Classical.choice",
@@ -4055,9 +3902,7 @@
       "source": "proofs/ProxyProofs.lean",
       "line": 8,
       "statement": "theorem mode_eq (r p d x : Bool) :\n    proxy.site_mode_allowed r p d x = ok (decide (modePolicy r p d x))",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -4065,15 +3910,13 @@
       "source": "proofs/ProxyProofs.lean",
       "line": 11,
       "statement": "theorem publications_require_root (r d x : Bool) (h : proxy.site_mode_allowed r true d x = ok true) :\n    r = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ProxyProofs.endpoint_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 16,
+      "line": 19,
       "statement": "theorem endpoint_eq (a : Slice U8) (p : U16) :\n    proxy.endpoint_allowed a p = ok (decide (0 < p.val ∧ (a.val = loopback4 ∨ a.val = loopback6)))",
       "axioms": [
         "Classical.choice",
@@ -4085,7 +3928,7 @@
     {
       "name": "ProxyProofs.endpoint_contract",
       "source": "proofs/ProxyProofs.lean",
-      "line": 22,
+      "line": 25,
       "statement": "theorem endpoint_contract (a : Slice U8) (p : U16) :\n    proxy.endpoint_allowed a p = ok true ↔ 0 < p.val ∧ (a.val = loopback4 ∨ a.val = loopback6)",
       "axioms": [
         "Classical.choice",
@@ -4097,7 +3940,7 @@
     {
       "name": "ProxyProofs.endpoint_no_zero",
       "source": "proofs/ProxyProofs.lean",
-      "line": 24,
+      "line": 27,
       "statement": "theorem endpoint_no_zero (a : Slice U8) : proxy.endpoint_allowed a 0#u16 = ok false",
       "axioms": [
         "Classical.choice",
@@ -4109,7 +3952,7 @@
     {
       "name": "ProxyProofs.method_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 35,
+      "line": 38,
       "statement": "theorem method_eq (m : Slice U8) : proxy.method_allowed m = ok (decide (m.val ∈ methods))",
       "axioms": [
         "Classical.choice",
@@ -4121,7 +3964,7 @@
     {
       "name": "ProxyProofs.status_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 40,
+      "line": 43,
       "statement": "theorem status_eq (s : U16) : proxy.status_allowed s = ok (decide (200 ≤ s.val ∧ s.val ≤ 599))",
       "axioms": [
         "Classical.choice",
@@ -4133,7 +3976,7 @@
     {
       "name": "ProxyProofs.request_framing_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 44,
+      "line": 47,
       "statement": "theorem request_framing_eq (n : U64) (t d : Bool) :\n    proxy.request_framing n t d = ok (decide (n.val ≤ 1048576 ∧ t = false ∧ d = false))",
       "axioms": [
         "Classical.choice",
@@ -4145,7 +3988,7 @@
     {
       "name": "ProxyProofs.response_framing_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 50,
+      "line": 53,
       "statement": "theorem response_framing_eq (n : Option U64) (t d : Bool) :\n    proxy.response_framing n t d = ok ((match n with | none => decide (d = false) | some n => decide (d = false ∧ n.val ≤ 8388608 ∧ t = false)))",
       "axioms": [
         "Classical.choice",
@@ -4157,7 +4000,7 @@
     {
       "name": "ProxyProofs.request_no_transfer_encoding",
       "source": "proofs/ProxyProofs.lean",
-      "line": 55,
+      "line": 58,
       "statement": "theorem request_no_transfer_encoding (n : U64) (d : Bool) :\n    proxy.request_framing n true d = ok false",
       "axioms": [
         "Classical.choice",
@@ -4169,7 +4012,7 @@
     {
       "name": "ProxyProofs.response_no_ambiguous_length",
       "source": "proofs/ProxyProofs.lean",
-      "line": 57,
+      "line": 60,
       "statement": "theorem response_no_ambiguous_length (n : U64) (d : Bool) :\n    proxy.response_framing (some n) true d = ok false",
       "axioms": [
         "Classical.choice",
@@ -4181,7 +4024,7 @@
     {
       "name": "ProxyProofs.response_no_duplicate_length",
       "source": "proofs/ProxyProofs.lean",
-      "line": 59,
+      "line": 62,
       "statement": "theorem response_no_duplicate_length (n : Option U64) (t : Bool) :\n    proxy.response_framing n t true = ok false",
       "axioms": [
         "Classical.choice",
@@ -4193,7 +4036,7 @@
     {
       "name": "ProxyProofs.head_discards_prefix",
       "source": "proofs/ProxyProofs.lean",
-      "line": 63,
+      "line": 66,
       "statement": "theorem head_discards_prefix (status : U16) (prefetched : Bool) :\n    proxy.upstream_body_mode true status prefetched = ok 1#u8",
       "axioms": [
         "Classical.choice",
@@ -4205,7 +4048,7 @@
     {
       "name": "ProxyProofs.bodyless_prefix_rejected",
       "source": "proofs/ProxyProofs.lean",
-      "line": 66,
+      "line": 69,
       "statement": "theorem bodyless_prefix_rejected (status : U16)\n    (h : status = 204#u16 ∨ status = 304#u16) :\n    proxy.upstream_body_mode false status true = ok 2#u8",
       "axioms": [
         "Classical.choice",
@@ -4217,7 +4060,7 @@
     {
       "name": "ProxyProofs.ordinary_response_reads_body",
       "source": "proofs/ProxyProofs.lean",
-      "line": 71,
+      "line": 74,
       "statement": "theorem ordinary_response_reads_body (status : U16) (prefetched : Bool)\n    (h204 : status ≠ 204#u16) (h304 : status ≠ 304#u16) :\n    proxy.upstream_body_mode false status prefetched = ok 0#u8",
       "axioms": [
         "Classical.choice",
@@ -4229,7 +4072,7 @@
     {
       "name": "ProxyProofs.response_body_mode_total",
       "source": "proofs/ProxyProofs.lean",
-      "line": 76,
+      "line": 79,
       "statement": "theorem response_body_mode_total (head prefetched : Bool) (status : U16) :\n    ∃ mode, proxy.upstream_body_mode head status prefetched = ok mode ∧\n      mode.val ≤ 2",
       "axioms": [
         "Classical.choice",
@@ -4241,7 +4084,7 @@
     {
       "name": "ProxyProofs.target_loop_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 83,
+      "line": 86,
       "statement": "theorem target_loop_eq (p : Slice U8) (i : Usize) (_hi : i.val ≤ p.val.length) :\n    proxy.target_bytes_loop p i = ok ((p.val.drop i.val).all targetByte)",
       "axioms": [
         "Classical.choice",
@@ -4253,7 +4096,7 @@
     {
       "name": "ProxyProofs.target_bytes_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 97,
+      "line": 100,
       "statement": "theorem target_bytes_eq (p : Slice U8) : proxy.target_bytes p = ok (p.val.all targetByte)",
       "axioms": [
         "Classical.choice",
@@ -4265,7 +4108,7 @@
     {
       "name": "ProxyProofs.target_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 105,
+      "line": 108,
       "statement": "theorem target_eq (p : Slice U8) : proxy.target_allowed p = ok (targetPolicy p.val)",
       "axioms": [
         "Classical.choice",
@@ -4277,7 +4120,7 @@
     {
       "name": "ProxyProofs.hop_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 132,
+      "line": 135,
       "statement": "theorem hop_eq (n : Slice U8) : proxy.hop_header n = ok (decide (n.val ∈ hopNames))",
       "axioms": [
         "Classical.choice",
@@ -4289,7 +4132,7 @@
     {
       "name": "ProxyProofs.forwarding_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 147,
+      "line": 150,
       "statement": "theorem forwarding_eq (n : Slice U8) : proxy.forwarding_header n = ok (decide (forwardingPolicy n.val))",
       "axioms": [
         "Classical.choice",
@@ -4301,7 +4144,7 @@
     {
       "name": "ProxyProofs.request_header_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 167,
+      "line": 170,
       "statement": "theorem request_header_eq (n v : Slice U8) :\n    proxy.request_header n v = ok (decide (requestHeaderPolicy n v))",
       "axioms": [
         "Classical.choice",
@@ -4313,7 +4156,7 @@
     {
       "name": "ProxyProofs.response_header_eq",
       "source": "proofs/ProxyProofs.lean",
-      "line": 172,
+      "line": 175,
       "statement": "theorem response_header_eq (n v : Slice U8) (e : Bool) :\n    proxy.response_header n v e = ok (decide (responseHeaderPolicy n v e))",
       "axioms": [
         "Classical.choice",
@@ -4325,7 +4168,7 @@
     {
       "name": "ProxyProofs.no_forwarded_identity",
       "source": "proofs/ProxyProofs.lean",
-      "line": 178,
+      "line": 181,
       "statement": "theorem no_forwarded_identity (n v : Slice U8) (h : forwardingPolicy n.val) :\n    proxy.request_header n v = ok false",
       "axioms": [
         "Classical.choice",
@@ -4337,7 +4180,7 @@
     {
       "name": "ProxyProofs.no_hop_request",
       "source": "proofs/ProxyProofs.lean",
-      "line": 181,
+      "line": 184,
       "statement": "theorem no_hop_request (n v : Slice U8) (h : n.val ∈ hopNames) :\n    proxy.request_header n v = ok false",
       "axioms": [
         "Classical.choice",
@@ -4349,7 +4192,7 @@
     {
       "name": "ProxyProofs.no_hop_response",
       "source": "proofs/ProxyProofs.lean",
-      "line": 184,
+      "line": 187,
       "statement": "theorem no_hop_response (n v : Slice U8) (e : Bool) (h : n.val ∈ hopNames) :\n    proxy.response_header n v e = ok false",
       "axioms": [
         "Classical.choice",
@@ -4361,7 +4204,7 @@
     {
       "name": "ProxyProofs.no_unencrypted_hsts",
       "source": "proofs/ProxyProofs.lean",
-      "line": 187,
+      "line": 190,
       "statement": "theorem no_unencrypted_hsts (n v : Slice U8) (h : n.val = hstsName) :\n    proxy.response_header n v false = ok false",
       "axioms": [
         "Classical.choice",
@@ -4373,7 +4216,7 @@
     {
       "name": "ProxyProofs.request_header_no_controls",
       "source": "proofs/ProxyProofs.lean",
-      "line": 190,
+      "line": 193,
       "statement": "theorem request_header_no_controls (n v : Slice U8) (h : proxy.request_header n v = ok true) :\n    ∀ b ∈ v.val, 32 ≤ b.val ∧ b.val ≤ 126",
       "axioms": [
         "Classical.choice",
@@ -4385,7 +4228,7 @@
     {
       "name": "ProxyProofs.response_header_no_controls",
       "source": "proofs/ProxyProofs.lean",
-      "line": 199,
+      "line": 202,
       "statement": "theorem response_header_no_controls (n v : Slice U8) (e : Bool) (h : proxy.response_header n v e = ok true) :\n    ∀ b ∈ v.val, 32 ≤ b.val ∧ b.val ≤ 126",
       "axioms": [
         "Classical.choice",
@@ -4397,7 +4240,7 @@
     {
       "name": "ProxyProofs.target_contract",
       "source": "proofs/ProxyProofs.lean",
-      "line": 205,
+      "line": 208,
       "statement": "theorem target_contract (p : Slice U8) :\n    proxy.target_allowed p = ok true ↔ targetPolicy p.val = true",
       "axioms": [
         "Classical.choice",
@@ -4409,7 +4252,7 @@
     {
       "name": "ProxyProofs.target_bounded",
       "source": "proofs/ProxyProofs.lean",
-      "line": 208,
+      "line": 211,
       "statement": "theorem target_bounded (p : Slice U8) (h : proxy.target_allowed p = ok true) :\n    p.val.length ≤ 8192 ∧ p.val.head? = some 47#u8",
       "axioms": [
         "Classical.choice",
@@ -4421,7 +4264,7 @@
     {
       "name": "ProxyProofs.target_no_controls",
       "source": "proofs/ProxyProofs.lean",
-      "line": 217,
+      "line": 220,
       "statement": "theorem target_no_controls (p : Slice U8) (h : proxy.target_allowed p = ok true) :\n    ∀ b ∈ p.val, 33 ≤ b.val ∧ b.val ≤ 126 ∧ b.val ≠ 35 ∧ b.val ≠ 92",
       "axioms": [
         "Classical.choice",
@@ -4433,7 +4276,7 @@
     {
       "name": "ProxyProofs.proxy_total",
       "source": "proofs/ProxyProofs.lean",
-      "line": 226,
+      "line": 229,
       "statement": "theorem proxy_total (r p d x t e : Bool) (a n v : Slice U8) (port s : U16) (len : U64) (opt : Option U64) :\n    (∃ b, proxy.site_mode_allowed r p d x = ok b) ∧\n    (∃ b, proxy.endpoint_allowed a port = ok b) ∧\n    (∃ b, proxy.method_allowed a = ok b) ∧\n    (∃ b, proxy.status_allowed s = ok b) ∧\n    (∃ b, proxy.request_framing len t d = ok b) ∧\n    (∃ b, proxy.response_framing opt t d = ok b) ∧\n    (∃ b, proxy.target_allowed a = ok b) ∧\n    (∃ b, proxy.request_header n v = ok b) ∧\n    (∃ b, proxy.response_header n v e = ok b)",
       "axioms": [
         "Classical.choice",
@@ -4447,15 +4290,13 @@
       "source": "proofs/PublicationProofs.lean",
       "line": 5,
       "statement": "theorem mapping_iff (c s y : Bool) :\n    publication.mapping_allowed c s y = ok true ↔ c = true ∧ (s = true ∨ y = true)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.unselected_file_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 8,
+      "line": 9,
       "statement": "theorem unselected_file_denied (c : Bool) :\n    publication.mapping_allowed c false false = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -4463,7 +4304,7 @@
     {
       "name": "PublicationProofs.noncanonical_mapping_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 10,
+      "line": 11,
       "statement": "theorem noncanonical_mapping_denied (s y : Bool) :\n    publication.mapping_allowed false s y = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -4471,215 +4312,241 @@
     {
       "name": "PublicationProofs.receipt_iff",
       "source": "proofs/PublicationProofs.lean",
-      "line": 13,
+      "line": 14,
       "statement": "theorem receipt_iff (p b r s f : Bool) (a o n : U64) :\n    publication.receipt_allowed p b r s f a o n = ok true ↔\n    p = true ∧ b = true ∧ r = true ∧ s = true ∧ f = true ∧ a.val < o.val ∧ o.val ≤ n.val",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.old_receipt_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 18,
+      "line": 27,
       "statement": "theorem old_receipt_denied (p b r s f : Bool) (a o n : U64) (old : o.val ≤ a.val) :\n    publication.receipt_allowed p b r s f a o n ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.future_receipt_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 23,
+      "line": 32,
       "statement": "theorem future_receipt_denied (p b r s f : Bool) (a o n : U64) (future : n.val < o.val) :\n    publication.receipt_allowed p b r s f a o n ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.previous_boot_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 28,
+      "line": 37,
       "statement": "theorem previous_boot_denied (p r s f : Bool) (a o n : U64) :\n    publication.receipt_allowed p false r s f a o n ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.changed_policy_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 30,
+      "line": 41,
       "statement": "theorem changed_policy_denied (b r s f : Bool) (a o n : U64) :\n    publication.receipt_allowed false b r s f a o n ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.wrong_revision_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 32,
+      "line": 45,
       "statement": "theorem wrong_revision_denied (p b s f : Bool) (a o n : U64) :\n    publication.receipt_allowed p b false s f a o n ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.wrong_source_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 34,
+      "line": 49,
       "statement": "theorem wrong_source_denied (p b r f : Bool) (a o n : U64) :\n    publication.receipt_allowed p b r false f a o n ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.changed_file_set_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 36,
+      "line": 53,
       "statement": "theorem changed_file_set_denied (p b r s : Bool) (a o n : U64) :\n    publication.receipt_allowed p b r s false a o n ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.receipt_time_order",
       "source": "proofs/PublicationProofs.lean",
-      "line": 38,
+      "line": 57,
       "statement": "theorem receipt_time_order (p b r s f : Bool) (a o n : U64)\n    (h : publication.receipt_allowed p b r s f a o n = ok true) : a.val < n.val",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.collection_iff",
       "source": "proofs/PublicationProofs.lean",
-      "line": 43,
+      "line": 62,
       "statement": "theorem collection_iff (s b o p e : Bool) :\n    publication.collection_allowed s b o p e = ok true ↔\n    s = true ∧ b = true ∧ o = true ∧ p = false ∧ e = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.same_boot_collection_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 47,
+      "line": 67,
       "statement": "theorem same_boot_collection_denied (s o p e : Bool) :\n    publication.collection_allowed s false o p e ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.protected_collection_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 49,
+      "line": 70,
       "statement": "theorem protected_collection_denied (s b o e : Bool) :\n    publication.collection_allowed s b o true e ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.unobserved_collection_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 51,
+      "line": 73,
       "statement": "theorem unobserved_collection_denied (s b p e : Bool) :\n    publication.collection_allowed s b false p e ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.changed_member_collection_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 53,
+      "line": 76,
       "statement": "theorem changed_member_collection_denied (s b o p : Bool) :\n    publication.collection_allowed s b o p false ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "PublicationProofs.busy_collection_denied",
       "source": "proofs/PublicationProofs.lean",
-      "line": 55,
+      "line": 79,
       "statement": "theorem busy_collection_denied (b o p e : Bool) :\n    publication.collection_allowed false b o p e ≠ ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "PublicationProofs.no_extra_key",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 86,
+      "statement": "theorem no_extra_key {xs ys : List Nat} (unique : xs.Nodup) (same : xs.length = ys.length)\n    (covered : ∀ x, x ∈ xs → x ∈ ys) (z : Nat) (absent : z ∉ xs) : z ∉ ys",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "PublicationProofs.has_key_iff",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 127,
+      "statement": "theorem has_key_iff (keys : List Nat) (k : Nat) : hasKey keys k = true ↔ k ∈ keys",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "PublicationProofs.file_check_exact",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 158,
+      "statement": "theorem file_check_exact (expected actual : FileMap) (check : checkFiles expected actual = true)\n    (key : Nat) : lookupDigest actual key = lookupDigest expected key",
+      "axioms": [],
+      "scope": "transition_model"
     },
     {
       "name": "PublicationProofs.matching_receipt_has_exact_digests",
       "source": "proofs/PublicationProofs.lean",
-      "line": 73,
-      "statement": "theorem matching_receipt_has_exact_digests (r : Receipt) (b p v s a n : Nat)\n    (files : Nat → Option Nat) (h : Matches r b p v s a n files) (key : Nat) :\n    r.files key = files key",
+      "line": 194,
+      "statement": "theorem matching_receipt_has_exact_digests (p b r s : Bool) (a o n : U64)\n    (expected actual : FileMap)\n    (h : publication.receipt_allowed p b r s (checkFiles expected actual) a o n = ok true)\n    (key : Nat) : lookupDigest actual key = lookupDigest expected key",
       "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PublicationProofs.matching_receipt_cannot_add_file",
       "source": "proofs/PublicationProofs.lean",
-      "line": 76,
-      "statement": "theorem matching_receipt_cannot_add_file (r : Receipt) (b p v s a n : Nat)\n    (files : Nat → Option Nat) (h : Matches r b p v s a n files) (key : Nat)\n    (absent : files key = none) : r.files key = none",
+      "line": 200,
+      "statement": "theorem matching_receipt_cannot_add_file (p b r s : Bool) (a o n : U64)\n    (expected actual : FileMap)\n    (h : publication.receipt_allowed p b r s (checkFiles expected actual) a o n = ok true)\n    (key : Nat) (absent : lookupDigest expected key = none) : lookupDigest actual key = none",
       "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PublicationProofs.matching_receipt_follows_switch",
       "source": "proofs/PublicationProofs.lean",
-      "line": 79,
-      "statement": "theorem matching_receipt_follows_switch (r : Receipt) (b p v s a n : Nat)\n    (files : Nat → Option Nat) (h : Matches r b p v s a n files) : a < r.observed",
+      "line": 206,
+      "statement": "theorem matching_receipt_follows_switch (p b r s f : Bool) (a o n : U64)\n    (h : publication.receipt_allowed p b r s f a o n = ok true) : a.val < o.val",
+      "axioms": [],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "PublicationProofs.mark_keys_distinct",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 217,
+      "statement": "theorem mark_keys_distinct (xs ys : List Nat) (unique : xs.Nodup) :\n    (markKeys xs ys).Nodup",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "PublicationProofs.mark_keys_include",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 229,
+      "statement": "theorem mark_keys_include (xs ys : List Nat) (x : Nat) (h : x ∈ xs ∨ x ∈ ys) :\n    x ∈ markKeys xs ys",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "PublicationProofs.marked_keys_distinct",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 260,
+      "statement": "theorem marked_keys_distinct (seeds : List Nat) (refs : Nat → List Nat) (n : Nat) :\n    (markedKeys seeds refs n).Nodup",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "PublicationProofs.marking_keeps_seeds",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 266,
+      "statement": "theorem marking_keeps_seeds (seeds : List Nat) (refs : Nat → List Nat) (n x : Nat)\n    (seed : x ∈ seeds) : x ∈ markedKeys seeds refs n",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "PublicationProofs.marking_closed_at_stop",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 274,
+      "statement": "theorem marking_closed_at_stop (seeds : List Nat) (refs : Nat → List Nat) (n : Nat)\n    (stop : (markedKeys seeds refs (n+1)).length = (markedKeys seeds refs n).length)\n    (x y : Nat) (parent : x ∈ markedKeys seeds refs (n+1)) (edge : y ∈ refs x) :\n    y ∈ markedKeys seeds refs (n+1)",
       "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PublicationProofs.collection_step_preserves_live_roots",
       "source": "proofs/PublicationProofs.lean",
-      "line": 94,
+      "line": 306,
       "statement": "theorem collection_step_preserves_live_roots (roots : Nat → Bool) (a b : Storage)\n    (h : Protected roots a) (step : Step roots a b) : Protected roots b",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PublicationProofs.every_interrupted_prefix_preserves_roots",
       "source": "proofs/PublicationProofs.lean",
-      "line": 103,
+      "line": 316,
       "statement": "theorem every_interrupted_prefix_preserves_roots (roots : Nat → Bool) (a b : Storage)\n    (h : Protected roots a) (run : Run roots a b) : Protected roots b",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PublicationProofs.transitive_dependencies_survive",
       "source": "proofs/PublicationProofs.lean",
-      "line": 108,
-      "statement": "theorem transitive_dependencies_survive (root : Nat → Prop) (edge : Nat → Nat → Prop)\n    (marked : Nat → Bool) (a b : Storage)\n    (start : ∀ x, root x → marked x = true)\n    (closed : ∀ x y, marked x = true → edge x y → marked y = true)\n    (safe : Protected marked a) (run : Run marked a b)\n    (x : Nat) (reachable : PlanMigrationProofs.Reachable root edge x) : b.live x = true",
-      "axioms": [
-        "propext"
-      ],
+      "line": 324,
+      "statement": "theorem transitive_dependencies_survive (seeds : List Nat) (refs : Nat → List Nat) (n : Nat)\n    (stop : (markedKeys seeds refs (n+1)).length = (markedKeys seeds refs n).length)\n    (a b : Storage) (safe : Protected (hasKey (markedKeys seeds refs (n+1))) a)\n    (run : Run (hasKey (markedKeys seeds refs (n+1))) a b)\n    (x : Nat) (reachable : PlanMigrationProofs.Reachable\n      (fun k => k ∈ seeds) (fun u v => v ∈ refs u) x) : b.live x = true",
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "PublicationProofs.partial_unlink_retry_idempotent",
       "source": "proofs/PublicationProofs.lean",
-      "line": 116,
+      "line": 336,
       "statement": "theorem partial_unlink_retry_idempotent (s : Storage) (id x : Nat) :\n    PlanMigrationProofs.remove (PlanMigrationProofs.remove s.trash id) id x =\n    PlanMigrationProofs.remove s.trash id x",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
@@ -4687,9 +4554,7 @@
       "source": "proofs/RecoveryProofs.lean",
       "line": 6,
       "statement": "theorem new_iff (p r c t n o : Bool) :\n    select p r c t n o = ok Selection.New ↔\n      p = true ∧ r = true ∧ c = true ∧ t = true ∧ n = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -4697,9 +4562,7 @@
       "source": "proofs/RecoveryProofs.lean",
       "line": 11,
       "statement": "theorem old_iff (p r c t n o : Bool) :\n    select p r c t n o = ok Selection.Old ↔\n      p = true ∧ o = true ∧ ¬(r = true ∧ c = true ∧ t = true ∧ n = true)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -4755,9 +4618,7 @@
       "source": "proofs/RecoveryProofs.lean",
       "line": 34,
       "statement": "theorem new_requires_bound_commit (p r c t n o : Bool)\n    (h : select p r c t n o = ok Selection.New) :\n    p = true ∧ r = true ∧ c = true ∧ t = true ∧ n = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -4765,9 +4626,7 @@
       "source": "proofs/RecoveryProofs.lean",
       "line": 38,
       "statement": "theorem old_requires_verified_plan (p r c t n o : Bool)\n    (h : select p r c t n o = ok Selection.Old) : p = true ∧ o = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -4775,9 +4634,7 @@
       "source": "proofs/RecoveryProofs.lean",
       "line": 43,
       "statement": "theorem verified_old_has_selection (r c t n : Bool) :\n    select true r c t n true = ok Selection.Old ∨ select true r c t n true = ok Selection.New",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -4833,9 +4690,7 @@
       "source": "proofs/RecoveryProofs.lean",
       "line": 68,
       "statement": "theorem stop_requires_durable_guard (plan guard old : Bool)\n    (h : stop_old_allowed plan guard old = ok true) : plan = true ∧ guard = true ∧ old = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -4867,9 +4722,7 @@
       "source": "proofs/RecoveryProofs.lean",
       "line": 79,
       "statement": "theorem fallback_requires_verified_failure (selected boot plan failed old : Bool)\n    (h : fallback_allowed selected boot plan failed old = ok true) :\n    selected = true ∧ boot = true ∧ plan = true ∧ failed = true ∧ old = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -4877,25 +4730,21 @@
       "source": "proofs/RecoveryProofs.lean",
       "line": 112,
       "statement": "theorem boot_choice_new_iff (record : Record) (newValid : Bool) :\n    bootChoice record newValid = ok Selection.New ↔ record = .committed ∧ newValid = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "RecoveryProofs.boot_choice_old_unless_checked_commit",
       "source": "proofs/RecoveryProofs.lean",
-      "line": 116,
+      "line": 117,
       "statement": "theorem boot_choice_old_unless_checked_commit (record : Record) (newValid : Bool)\n    (notCommitted : record ≠ .committed) : bootChoice record newValid = ok Selection.Old",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "RecoveryProofs.temporary_never_becomes_recovery_record",
       "source": "proofs/RecoveryProofs.lean",
-      "line": 120,
+      "line": 121,
       "statement": "theorem temporary_never_becomes_recovery_record (disk : Disk) (value recovered : Record) :\n    CrashOutcome (stage disk value) recovered ↔ CrashOutcome disk recovered",
       "axioms": [],
       "scope": "transition_model"
@@ -4903,7 +4752,7 @@
     {
       "name": "RecoveryProofs.file_sync_alone_never_promotes",
       "source": "proofs/RecoveryProofs.lean",
-      "line": 123,
+      "line": 124,
       "statement": "theorem file_sync_alone_never_promotes (disk : Disk) (recovered : Record) :\n    CrashOutcome (syncFile disk) recovered ↔ CrashOutcome disk recovered",
       "axioms": [],
       "scope": "transition_model"
@@ -4911,47 +4760,39 @@
     {
       "name": "RecoveryProofs.unsynced_temporary_cannot_rename",
       "source": "proofs/RecoveryProofs.lean",
-      "line": 126,
+      "line": 127,
       "statement": "theorem unsynced_temporary_cannot_rename (disk : Disk) (value : Record) :\n    rename (stage disk value) = stage disk value",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "RecoveryProofs.no_committed_name_no_promotion",
       "source": "proofs/RecoveryProofs.lean",
-      "line": 129,
+      "line": 130,
       "statement": "theorem no_committed_name_no_promotion (disk : Disk) (recovered : Record) (newValid : Bool)\n    (crash : CrashOutcome disk recovered) (old : disk.durable ≠ .committed)\n    (visible : disk.visible ≠ .committed) : bootChoice recovered newValid = ok Selection.Old",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "RecoveryProofs.renamed_commit_recovers_only_verified_target",
       "source": "proofs/RecoveryProofs.lean",
-      "line": 135,
+      "line": 139,
       "statement": "theorem renamed_commit_recovers_only_verified_target (disk : Disk) (recovered : Record)\n    (newValid : Bool) (crash : CrashOutcome disk recovered)\n    (selected : bootChoice recovered newValid = ok Selection.New) :\n    recovered = .committed ∧ newValid = true ∧\n      (disk.durable = .committed ∨ disk.visible = .committed)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "RecoveryProofs.directory_sync_agrees_on_committed_record",
       "source": "proofs/RecoveryProofs.lean",
-      "line": 146,
+      "line": 150,
       "statement": "theorem directory_sync_agrees_on_committed_record (disk : Disk)\n    (committed : disk.visible = .committed) :\n    (syncDirectory disk).durable = .committed ∧ (syncDirectory disk).visible = .committed",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "transition_model"
     },
     {
       "name": "RecoveryProofs.torn_record_falls_back_after_any_write",
       "source": "proofs/RecoveryProofs.lean",
-      "line": 151,
+      "line": 155,
       "statement": "theorem torn_record_falls_back_after_any_write (newValid : Bool) :\n    bootChoice .invalid newValid = ok Selection.Old",
       "axioms": [],
       "scope": "transition_model"
@@ -5389,15 +5230,13 @@
       "source": "proofs/ReleaseProofs.lean",
       "line": 186,
       "statement": "theorem capacity_reload_unchanged (current candidate : Bool)\n    (h : release.capacity_reload_allowed current candidate = ok true) : current = candidate",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "ReleaseProofs.capacity_reload_total",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 190,
+      "line": 191,
       "statement": "theorem capacity_reload_total (current candidate : Bool) :\n    ∃ b, release.capacity_reload_allowed current candidate = ok b",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -5405,7 +5244,7 @@
     {
       "name": "ReleaseProofs.gates_total",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 193,
+      "line": 194,
       "statement": "theorem gates_total (c e : Slice U8) (p s d : Bool) (a n t : U64) :\n    (∃ b, release.commit_allowed c e p s d = ok b) ∧\n    (∃ b, release.admission_allowed a n t d = ok b)",
       "axioms": [
         "Classical.choice",
@@ -5417,7 +5256,7 @@
     {
       "name": "ReleaseProofs.dispatch_eq",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 197,
+      "line": 198,
       "statement": "theorem dispatch_eq (a p : U64) (d : Bool) :\n    release.dispatch_allowed a p d = ok (decide (d = false ∧ a.val < 4 ∧ p.val < 2))",
       "axioms": [
         "Classical.choice",
@@ -5429,7 +5268,7 @@
     {
       "name": "ReleaseProofs.dispatch_contract",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 202,
+      "line": 203,
       "statement": "theorem dispatch_contract (a p : U64) (d : Bool) :\n    release.dispatch_allowed a p d = ok true ↔ d = false ∧ a.val < 4 ∧ p.val < 2",
       "axioms": [
         "Classical.choice",
@@ -5441,7 +5280,7 @@
     {
       "name": "ReleaseProofs.dispatch_bounded",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 205,
+      "line": 206,
       "statement": "theorem dispatch_bounded (a p : U64) (d : Bool)\n    (h : release.dispatch_allowed a p d = ok true) : a.val + 1 ≤ 4 ∧ p.val + 1 ≤ 2",
       "axioms": [
         "Classical.choice",
@@ -5453,7 +5292,7 @@
     {
       "name": "ReleaseProofs.dispatch_no_draining",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 210,
+      "line": 211,
       "statement": "theorem dispatch_no_draining (a p : U64) :\n    release.dispatch_allowed a p true = ok false",
       "axioms": [
         "Classical.choice",
@@ -5465,7 +5304,7 @@
     {
       "name": "ReleaseProofs.dispatch_total",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 213,
+      "line": 214,
       "statement": "theorem dispatch_total (a p : U64) (d : Bool) :\n    ∃ b, release.dispatch_allowed a p d = ok b",
       "axioms": [
         "Classical.choice",
@@ -5477,7 +5316,7 @@
     {
       "name": "ReleaseProofs.migration_eq",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 221,
+      "line": 222,
       "statement": "theorem migration_eq (c i : Slice U8) (r p b s : Bool) :\n    release.migration_allowed c i r p b s = ok (decide (migrationPolicy c i r p b s))",
       "axioms": [
         "Classical.choice",
@@ -5489,7 +5328,7 @@
     {
       "name": "ReleaseProofs.migration_contract",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 227,
+      "line": 228,
       "statement": "theorem migration_contract (c i : Slice U8) (r p b s : Bool) :\n    release.migration_allowed c i r p b s = ok true ↔ migrationPolicy c i r p b s",
       "axioms": [
         "Classical.choice",
@@ -5501,7 +5340,7 @@
     {
       "name": "ReleaseProofs.migration_no_stale",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 231,
+      "line": 232,
       "statement": "theorem migration_no_stale (c i : Slice U8) (r p b s : Bool) (h : c.val ≠ i.val) :\n    release.migration_allowed c i r p b s = ok false",
       "axioms": [
         "Classical.choice",
@@ -5513,7 +5352,7 @@
     {
       "name": "ReleaseProofs.migration_no_unready",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 234,
+      "line": 235,
       "statement": "theorem migration_no_unready (c i : Slice U8) (p b s : Bool) :\n    release.migration_allowed c i false p b s = ok false",
       "axioms": [
         "Classical.choice",
@@ -5525,7 +5364,7 @@
     {
       "name": "ReleaseProofs.migration_no_mismatch",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 237,
+      "line": 238,
       "statement": "theorem migration_no_mismatch (c i : Slice U8) (r b s : Bool) :\n    release.migration_allowed c i r false b s = ok false",
       "axioms": [
         "Classical.choice",
@@ -5537,7 +5376,7 @@
     {
       "name": "ReleaseProofs.migration_requires_rollback",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 240,
+      "line": 241,
       "statement": "theorem migration_requires_rollback (c i : Slice U8) (r p s : Bool) :\n    release.migration_allowed c i r p false s = ok false",
       "axioms": [
         "Classical.choice",
@@ -5549,7 +5388,7 @@
     {
       "name": "ReleaseProofs.migration_requires_isolation",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 243,
+      "line": 244,
       "statement": "theorem migration_requires_isolation (c i : Slice U8) (r p b : Bool) :\n    release.migration_allowed c i r p b false = ok false",
       "axioms": [
         "Classical.choice",
@@ -5561,7 +5400,7 @@
     {
       "name": "ReleaseProofs.migration_total",
       "source": "proofs/ReleaseProofs.lean",
-      "line": 246,
+      "line": 247,
       "statement": "theorem migration_total (c i : Slice U8) (r p b s : Bool) :\n    ∃ result, release.migration_allowed c i r p b s = ok result",
       "axioms": [
         "Classical.choice",
@@ -5943,6 +5782,266 @@
       "scope": "rust_contract_or_lemma"
     },
     {
+      "name": "RetryProofs.ip_token_does_not_imply_same_port",
+      "source": "proofs/RetryProofs.lean",
+      "line": 13,
+      "statement": "theorem ip_token_does_not_imply_same_port (issued peer : Path)\n    (ip : issued.1 = peer.1) (port : issued.2 ≠ peer.2) :\n    ipToken issued peer true = true ∧ issued ≠ peer",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.other_path_has_no_effect",
+      "source": "proofs/RetryProofs.lean",
+      "line": 37,
+      "statement": "theorem other_path_has_no_effect (s : Ledger) (p q : Path) (n : Nat)\n    (different : p ≠ q) :\n    step s (.receive q n) p = s p ∧ step s (.send q n) p = s p",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.step_preserves_credit",
+      "source": "proofs/RetryProofs.lean",
+      "line": 46,
+      "statement": "theorem step_preserves_credit (s : Ledger) (e : Event) (p : Path)\n    (h : Bounded (s p)) : Bounded (step s e p)",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.every_prefix_bounded",
+      "source": "proofs/RetryProofs.lean",
+      "line": 60,
+      "statement": "theorem every_prefix_bounded (events : List Event) (n : Nat) (p : Path) :\n    Bounded (((events.take n).foldl step (fun _ => ⟨0, 0⟩)) p)",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.one_use_is_insufficient",
+      "source": "proofs/RetryProofs.lean",
+      "line": 73,
+      "statement": "theorem one_use_is_insufficient :\n    let once := unchecked (1, 44300) (1, 44301) true ⟨1200, 0⟩ 3601\n    once.1 = false ∧ unchecked (1, 44300) (1, 44301) once.1 once.2 1 = once ∧\n      ¬ Bounded once.2",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.debit_exact",
+      "source": "proofs/RetryProofs.lean",
+      "line": 96,
+      "statement": "theorem debit_exact {n c : Nat} (h : n ≤ c) : n + (c - n) = c",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.returned_retry_ignores_budget",
+      "source": "proofs/RetryProofs.lean",
+      "line": 104,
+      "statement": "theorem returned_retry_ignores_budget (g p : Nat) :\n    choose true false g p = .checkLimits",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.admit_requires_path_check",
+      "source": "proofs/RetryProofs.lean",
+      "line": 107,
+      "statement": "theorem admit_requires_path_check (v m : Bool) (g p : Nat)\n    (h : choose v m g p = .checkLimits) : v = true ∧ m = false",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.retry_requires_both_credits",
+      "source": "proofs/RetryProofs.lean",
+      "line": 114,
+      "statement": "theorem retry_requires_both_credits (v m : Bool) (g p : Nat)\n    (h : choose v m g p = .retry) : m = true ∧ 1000 ≤ g ∧ 1000 ≤ p",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.retry_charges_both",
+      "source": "proofs/RetryProofs.lean",
+      "line": 123,
+      "statement": "theorem retry_charges_both (v m : Bool) (g p : Nat)\n    (h : choose v m g p = .retry) :\n    1000 + debit g (choose v m g p) = g ∧ 1000 + debit p (choose v m g p) = p",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.debit_conserves_credit",
+      "source": "proofs/RetryProofs.lean",
+      "line": 143,
+      "statement": "theorem debit_conserves_credit (watchPeer : Bool) (c : Nat) (e : Attempt) :\n    1000 * challenges (attempt watchPeer c e) + debit c (attempt watchPeer c e) = c",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.retries_bounded",
+      "source": "proofs/RetryProofs.lean",
+      "line": 166,
+      "statement": "theorem retries_bounded (watchPeer : Bool) (burst initial : Nat) (es : List Attempt) :\n    1000 * retryCount watchPeer burst initial es ≤ initial + refills es",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.product_assoc",
+      "source": "proofs/RetryProofs.lean",
+      "line": 186,
+      "statement": "theorem product_assoc (x y z : Nat) : x * y * z = x * (y * z)",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.division_floor_bound",
+      "source": "proofs/RetryProofs.lean",
+      "line": 191,
+      "statement": "theorem division_floor_bound (x d : Nat) : d * (x / d) ≤ x",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.elapsed_add",
+      "source": "proofs/RetryProofs.lean",
+      "line": 219,
+      "statement": "theorem elapsed_add (a b c : Nat) (ab : a ≤ b) (bc : b ≤ c) :\n    (b - a) + (c - b) = c - a",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.refill_interval_bound",
+      "source": "proofs/RetryProofs.lean",
+      "line": 230,
+      "statement": "theorem refill_interval_bound (last now stop : Nat) (start : last ≤ stop) (observed : now ≤ stop) :\n    last ≤ advance last now ∧ advance last now ≤ stop ∧\n      1000000 * ms last now ≤ advance last now - last",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.timed_refills",
+      "source": "proofs/RetryProofs.lean",
+      "line": 266,
+      "statement": "theorem timed_refills (rate start stop : Nat) (es : List Sample) (initial : start ≤ stop)\n    (seen : ∀ e ∈ es, e.now ≤ stop) :\n    1000000 * refills (trace rate start es) ≤ (stop - start) * rate",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.challenges_by_time",
+      "source": "proofs/RetryProofs.lean",
+      "line": 284,
+      "statement": "theorem challenges_by_time (peer : Bool) (burst rate start stop : Nat)\n    (es : List Sample) (initial : start ≤ stop) (seen : ∀ e ∈ es, e.now ≤ stop) :\n    1000000 * (1000 * retryCount peer (burst * 1000) (burst * 1000) (trace rate start es)) ≤\n      1000000 * (burst * 1000) + (stop - start) * rate",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.balance_bounded",
+      "source": "proofs/RetryProofs.lean",
+      "line": 292,
+      "statement": "theorem balance_bounded (burst total : Nat) : cap burst total ≤ burst",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.checked_prefix_matches",
+      "source": "proofs/RetryProofs.lean",
+      "line": 316,
+      "statement": "theorem checked_prefix_matches (p : Path) (rows : List (Bool × Nat)) (n : Nat)\n    (ok : accounts rows = true) :\n    (rows.take n).foldl charge ⟨0, 0⟩ =\n      (((rows.map (pathEvent p)).take n).foldl step (fun _ => ⟨0, 0⟩)) p",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.checked_prefix_bounded",
+      "source": "proofs/RetryProofs.lean",
+      "line": 346,
+      "statement": "theorem checked_prefix_bounded (rows : List (Bool × Nat)) (n : Nat)\n    (ok : accounts rows = true) :\n    Bounded ((rows.take n).foldl charge ⟨0, 0⟩)",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryProofs.overbudget_trace_rejected",
+      "source": "proofs/RetryProofs.lean",
+      "line": 352,
+      "statement": "theorem overbudget_trace_rejected :\n    accounts [(true, 1200), (false, 3601)] = false",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "RetryRustProofs.millis_eq",
+      "source": "proofs/RetryRustProofs.lean",
+      "line": 8,
+      "statement": "theorem millis_eq (elapsed : U128) :\n    ∃ t, release.capacity_millis elapsed = ok t ∧ t.val = cap 60000 (elapsed.val / 1000000)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "RetryRustProofs.refill_eq",
+      "source": "proofs/RetryRustProofs.lean",
+      "line": 26,
+      "statement": "theorem refill_eq (c r b : U64) (elapsed : U128)\n    (rate : r.val ≤ 512) (burst : b.val ≤ 512) (balance : c.val ≤ b.val * 1000) :\n    ∃ t moved, release.capacity_refill c r b elapsed = ok (t, moved) ∧\n      t.val = cap (b.val * 1000) (c.val + cap 60000 (elapsed.val / 1000000) * r.val) ∧\n      moved = decide (0 < cap 60000 (elapsed.val / 1000000))",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "RetryRustProofs.dispatch_eq",
+      "source": "proofs/RetryRustProofs.lean",
+      "line": 64,
+      "statement": "theorem dispatch_eq (v m : Bool) (g p : U64) :\n    let action := choose v m g.val p.val\n    ∃ x y, dispatch v m g p = ok (action, x, y) ∧\n      x.val = debit g.val action ∧ y.val = debit p.val action",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "RetryRustProofs.watch_eq",
+      "source": "proofs/RetryRustProofs.lean",
+      "line": 98,
+      "statement": "theorem watch_eq (peer v : Bool) (c other : U64) (increase : Nat) :\n    let a := attempt peer c.val ⟨v, true, increase, other.val⟩\n    ∃ next, watch peer v c other = ok (a, next) ∧ next.val = debit c.val a",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "RetryRustProofs.calls_match",
+      "source": "proofs/RetryRustProofs.lean",
+      "line": 125,
+      "statement": "theorem calls_match {peer : Bool} {r b c : U64} {last count : Nat} {es : List Sample}\n    (rate : r.val ≤ 512) (burst : b.val ≤ 512) (balance : c.val ≤ b.val * 1000)\n    (run : Calls peer r b last c es count) :\n    count = retryCount peer (b.val * 1000) c.val (trace r.val last es)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "RetryRustProofs.bucket_eq",
+      "source": "proofs/RetryRustProofs.lean",
+      "line": 155,
+      "statement": "theorem bucket_eq (shared peer : Bool) :\n    ∃ r b c, release.capacity_bucket shared peer = ok (r, b, c) ∧\n      r.val ≤ 512 ∧ b.val ≤ 512 ∧ c.val = b.val * 1000",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "RetryRustProofs.configured_retry_bound",
+      "source": "proofs/RetryRustProofs.lean",
+      "line": 170,
+      "statement": "theorem configured_retry_bound (shared peer : Bool) (r b c : U64) (start stop count : Nat)\n    (es : List Sample)\n    (created : release.capacity_bucket shared peer = ok (r, b, c))\n    (window : start ≤ stop) (seen : ∀ e ∈ es, e.now ≤ stop)\n    (run : Calls peer r b start c es count) :\n    1000000 * (1000 * count) ≤ 1000000 * (b.val * 1000) + (stop - start) * r.val",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
       "name": "RoutingProofs.select_eq",
       "source": "proofs/RoutingProofs.lean",
       "line": 9,
@@ -5987,35 +6086,29 @@
       "source": "proofs/RoutingProofs.lean",
       "line": 16,
       "statement": "theorem proxy_contract (v d s r p : Bool) :\n    routing.select v d s r p = ok .Proxy ↔ v = true ∧ d = false ∧ s = false ∧ r = false ∧ p = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "RoutingProofs.no_proxy_after_denial",
       "source": "proofs/RoutingProofs.lean",
-      "line": 19,
+      "line": 20,
       "statement": "theorem no_proxy_after_denial (v s r p : Bool) : routing.select v true s r p ≠ ok .Proxy",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "RoutingProofs.no_static_fallback",
       "source": "proofs/RoutingProofs.lean",
-      "line": 20,
+      "line": 23,
       "statement": "theorem no_static_fallback (r p : Bool) : routing.select true false true r p ≠ ok .Proxy",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "RoutingProofs.body_limit_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 23,
+      "line": 28,
       "statement": "theorem body_limit_eq (l : U64) (r : Bool) : routing.body_limit l r = ok (decide (l.val ≤ cap r))",
       "axioms": [
         "Classical.choice",
@@ -6027,7 +6120,7 @@
     {
       "name": "RoutingProofs.body_fits_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 24,
+      "line": 29,
       "statement": "theorem body_fits_eq (n l : U64) (r : Bool) : routing.body_fits n l r = ok (decide (l.val ≤ cap r ∧ n.val ≤ l.val))",
       "axioms": [
         "Classical.choice",
@@ -6039,7 +6132,7 @@
     {
       "name": "RoutingProofs.chunk_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 28,
+      "line": 33,
       "statement": "theorem chunk_eq (u n l : U64) :\n    routing.chunk_fits u n l = ok (decide (l.val ≤ 67108864 ∧ u.val + n.val ≤ l.val))",
       "axioms": [
         "Classical.choice",
@@ -6051,7 +6144,7 @@
     {
       "name": "RoutingProofs.chunk_bounded",
       "source": "proofs/RoutingProofs.lean",
-      "line": 39,
+      "line": 44,
       "statement": "theorem chunk_bounded (u n l : U64) (h : routing.chunk_fits u n l = ok true) :\n    u.val + n.val ≤ l.val ∧ l.val ≤ 67108864",
       "axioms": [
         "Classical.choice",
@@ -6063,7 +6156,7 @@
     {
       "name": "RoutingProofs.request_frame_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 44,
+      "line": 49,
       "statement": "theorem request_frame_eq (n l : U64) (t d : Bool) :\n    routing.request_framing n l t d = ok (decide (l.val ≤ 16777216 ∧ n.val ≤ l.val ∧ t = false ∧ d = false))",
       "axioms": [
         "Classical.choice",
@@ -6075,7 +6168,7 @@
     {
       "name": "RoutingProofs.response_frame_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 49,
+      "line": 54,
       "statement": "theorem response_frame_eq (n : Option U64) (l : U64) (t d : Bool) :\n    routing.response_framing n l t d = ok (match n with\n      | none => decide (d = false ∧ l.val ≤ 67108864)\n      | some n => decide (d = false ∧ l.val ≤ 67108864 ∧ n.val ≤ l.val ∧ t = false))",
       "axioms": [
         "Classical.choice",
@@ -6087,7 +6180,7 @@
     {
       "name": "RoutingProofs.no_request_transfer",
       "source": "proofs/RoutingProofs.lean",
-      "line": 55,
+      "line": 60,
       "statement": "theorem no_request_transfer (n l : U64) (d : Bool) : routing.request_framing n l true d = ok false",
       "axioms": [
         "Classical.choice",
@@ -6099,7 +6192,7 @@
     {
       "name": "RoutingProofs.no_response_ambiguity",
       "source": "proofs/RoutingProofs.lean",
-      "line": 56,
+      "line": 61,
       "statement": "theorem no_response_ambiguity (n l : U64) (d : Bool) : routing.response_framing (some n) l true d = ok false",
       "axioms": [
         "Classical.choice",
@@ -6111,7 +6204,7 @@
     {
       "name": "RoutingProofs.no_response_duplicate",
       "source": "proofs/RoutingProofs.lean",
-      "line": 57,
+      "line": 62,
       "statement": "theorem no_response_duplicate (n : Option U64) (l : U64) (t : Bool) : routing.response_framing n l t true = ok false",
       "axioms": [
         "Classical.choice",
@@ -6123,7 +6216,7 @@
     {
       "name": "RoutingProofs.time_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 64,
+      "line": 69,
       "statement": "theorem time_eq (b c h t : U64) : routing.time_limits b c h t = ok (decide (timePolicy b c h t))",
       "axioms": [
         "Classical.choice",
@@ -6135,7 +6228,7 @@
     {
       "name": "RoutingProofs.times_bounded",
       "source": "proofs/RoutingProofs.lean",
-      "line": 68,
+      "line": 73,
       "statement": "theorem times_bounded (b c h t : U64) (valid : routing.time_limits b c h t = ok true) :\n    b.val ≤ t.val ∧ c.val ≤ t.val ∧ h.val ≤ t.val ∧ t.val ≤ 120000",
       "axioms": [
         "Classical.choice",
@@ -6147,7 +6240,7 @@
     {
       "name": "RoutingProofs.connection_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 74,
+      "line": 79,
       "statement": "theorem connection_eq (l : U64) : routing.connection_limit l = ok (decide (0 < l.val ∧ l.val ≤ 64))",
       "axioms": [
         "Classical.choice",
@@ -6159,7 +6252,7 @@
     {
       "name": "RoutingProofs.service_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 77,
+      "line": 82,
       "statement": "theorem service_eq (a c l : U64) :\n    routing.service_admit a c l = ok (decide (0 < c.val ∧ c.val ≤ 64 ∧ 0 < l.val ∧ l.val ≤ 64 ∧ a.val < c.val ∧ a.val < l.val))",
       "axioms": [
         "Classical.choice",
@@ -6171,7 +6264,7 @@
     {
       "name": "RoutingProofs.service_bounded",
       "source": "proofs/RoutingProofs.lean",
-      "line": 81,
+      "line": 86,
       "statement": "theorem service_bounded (a c l : U64) (h : routing.service_admit a c l = ok true) :\n    a.val + 1 ≤ c.val ∧ a.val + 1 ≤ l.val ∧ a.val + 1 ≤ 64",
       "axioms": [
         "Classical.choice",
@@ -6183,7 +6276,7 @@
     {
       "name": "RoutingProofs.no_admission_at_live_limit",
       "source": "proofs/RoutingProofs.lean",
-      "line": 86,
+      "line": 91,
       "statement": "theorem no_admission_at_live_limit (a c l : U64) (h : l.val ≤ a.val) : routing.service_admit a c l = ok false",
       "axioms": [
         "Classical.choice",
@@ -6195,7 +6288,7 @@
     {
       "name": "RoutingProofs.no_admission_to_disabled",
       "source": "proofs/RoutingProofs.lean",
-      "line": 88,
+      "line": 93,
       "statement": "theorem no_admission_to_disabled (a c : U64) : routing.service_admit a c 0#u64 = ok false",
       "axioms": [
         "Classical.choice",
@@ -6207,7 +6300,7 @@
     {
       "name": "RoutingProofs.subtree_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 91,
+      "line": 96,
       "statement": "theorem subtree_eq (p f : Slice U8) : routing.subtree p f = ok (decide (subtreePolicy p f))",
       "axioms": [
         "Classical.choice",
@@ -6219,7 +6312,7 @@
     {
       "name": "RoutingProofs.subtree_boundary",
       "source": "proofs/RoutingProofs.lean",
-      "line": 95,
+      "line": 100,
       "statement": "theorem subtree_boundary (p f : Slice U8) (h : routing.subtree p f = ok true) (hf : f.val ≠ [47#u8]) :\n    p.val.take f.val.length = f.val ∧ (p.val.drop f.val.length = [] ∨ (1 < f.val.length ∧ (p.val.drop f.val.length).head? = some 47#u8))",
       "axioms": [
         "Classical.choice",
@@ -6231,7 +6324,7 @@
     {
       "name": "RoutingProofs.stem_eq",
       "source": "proofs/RoutingProofs.lean",
-      "line": 107,
+      "line": 112,
       "statement": "theorem stem_eq (p : Slice U8) : routing.stem p = ok (stemPolicy p)",
       "axioms": [
         "Classical.choice",
@@ -6243,7 +6336,7 @@
     {
       "name": "RoutingProofs.stem_canonical",
       "source": "proofs/RoutingProofs.lean",
-      "line": 111,
+      "line": 116,
       "statement": "theorem stem_canonical (p s : Slice U8) (h : routing.stem p = ok (some s)) : canonical s.val = true",
       "axioms": [
         "Classical.choice",
@@ -6255,7 +6348,7 @@
     {
       "name": "RoutingProofs.stem_preserves_bytes",
       "source": "proofs/RoutingProofs.lean",
-      "line": 120,
+      "line": 125,
       "statement": "theorem stem_preserves_bytes (p s : Slice U8) (h : routing.stem p = ok (some s)) :\n    p = s",
       "axioms": [
         "Classical.choice",
@@ -6267,7 +6360,7 @@
     {
       "name": "RoutingProofs.stem_shape",
       "source": "proofs/RoutingProofs.lean",
-      "line": 128,
+      "line": 133,
       "statement": "theorem stem_shape (p s : Slice U8) (h : routing.stem p = ok (some s)) :\n    p.val = s.val ∨ p.val = s.val ++ [47#u8]",
       "axioms": [
         "Classical.choice",
@@ -6279,7 +6372,7 @@
     {
       "name": "RoutingProofs.stem_input_bytes",
       "source": "proofs/RoutingProofs.lean",
-      "line": 132,
+      "line": 137,
       "statement": "theorem stem_input_bytes (p s : Slice U8) (h : routing.stem p = ok (some s)) :\n    ∀ b ∈ p.val, allowedByte b = true",
       "axioms": [
         "Classical.choice",
@@ -6291,7 +6384,7 @@
     {
       "name": "RoutingProofs.route_total",
       "source": "proofs/RoutingProofs.lean",
-      "line": 146,
+      "line": 151,
       "statement": "theorem route_total (v d s r x : Bool) (p f : Slice U8) :\n    (∃ result, routing.select v d s r x = ok result) ∧\n    (∃ result, routing.stem p = ok result) ∧\n    (∃ result, routing.subtree p f = ok result)",
       "axioms": [
         "Classical.choice",
@@ -6303,7 +6396,7 @@
     {
       "name": "RoutingProofs.limits_total",
       "source": "proofs/RoutingProofs.lean",
-      "line": 152,
+      "line": 157,
       "statement": "theorem limits_total (n l b c h t a : U64) (r d : Bool) (opt : Option U64) :\n    (∃ result, routing.body_limit l r = ok result) ∧\n    (∃ result, routing.body_fits n l r = ok result) ∧\n    (∃ result, routing.chunk_fits a n l = ok result) ∧\n    (∃ result, routing.time_limits b c h t = ok result) ∧\n    (∃ result, routing.service_admit a c l = ok result) ∧\n    (∃ result, routing.request_framing n l r d = ok result) ∧\n    (∃ result, routing.response_framing opt l r d = ok result)",
       "axioms": [
         "Classical.choice",
@@ -6697,29 +6790,23 @@
       "source": "proofs/RuntimeProofs.lean",
       "line": 61,
       "statement": "theorem ready_contract (d s t c : Bool) :\n    runtime.ready d s t c = ok true ↔ d = false ∧ s = true ∧ (t = false ∨ c = true)",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "RuntimeProofs.no_ready_while_draining",
       "source": "proofs/RuntimeProofs.lean",
-      "line": 65,
+      "line": 67,
       "statement": "theorem no_ready_while_draining (s t c : Bool) : runtime.ready true s t c = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "RuntimeProofs.no_ready_without_tls_certificate",
       "source": "proofs/RuntimeProofs.lean",
-      "line": 68,
+      "line": 70,
       "statement": "theorem no_ready_without_tls_certificate (d s : Bool) : runtime.ready d s true false = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
@@ -7443,15 +7530,13 @@
       "source": "proofs/StreamingProofs.lean",
       "line": 115,
       "statement": "theorem foreign_origin_requires_allowlist (s l : Bool) (hs : s = false) (h : streaming.origin_allowed true s l = ok true) : l = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "StreamingProofs.origin_denied",
       "source": "proofs/StreamingProofs.lean",
-      "line": 117,
+      "line": 119,
       "statement": "theorem origin_denied : streaming.origin_allowed true false false = ok false",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -7459,47 +7544,39 @@
     {
       "name": "StreamingProofs.deflate_eq",
       "source": "proofs/StreamingProofs.lean",
-      "line": 119,
+      "line": 121,
       "statement": "theorem deflate_eq (e o s a b p : Bool) : streaming.deflate_allowed e o s a b p = ok (decide (s = false ∨ (e = true ∧ o = true ∧ a = true ∧ b = true ∧ p = true)))",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "StreamingProofs.deflate_requires_opt_in_offer_and_resets",
       "source": "proofs/StreamingProofs.lean",
-      "line": 123,
+      "line": 124,
       "statement": "theorem deflate_requires_opt_in_offer_and_resets (e o a b p : Bool) (h : streaming.deflate_allowed e o true a b p = ok true) : e = true ∧ o = true ∧ a = true ∧ b = true ∧ p = true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "StreamingProofs.no_unsolicited_deflate",
       "source": "proofs/StreamingProofs.lean",
-      "line": 125,
+      "line": 128,
       "statement": "theorem no_unsolicited_deflate (e a b p : Bool) : streaming.deflate_allowed e false true a b p = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "StreamingProofs.no_context_takeover",
       "source": "proofs/StreamingProofs.lean",
-      "line": 127,
+      "line": 131,
       "statement": "theorem no_context_takeover (e o p : Bool) : streaming.deflate_allowed e o true false true p = ok false ∧ streaming.deflate_allowed e o true true false p = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "StreamingProofs.optional_uncompressed",
       "source": "proofs/StreamingProofs.lean",
-      "line": 129,
+      "line": 134,
       "statement": "theorem optional_uncompressed (e o a b p : Bool) : streaming.deflate_allowed e o false a b p = ok true",
       "axioms": [],
       "scope": "rust_contract_or_lemma"
@@ -7605,45 +7682,37 @@
       "source": "proofs/TlsProofs.lean",
       "line": 43,
       "statement": "theorem activate_eq (b e n : U64) (k h p : Bool) :\n    tls.activate b e n k h p = ok (decide (k = true ∧ h = true ∧ p = true ∧ b.val ≤ n.val ∧ n.val < e.val))",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "TlsProofs.activate_contract",
       "source": "proofs/TlsProofs.lean",
-      "line": 48,
+      "line": 57,
       "statement": "theorem activate_contract (b e n : U64) (k h p : Bool) :\n    tls.activate b e n k h p = ok true ↔ k = true ∧ h = true ∧ p = true ∧ b.val ≤ n.val ∧ n.val < e.val",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "TlsProofs.no_unpersisted_activation",
       "source": "proofs/TlsProofs.lean",
-      "line": 52,
+      "line": 63,
       "statement": "theorem no_unpersisted_activation (b e n : U64) (k h : Bool) :\n    tls.activate b e n k h false = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "TlsProofs.no_expired_activation",
       "source": "proofs/TlsProofs.lean",
-      "line": 55,
+      "line": 67,
       "statement": "theorem no_expired_activation (b e n : U64) (k h p : Bool) (hex : e.val ≤ n.val) :\n    tls.activate b e n k h p = ok false",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {
       "name": "TlsProofs.renewal_eq",
       "source": "proofs/TlsProofs.lean",
-      "line": 61,
+      "line": 75,
       "statement": "theorem renewal_eq (b e n : U64) : tls.renewal_due b e n = ok (decide (renewPolicy b e n))",
       "axioms": [
         "Classical.choice",
@@ -7655,7 +7724,7 @@
     {
       "name": "TlsProofs.renewal_contract",
       "source": "proofs/TlsProofs.lean",
-      "line": 77,
+      "line": 91,
       "statement": "theorem renewal_contract (b e n : U64) :\n    tls.renewal_due b e n = ok true ↔ renewPolicy b e n",
       "axioms": [
         "Classical.choice",
@@ -7667,7 +7736,7 @@
     {
       "name": "TlsProofs.renew_at_expiration",
       "source": "proofs/TlsProofs.lean",
-      "line": 80,
+      "line": 94,
       "statement": "theorem renew_at_expiration (b e n : U64) (h : e.val ≤ n.val) :\n    tls.renewal_due b e n = ok true",
       "axioms": [
         "Classical.choice",
@@ -7679,7 +7748,7 @@
     {
       "name": "TlsProofs.lifecycle_total",
       "source": "proofs/TlsProofs.lean",
-      "line": 83,
+      "line": 97,
       "statement": "theorem lifecycle_total (b e n : U64) (k h p : Bool) :\n    (∃ result, tls.activate b e n k h p = ok result) ∧\n    (∃ result, tls.renewal_due b e n = ok result)",
       "axioms": [
         "Classical.choice",
@@ -7691,7 +7760,7 @@
     {
       "name": "TlsProofs.other_group_preserved",
       "source": "proofs/TlsProofs.lean",
-      "line": 95,
+      "line": 109,
       "statement": "theorem other_group_preserved (before : Nat → Option Nat) (writer reader candidate : Nat)\n    (decision : RustM Bool) (different : writer ≠ reader) :\n    certificateAfter before writer reader candidate decision = before reader",
       "axioms": [
         "propext"
@@ -7701,7 +7770,7 @@
     {
       "name": "TlsProofs.failed_group_preserved",
       "source": "proofs/TlsProofs.lean",
-      "line": 101,
+      "line": 115,
       "statement": "theorem failed_group_preserved (before : Nat → Option Nat) (writer reader candidate : Nat)\n    (decision : RustM Bool) (rejected : decision ≠ ok true) :\n    certificateAfter before writer reader candidate decision = before reader",
       "axioms": [
         "propext"
@@ -7711,7 +7780,7 @@
     {
       "name": "TlsProofs.unpersisted_group_preserved",
       "source": "proofs/TlsProofs.lean",
-      "line": 107,
+      "line": 121,
       "statement": "theorem unpersisted_group_preserved (before : Nat → Option Nat) (writer reader candidate : Nat)\n    (b e n : U64) (key names : Bool) :\n    certificateAfter before writer reader candidate (tls.activate b e n key names false) = before reader",
       "axioms": [
         "propext"
@@ -7851,9 +7920,7 @@
       "source": "proofs/UpstreamProofs.lean",
       "line": 55,
       "statement": "theorem encoded_query_applies (e : Bool) : upstream.query_match e true = ok true",
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "scope": "rust_contract_or_lemma"
     },
     {

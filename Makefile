@@ -1,4 +1,4 @@
-.PHONY: setup extract check rust-check proof-check audit
+.PHONY: setup extract check rust-check proof-check audit axiom-origins
 
 # Network/toolchain installation is explicit; ordinary checks install nothing.
 setup:
@@ -29,6 +29,16 @@ proof-check: pool-platform-check
 	python3 scripts/extract.py --check
 	cd proofs && lake build
 	python3 scripts/audit.py
+	$(MAKE) retry-trace-check
+
+.PHONY: retry-trace-check
+retry-trace-check:
+	cd proofs && lake build RetryProofs
+	node scripts/check_retry_traces.mjs
+
+# Read the same compiled declarations as the inventory after proof-check.
+axiom-origins:
+	cd proofs && { grep '^import ' Audit.lean; cat ../scripts/axiom_origins.lean; } | lake env lean --stdin
 
 check: rust-check config-check server-check admin-check proof-check soak-check recovery-check
 

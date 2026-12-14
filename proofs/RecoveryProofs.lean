@@ -6,12 +6,12 @@ open recovery
 theorem new_iff (p r c t n o : Bool) :
     select p r c t n o = ok Selection.New ↔
       p = true ∧ r = true ∧ c = true ∧ t = true ∧ n = true := by
-  cases p <;> cases r <;> cases c <;> cases t <;> cases n <;> cases o <;> simp [select]
+  cases p <;> cases r <;> cases c <;> cases t <;> cases n <;> cases o <;> first | exact iff_of_true rfl (by decide) | exact iff_of_false (fun h => nomatch h) (by decide)
 
 theorem old_iff (p r c t n o : Bool) :
     select p r c t n o = ok Selection.Old ↔
       p = true ∧ o = true ∧ ¬(r = true ∧ c = true ∧ t = true ∧ n = true) := by
-  cases p <;> cases r <;> cases c <;> cases t <;> cases n <;> cases o <;> simp [select]
+  cases p <;> cases r <;> cases c <;> cases t <;> cases n <;> cases o <;> first | exact iff_of_true rfl (by decide) | exact iff_of_false (fun h => nomatch h) (by decide)
 
 theorem invalid_plan_holds (r c t n o : Bool) :
     select false r c t n o = ok Selection.Hold := rfl
@@ -42,7 +42,7 @@ theorem old_requires_verified_plan (p r c t n o : Bool)
 
 theorem verified_old_has_selection (r c t n : Bool) :
     select true r c t n true = ok Selection.Old ∨ select true r c t n true = ok Selection.New := by
-  cases r <;> cases c <;> cases t <;> cases n <;> simp [select]
+  cases r <;> cases c <;> cases t <;> cases n <;> first | exact Or.inl rfl | exact Or.inr rfl
 
 theorem start_iff (chosen requested : Selection) (boot plan : Bool) :
     start_allowed chosen requested boot plan = ok true ↔
@@ -67,7 +67,7 @@ theorem previous_plan_permit_denied (chosen requested : Selection) (boot : Bool)
 
 theorem stop_requires_durable_guard (plan guard old : Bool)
     (h : stop_old_allowed plan guard old = ok true) : plan = true ∧ guard = true ∧ old = true := by
-  cases plan <;> cases guard <;> cases old <;> simp_all [stop_old_allowed]
+  cases plan <;> cases guard <;> cases old <;> first | exact ⟨rfl, rfl, rfl⟩ | cases h
 
 theorem trial_cannot_survive_reboot (plan timer : Bool) (elapsed : U64) :
     trial_allowed false plan timer elapsed = ok false := rfl
@@ -80,7 +80,7 @@ theorem fallback_requires_verified_failure (selected boot plan failed old : Bool
     (h : fallback_allowed selected boot plan failed old = ok true) :
     selected = true ∧ boot = true ∧ plan = true ∧ failed = true ∧ old = true := by
   cases selected <;> cases boot <;> cases plan <;> cases failed <;> cases old <;>
-    simp_all [fallback_allowed]
+    first | exact ⟨rfl, rfl, rfl, rfl, rfl⟩ | cases h
 
 /-- Storage model. `invalid` represents a missing/torn/checksum-invalid record.
 The classification and fsync/rename semantics are premises, not filesystem proofs. -/
@@ -111,11 +111,12 @@ def CrashOutcome (disk : Disk) (recovered : Record) : Prop :=
 
 theorem boot_choice_new_iff (record : Record) (newValid : Bool) :
     bootChoice record newValid = ok Selection.New ↔ record = .committed ∧ newValid = true := by
-  cases record <;> cases newValid <;> simp [bootChoice, select]
+  cases record <;> cases newValid <;>
+    first | exact iff_of_true rfl (by decide) | exact iff_of_false (fun h => nomatch h) (by decide)
 
 theorem boot_choice_old_unless_checked_commit (record : Record) (newValid : Bool)
     (notCommitted : record ≠ .committed) : bootChoice record newValid = ok Selection.Old := by
-  cases record <;> simp_all [bootChoice, select]
+  cases record <;> first | rfl | exact False.elim (notCommitted rfl)
 
 theorem temporary_never_becomes_recovery_record (disk : Disk) (value recovered : Record) :
     CrashOutcome (stage disk value) recovered ↔ CrashOutcome disk recovered := by rfl
@@ -124,13 +125,16 @@ theorem file_sync_alone_never_promotes (disk : Disk) (recovered : Record) :
     CrashOutcome (syncFile disk) recovered ↔ CrashOutcome disk recovered := by rfl
 
 theorem unsynced_temporary_cannot_rename (disk : Disk) (value : Record) :
-    rename (stage disk value) = stage disk value := by simp [rename, stage]
+    rename (stage disk value) = stage disk value := rfl
 
 theorem no_committed_name_no_promotion (disk : Disk) (recovered : Record) (newValid : Bool)
     (crash : CrashOutcome disk recovered) (old : disk.durable ≠ .committed)
     (visible : disk.visible ≠ .committed) : bootChoice recovered newValid = ok Selection.Old := by
   apply boot_choice_old_unless_checked_commit
-  rcases crash with h | h | h <;> simp_all
+  rcases crash with rfl | rfl | rfl
+  · exact old
+  · exact visible
+  · intro h; cases h
 
 theorem renamed_commit_recovers_only_verified_target (disk : Disk) (recovered : Record)
     (newValid : Bool) (crash : CrashOutcome disk recovered)
@@ -141,12 +145,12 @@ theorem renamed_commit_recovers_only_verified_target (disk : Disk) (recovered : 
   rcases crash with old | visible | invalid
   · exact ⟨h.1, h.2, Or.inl (old ▸ h.1)⟩
   · exact ⟨h.1, h.2, Or.inr (visible ▸ h.1)⟩
-  · simp_all
+  · exact nomatch invalid.symm.trans h.1
 
 theorem directory_sync_agrees_on_committed_record (disk : Disk)
     (committed : disk.visible = .committed) :
-    (syncDirectory disk).durable = .committed ∧ (syncDirectory disk).visible = .committed := by
-  simp [syncDirectory, committed]
+    (syncDirectory disk).durable = .committed ∧ (syncDirectory disk).visible = .committed :=
+  ⟨committed, committed⟩
 
 theorem torn_record_falls_back_after_any_write (newValid : Bool) :
     bootChoice .invalid newValid = ok Selection.Old := rfl

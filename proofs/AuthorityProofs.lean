@@ -5,7 +5,8 @@ namespace AuthorityProofs
 theorem sealed_resource_iff (c p e : Bool) :
     bootstrap.sealed_resource_allowed c p e = ok true ↔
     c = true ∧ p = true ∧ e = true := by
-  cases c <;> cases p <;> cases e <;> simp [bootstrap.sealed_resource_allowed]
+  cases c <;> cases p <;> cases e <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem noncanonical_resource_denied (p e : Bool) :
     bootstrap.sealed_resource_allowed false p e = ok false := rfl
 theorem unpinned_authority_resource_denied (c e : Bool) :
@@ -15,7 +16,8 @@ theorem changed_authority_resource_denied (c p : Bool) :
 
 theorem license_text_iff (t n e : Bool) :
     bootstrap.license_text_allowed t n e = ok true ↔ t = true ∧ n = true ∧ e = true := by
-  cases t <;> cases n <;> cases e <;> simp [bootstrap.license_text_allowed]
+  cases t <;> cases n <;> cases e <;>
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem outside_license_tree_denied (n e : Bool) :
     bootstrap.license_text_allowed false n e = ok false := rfl
 theorem unknown_license_text_name_denied (t e : Bool) :

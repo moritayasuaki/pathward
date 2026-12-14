@@ -98,7 +98,9 @@ def registry(entries, axiom_map):
     source_files = sorted([*PROOFS.glob("*Proofs.lean"), *ROOT.glob("src/*.rs"),
                            *(PROOFS / "Generated").glob("*.lean"), ROOT / "scripts/extract.py",
                            ROOT / "scripts/pool_guard_paths.mjs", ROOT / "server/src/pool_locks.rs",
-                           ROOT / "audit/pool-linux-target.json"])
+                           ROOT / "audit/pool-linux-target.json", ROOT / "server/src/admission.rs",
+                           ROOT / "server/src/http3.rs", ROOT / "server/src/http3_retry_tests.rs",
+                           ROOT / "scripts/check_retry_traces.mjs"])
     return {"schema": 1, "lean_toolchain": (PROOFS / "lean-toolchain").read_text().strip(),
             "theorem_count": len(result),
             "axiom_free_count": sum(not entry["axioms"] for entry in result),

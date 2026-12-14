@@ -20,15 +20,22 @@ def scopeValid : Held → Bool → List PoolMir.Event → Bool
 
 theorem all_emitted_guard_paths_are_scoped (p : List PoolMir.Event) (member : p ∈ PoolMir.paths) :
     scopeValid .neither false p = true := by
-  have checked : PoolMir.paths.all (scopeValid .neither false) = true := by decide
-  exact List.all_eq_true.mp checked p member
+  -- Case-split on the finite MIR path list and reduce the checker on each path.
+  cases member
+  repeat' first | rfl | cases ‹List.Mem p _›
 
 theorem callback_returns_or_unwinds_through_both_drops (p : List PoolMir.Event)
     (emitted : p ∈ PoolMir.paths) (called : .invoke ∈ p) :
     ∃ last, (last = PoolMir.Event.returned ∨ last = .unwind) ∧
       p = [.takeGeneration, .takeHealth, .invoke, .dropHealth, .dropGeneration, last] := by
-  simp only [PoolMir.paths, List.mem_cons, List.not_mem_nil, or_false] at emitted
-  rcases emitted with h | h | h | h | h | h | h <;> subst p <;> simp_all
+  -- The remaining paths are discharged by eliminating impossible invoke positions.
+  cases emitted
+  repeat' first
+    | exact ⟨.returned, Or.inl rfl, rfl⟩
+    | exact ⟨.unwind, Or.inr rfl, rfl⟩
+    | cases ‹List.Mem p _›
+    | cases called
+    | cases ‹List.Mem PoolMir.Event.invoke _›
 
 open PlatformProofs in
 /-- The release/acquire edge publishes the whole health record. The actor
@@ -49,7 +56,8 @@ structure Clocks where
 def boot (c : Clocks) := c.active.val + c.suspended
 def sleepFor (c : Clocks) (ns : Nat) : Clocks := {c with suspended := c.suspended + ns}
 theorem sleep_advances_health_clock (c : Clocks) (ns : Nat) :
-    boot (sleepFor c ns) = boot c + ns := by simp [boot, sleepFor, Nat.add_assoc]
+    boot (sleepFor c ns) = boot c + ns :=
+  (Nat.add_assoc c.active.val c.suspended ns).symm
 
 theorem resume_expiry_preserves_writer {W} (writer : upstream.FirstWriter W) (state : W)
     (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent : Bool)
@@ -123,11 +131,42 @@ theorem first_effect_after_expiry_requires_recheck {W} (writer : upstream.FirstW
     omega
   · exact ⟨e,s,f,n,mem,window,time ▸ fresh.2.2,status ▸ code⟩
 
+-- Truncated subtraction permits overlapping brackets. If the origin is later
+-- than the first read, use it as the effective first sample inside that bracket.
 theorem instant_delta_within_kernel_brackets (lo₀ read₀ hi₀ lo₁ read₁ hi₁ origin : Nat)
     (a : lo₀ ≤ read₀) (b : read₀ ≤ hi₀) (c : lo₁ ≤ read₁) (d : read₁ ≤ hi₁)
-    (originBound : origin ≤ lo₀) (ordered : hi₀ ≤ lo₁) :
+    (originBound : origin ≤ hi₀) :
     lo₁ - hi₀ ≤ (read₁-origin) - (read₀-origin) ∧
-      (read₁-origin) - (read₀-origin) ≤ hi₁ - lo₀ := by omega
+      (read₁-origin) - (read₀-origin) ≤ hi₁ - lo₀ := by
+  have cancel (x y z : Nat) (h : z ≤ y) : x - z - (y - z) = x - y := by
+    induction z generalizing x y with
+    | zero => rfl
+    | succ z ih =>
+      cases y with
+      | zero => exact False.elim (Nat.not_succ_le_zero _ h)
+      | succ y =>
+        cases x with
+        | zero => rw [Nat.zero_sub, Nat.zero_sub, Nat.zero_sub]
+        | succ x =>
+          rw [Nat.succ_sub_succ, Nat.succ_sub_succ, Nat.succ_sub_succ]
+          exact ih _ _ (Nat.le_of_succ_le_succ h)
+  have antitone (x : Nat) {y z : Nat} (h : y ≤ z) : x - z ≤ x - y := by
+    induction h with
+    | refl => exact Nat.le_refl _
+    | step _ ih => exact Nat.le_trans (Nat.pred_le _) ih
+  have bound (offset : Nat) (lo : lo₀ ≤ offset) (hi : offset ≤ hi₀) :
+      lo₁ - hi₀ ≤ read₁ - offset ∧ read₁ - offset ≤ hi₁ - lo₀ :=
+    ⟨Nat.le_trans (Nat.sub_le_sub_right c hi₀) (antitone _ hi),
+     Nat.le_trans (Nat.sub_le_sub_right d offset) (antitone _ lo)⟩
+  cases Nat.le_total origin read₀ with
+  | inl h =>
+    rw [cancel read₁ read₀ origin h]
+    exact bound _ a b
+  | inr h =>
+    have zero : read₀ - origin = 0 :=
+      Nat.eq_zero_of_le_zero (Nat.le_trans (antitone _ h) (Nat.le_of_eq (Nat.sub_self _)))
+    rw [zero, Nat.sub_zero]
+    exact bound _ (Nat.le_trans a h) originBound
 
 theorem first_report_retains_errno {E} (e : E) :
     upstream.first_write_report (.Err e) = ok (.Failed, some e) ∧
@@ -305,9 +344,16 @@ theorem awake_marker_exact (n : U64) (b : U8) :
 
 theorem closing_requires_all_readers_released (f : Fence) (t : Nat) (s : Fence × Nat) :
     powerStep (f, t) .close = some s ↔ f = .awake false 0 ∧ s = (.exclusive, t) := by
-  cases f with
-  | awake b n => cases b <;> cases n <;> simp [powerStep, eq_comm]
-  | exclusive | orphaned => simp [powerStep]
+  constructor
+  · intro h
+    cases f with
+    | awake b n =>
+      cases b <;> cases n
+      · exact ⟨rfl, (Option.some.inj h).symm⟩
+      all_goals cases h
+    | exclusive | orphaned => cases h
+  · rintro ⟨rfl, rfl⟩
+    rfl
 
 theorem orphaned_fence_cannot_write_or_restart (t : Nat) (e : PowerEvent) (tail : List PowerEvent) :
     powerRun (.orphaned, t) (e :: tail) = none := by
@@ -325,34 +371,36 @@ theorem held_lease_excludes_sleep (t : Nat) (events : List PowerEvent) (n : Nat)
     ∃ k, out = (.awake true k, t) := by
   induction events generalizing n with
   | nil =>
-    simp only [powerRun, Option.some.injEq] at ran
-    exact ⟨n, ran.symm⟩
+    exact ⟨n, (Option.some.inj ran).symm⟩
   | cons e es ih =>
-    have head : e ≠ .dropMine := by intro h; subst e; exact keep (by simp)
+    have head : e ≠ .dropMine := by intro h; subst e; exact keep (.head _)
     have tail : .dropMine ∉ es := fun member => keep (List.mem_cons_of_mem _ member)
+    rw [powerRun] at ran
     cases one : powerStep (.awake true n, t) e with
-    | none => simp [powerRun, one] at ran
+    | none => rw [one] at ran; cases ran
     | some next =>
+      rw [one] at ran
       obtain ⟨k, rfl⟩ := held_step_preserves_suspended_time head one
-      exact ih k tail (by simpa [powerRun, one] using ran)
+      exact ih k tail ran
 
 /-- The acquired writer cannot even enter a zero-duration sleep transition. -/
 theorem held_lease_forbids_sleep_event (t ns : Nat) (events : List PowerEvent)
     (n : Nat) (out : Fence × Nat) (keep : .dropMine ∉ events)
     (ran : powerRun (.awake true n, t) events = some out) : .sleep ns ∉ events := by
   induction events generalizing n with
-  | nil => simp
+  | nil => intro mem; cases mem
   | cons e es ih =>
-    have head : e ≠ .dropMine := by intro h; subst e; exact keep (by simp)
+    have head : e ≠ .dropMine := by intro h; subst e; exact keep (.head _)
     have tail : .dropMine ∉ es := fun member => keep (List.mem_cons_of_mem _ member)
+    rw [powerRun] at ran
     cases one : powerStep (.awake true n, t) e with
-    | none => simp [powerRun, one] at ran
+    | none => rw [one] at ran; cases ran
     | some next =>
+      rw [one] at ran
       have different : PowerEvent.sleep ns ≠ e := by
-        intro h; subst e; simp [powerStep] at one
+        intro h; subst e; cases one
       obtain ⟨k, rfl⟩ := held_step_preserves_suspended_time head one
-      exact fun member => (List.mem_cons.mp member).elim different
-        (ih k tail (by simpa [powerRun, one] using ran))
+      exact fun member => (List.mem_cons.mp member).elim different (ih k tail ran)
 
 theorem sleep_wins_expired_first_write_is_inert {W} (writer : upstream.FirstWriter W)
     (state : W) (m : Slice U32) (i : Usize) (g : upstream.FirstWriteGate) (sent : Bool)
@@ -582,8 +630,9 @@ theorem pending_delegate_preserves_first_writer {W} (writer : upstream.FirstWrit
 theorem stale_or_unconfirmed_ticket_cannot_retire (pending same terminal : Bool)
     (missing : same = false ∨ terminal = false) :
     upstream.delegate_can_retire pending same terminal = ok false := by
-  rw [delegated_retirement_exact]
-  rcases missing with h | h <;> simp [h]
+  rcases missing with h | h
+  · subst same; cases pending <;> rfl
+  · subst terminal; cases pending <;> cases same <;> rfl
 
 /-- Outstanding work includes the window after durable reservation and before
     the external owner is called. Only its terminal observation discharges it. -/
@@ -605,14 +654,14 @@ def DelegateRecorded (s : DelegateSlot) : Prop := s.outstanding = true → s.tic
 theorem delegated_step_keeps_work_registered {s t} (h : DelegateSlotStep s t)
     (safe : DelegateRecorded s) : DelegateRecorded t := by
   cases h with
-  | reserve => simp [DelegateRecorded]
-  | terminal => simp [DelegateRecorded]
+  | reserve => exact fun _ => rfl
+  | terminal => exact fun active => nomatch active
   | unchanged => exact safe
   | collect s id witness sound allowed =>
     rw [delegated_retirement_exact] at allowed
-    simp at allowed
-    have quiet := sound allowed.2.2 allowed.2.1
-    simp [DelegateRecorded, quiet]
+    obtain ⟨_, matched, finished⟩ := of_decide_eq_true (RustM.ok.inj allowed)
+    have quiet := sound finished (of_decide_eq_true matched)
+    exact fun active => nomatch quiet.symm.trans active
 
 structure Delegations where
   service : DelegateSlot
@@ -629,7 +678,7 @@ inductive DelegateHistory : Delegations → Prop where
 theorem delegated_history_keeps_registrations {s} (past : DelegateHistory s) :
     DelegateRecorded s.service ∧ DelegateRecorded s.hypervisor := by
   induction past with
-  | start => simp [DelegateRecorded]
+  | start => exact ⟨(fun active => nomatch active), (fun active => nomatch active)⟩
   | service _ step ih => exact ⟨delegated_step_keeps_work_registered step ih.1, ih.2⟩
   | hypervisor _ step ih => exact ⟨ih.1, delegated_step_keeps_work_registered step ih.2⟩
   | reboot _ ih => exact ih
@@ -639,17 +688,21 @@ theorem delegated_history_write_requires_all_work_finished {s} (past : DelegateH
     s.service.outstanding = false ∧ s.hypervisor.outstanding = false := by
   obtain ⟨service, hypervisor⟩ := delegated_history_keeps_registrations past
   rw [delegates_write_exact] at write
-  simp at write
-  constructor
-  · cases h : s.service.outstanding <;> simp_all [DelegateRecorded]
-  · cases h : s.hypervisor.outstanding <;> simp_all [DelegateRecorded]
+  have quiet (slot : DelegateSlot) (tracked : DelegateRecorded slot)
+      (empty : slot.ticket.isSome = false) : slot.outstanding = false := by
+    cases h : slot.outstanding with
+    | false => rfl
+    | true => exact nomatch empty.symm.trans (tracked h)
+  have empty := of_decide_eq_true (RustM.ok.inj write)
+  exact ⟨quiet _ service empty.1, quiet _ hypervisor empty.2⟩
 
 theorem reboot_with_unconfirmed_delegate_stays_closed {s} (past : DelegateHistory s)
     (pending : s.service.ticket.isSome = true ∨ s.hypervisor.ticket.isSome = true) :
     DelegateHistory s ∧ upstream.delegates_allow_write s.service.ticket.isSome s.hypervisor.ticket.isSome = ok false := by
   refine ⟨.reboot past, ?_⟩
-  rw [delegates_write_exact]
-  rcases pending with h | h <;> simp [h]
+  rcases pending with h | h
+  · rw [h]; rfl
+  · rw [h]; cases s.service.ticket.isSome <;> rfl
 
 theorem original_stop_exact (armed created : Bool) :
     upstream.original_stop_permitted armed created = ok (armed && created) := by
@@ -666,15 +719,15 @@ theorem recovery_ticket_exact (guest sameGuest guard sameGuard signed : Bool) :
 
 theorem conflicting_independent_ticket_cannot_clear (guest sameGuest signed : Bool) :
     upstream.reconcile_ticket guest sameGuest true false signed = ok false := by
-  rw [recovery_ticket_exact]; simp
+  cases guest <;> cases sameGuest <;> cases signed <;> rfl
 
 theorem uncertain_original_cannot_clear (guest sameGuest guard sameGuard : Bool) :
     upstream.reconcile_ticket guest sameGuest guard sameGuard false = ok false := by
-  rw [recovery_ticket_exact]; simp
+  rfl
 
 theorem restored_guest_accepts_matching_receipt_only (sameGuard signed : Bool) :
     upstream.reconcile_ticket false false true sameGuard signed = ok (signed && sameGuard) := by
-  rw [recovery_ticket_exact]; simp
+  cases signed <;> cases sameGuard <;> rfl
 
 theorem stale_guest_repair_keeps_newer_guard (verified : Bool) :
     (do let retired ← upstream.delegate_can_retire true true verified
@@ -719,7 +772,11 @@ inductive OriginalHistory : List OriginalPhase → OriginalState → Prop where
 
 theorem original_history_counts_submissions {t s} (h : OriginalHistory t s) :
     s.stopCount = (if s.phase = .armed then 0 else 1) := by
-  induction h <;> simp_all
+  induction h with
+  | initial => rfl
+  | submit _ _ ih => exact congrArg Nat.succ ih
+  | finish _ ih | witness _ _ _ _ _ _ ih | reconcile _ _ ih
+  | redeliver _ _ ih | restoreGuest _ _ ih | restoreMirror _ _ ih => exact ih
 
 theorem rollback_and_reconciliation_never_repeat_stop {t s} (h : OriginalHistory t s) :
     s.stopCount ≤ 1 := by
@@ -730,10 +787,10 @@ theorem guarded_write_requires_original_release {t s} (h : OriginalHistory t s)
     (write : upstream.delegates_allow_write s.guestPending (decide (s.phase ≠ .released)) = ok true) :
     s.phase = .released ∧ s.stopCount = 1 := by
   rw [delegates_write_exact] at write
+  have cleared := (of_decide_eq_true (RustM.ok.inj write)).2
   have released : s.phase = .released := by
-    by_contra ne
-    simp [ne] at write
-  exact ⟨released, by simp [original_history_counts_submissions h, released]⟩
+    cases phase : s.phase <;> rw [phase] at cleared <;> first | rfl | cases cleared
+  exact ⟨released, by rw [original_history_counts_submissions h, released]; rfl⟩
 
 private def milestones : OriginalPhase → List OriginalPhase
   | .armed => [.armed]

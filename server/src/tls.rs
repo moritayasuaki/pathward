@@ -341,6 +341,13 @@ impl TlsServer {
         let crypto =
             quinn::crypto::rustls::QuicServerConfig::try_from(cfg).map_err(|_| denied())?;
         let mut config = quinn::ServerConfig::with_crypto(Arc::new(crypto));
+        // Retry proves reachability of the current UDP socket. NEW_TOKEN
+        // validates only an IP and can lift the pre-handshake send limit on
+        // a different port. Do not inherit a feature-dependent token policy.
+        config
+            .validation_token
+            .sent(0)
+            .log(Arc::new(quinn::NoneTokenLog));
         config
             .migration(true)
             .max_incoming(64)

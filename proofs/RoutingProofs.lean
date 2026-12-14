@@ -15,9 +15,14 @@ theorem static_before_proxy (r p : Bool) : routing.select true false true r p = 
 theorem redirect_before_proxy (p : Bool) : routing.select true false false true p = ok .Redirect := rfl
 theorem proxy_contract (v d s r p : Bool) :
     routing.select v d s r p = ok .Proxy ↔ v = true ∧ d = false ∧ s = false ∧ r = false ∧ p = true := by
-  cases v <;> cases d <;> cases s <;> cases r <;> cases p <;> simp [routing.select]
-theorem no_proxy_after_denial (v s r p : Bool) : routing.select v true s r p ≠ ok .Proxy := by rw [denial_first]; simp
-theorem no_static_fallback (r p : Bool) : routing.select true false true r p ≠ ok .Proxy := by rw [static_before_proxy]; simp
+  cases v <;> cases d <;> cases s <;> cases r <;> cases p <;>
+    first | exact iff_of_true rfl (by decide) | exact iff_of_false (fun h => nomatch h) (by decide)
+theorem no_proxy_after_denial (v s r p : Bool) : routing.select v true s r p ≠ ok .Proxy := by
+  rw [denial_first]
+  intro h; cases h
+theorem no_static_fallback (r p : Bool) : routing.select true false true r p ≠ ok .Proxy := by
+  rw [static_before_proxy]
+  intro h; cases h
 
 abbrev cap (r : Bool) : Nat := if r then 67108864 else 16777216
 theorem body_limit_eq (l : U64) (r : Bool) : routing.body_limit l r = ok (decide (l.val ≤ cap r)) := by cases r <;> simp [routing.body_limit,cap]

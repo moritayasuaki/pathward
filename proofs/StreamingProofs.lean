@@ -112,19 +112,24 @@ theorem revoked_service (a c : U64) : streaming.service_admission a c 0#u64 = ok
 theorem origin_eq (p s l : Bool) : streaming.origin_allowed p s l = ok (decide (p = false ∨ s = true ∨ l = true)) := by
   cases p <;> cases s <;> cases l <;> rfl
 
-theorem foreign_origin_requires_allowlist (s l : Bool) (hs : s = false) (h : streaming.origin_allowed true s l = ok true) : l = true := by simp [origin_eq, hs] at h; exact h
+theorem foreign_origin_requires_allowlist (s l : Bool) (hs : s = false) (h : streaming.origin_allowed true s l = ok true) : l = true := by
+  subst s
+  exact RustM.ok.inj h
 
 theorem origin_denied : streaming.origin_allowed true false false = ok false := rfl
 
 theorem deflate_eq (e o s a b p : Bool) : streaming.deflate_allowed e o s a b p = ok (decide (s = false ∨ (e = true ∧ o = true ∧ a = true ∧ b = true ∧ p = true))) := by
-  simp [streaming.deflate_allowed]
-  split_ifs <;> simp_all
+  cases e <;> cases o <;> cases s <;> cases a <;> cases b <;> cases p <;> rfl
 
-theorem deflate_requires_opt_in_offer_and_resets (e o a b p : Bool) (h : streaming.deflate_allowed e o true a b p = ok true) : e = true ∧ o = true ∧ a = true ∧ b = true ∧ p = true := by simp [deflate_eq] at h; exact h
+theorem deflate_requires_opt_in_offer_and_resets (e o a b p : Bool) (h : streaming.deflate_allowed e o true a b p = ok true) : e = true ∧ o = true ∧ a = true ∧ b = true ∧ p = true := by
+  rw [deflate_eq] at h
+  exact (of_decide_eq_true (RustM.ok.inj h)).resolve_left (by decide)
 
-theorem no_unsolicited_deflate (e a b p : Bool) : streaming.deflate_allowed e false true a b p = ok false := by simp [deflate_eq]
+theorem no_unsolicited_deflate (e a b p : Bool) : streaming.deflate_allowed e false true a b p = ok false := by
+  cases e <;> rfl
 
-theorem no_context_takeover (e o p : Bool) : streaming.deflate_allowed e o true false true p = ok false ∧ streaming.deflate_allowed e o true true false p = ok false := by simp [deflate_eq]
+theorem no_context_takeover (e o p : Bool) : streaming.deflate_allowed e o true false true p = ok false ∧ streaming.deflate_allowed e o true true false p = ok false := by
+  cases e <;> cases o <;> exact ⟨rfl, rfl⟩
 
 theorem optional_uncompressed (e o a b p : Bool) : streaming.deflate_allowed e o false a b p = ok true := rfl
 end StreamingProofs

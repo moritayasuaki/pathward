@@ -76,7 +76,8 @@ def Valid (w : Window) : Prop :=
   (w.closed = true → w.held = 0) ∧ (w.winner = 1 → w.closed = true)
 
 theorem initial_valid (started budget : Nat) :
-    Valid ⟨0, 0, 0, 0, false, started, budget, 0⟩ := by simp [Valid]
+    Valid ⟨0, 0, 0, 0, false, started, budget, 0⟩ :=
+  ⟨rfl, Nat.zero_le _, Nat.zero_le _, fun _ => rfl, fun h => nomatch h⟩
 
 inductive Step : Window → Window → Prop
   | launch (w : Window) (total n elapsed budget : U64) (spaced : Bool)

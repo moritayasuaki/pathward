@@ -16,6 +16,8 @@
     "PlatformProofs": "ローカルプールのロック所有順・単調時計の変換・TCP部分書込みの継続",
     "LinuxProofs": "固定Rustのガード制御フロー・Linuxのサスペンド時計と単一ソケットのエラー",
     "DeliveryProofs": "バイト予算・接続再利用・圧縮・多重化・0-RTTのゲート",
+    "RetryProofs": "QUICのRetry回数の時間上限と検証前の経路別バイト計測モデル",
+    "RetryRustProofs": "抽出したRustの初期残高・補充・判定・同時引落しとRetry回数モデルの対応",
     "SafetyProofs": "公開縮小・失効・古い設定・制限強化・累積バイト数",
     "CancellationProofs": "キャンセル優先の判断と接続内の保留・実行状態モデル",
     "ConnectionProofs": "ACME接続試行の上限・共通期限と所有権の遷移モデル",
@@ -33,6 +35,28 @@
     "LinuxProofs.callback_returns_or_unwinds_through_both_drops"
   ],
   "model_only_theorems": [
+    "RetryProofs.ip_token_does_not_imply_same_port",
+    "RetryProofs.other_path_has_no_effect",
+    "RetryProofs.step_preserves_credit",
+    "RetryProofs.every_prefix_bounded",
+    "RetryProofs.one_use_is_insufficient",
+    "RetryProofs.debit_exact",
+    "RetryProofs.returned_retry_ignores_budget",
+    "RetryProofs.admit_requires_path_check",
+    "RetryProofs.retry_requires_both_credits",
+    "RetryProofs.retry_charges_both",
+    "RetryProofs.debit_conserves_credit",
+    "RetryProofs.retries_bounded",
+    "RetryProofs.product_assoc",
+    "RetryProofs.division_floor_bound",
+    "RetryProofs.elapsed_add",
+    "RetryProofs.refill_interval_bound",
+    "RetryProofs.timed_refills",
+    "RetryProofs.challenges_by_time",
+    "RetryProofs.balance_bounded",
+    "RetryProofs.checked_prefix_matches",
+    "RetryProofs.checked_prefix_bounded",
+    "RetryProofs.overbudget_trace_rejected",
     "LinuxProofs.original_history_counts_submissions",
     "LinuxProofs.rollback_and_reconciliation_never_repeat_stop",
     "LinuxProofs.guarded_write_requires_original_release",
@@ -128,9 +152,16 @@
     "ContractMigrationProofs.changing_contract_requires_drain",
     "ContractMigrationProofs.source_and_rescue_survive",
     "ContractMigrationProofs.reboot_revokes_all_volatile_authority",
+    "PublicationProofs.no_extra_key",
+    "PublicationProofs.has_key_iff",
+    "PublicationProofs.file_check_exact",
+    "PublicationProofs.mark_keys_distinct",
+    "PublicationProofs.mark_keys_include",
+    "PublicationProofs.marked_keys_distinct",
+    "PublicationProofs.marking_keeps_seeds",
+    "PublicationProofs.marking_closed_at_stop",
     "PublicationProofs.matching_receipt_has_exact_digests",
     "PublicationProofs.matching_receipt_cannot_add_file",
-    "PublicationProofs.matching_receipt_follows_switch",
     "PublicationProofs.collection_step_preserves_live_roots",
     "PublicationProofs.every_interrupted_prefix_preserves_roots",
     "PublicationProofs.transitive_dependencies_survive",
@@ -145,6 +176,7 @@
     "BootstrapProofs.every_bridge_interleaving_excludes_writers",
     "BootstrapProofs.bridge_run_epoch_nondecreasing",
     "BootstrapProofs.switch_rejects_staged_publication",
+    "BootstrapProofs.switched_epoch_increases",
     "BootstrapProofs.rollback_to_same_mode_cannot_revive_stale_upload",
     "TlsProofs.other_group_preserved",
     "TlsProofs.failed_group_preserved",
@@ -170,6 +202,8 @@
     "Leanカーネルと使用する標準公理",
     "Charon/AeneasによるRustからLeanへの抽出、Rust/LLVMコンパイラー",
     "KDL・HTTP・TLS・QUICの外部ライブラリと、抽出対象外のアダプター",
+    "Quinnの検証フラグと実経路の対応、Instantから同一時計上の経過ナノ秒を渡すこと、送信元の正規化と枠の選択、リスナー内の逐次実行、UDP観測の完全性。補充計算・両枠の引落しと時間上限の対応は抽出済みRustと呼出し列で証明。実測した経路以外でのQuinnの送信全体は未証明。",
+    "解析済みJSONのキーとダイジェストの忠実な表現、保持対象と参照先の列挙・解決の完全性、公開ブリッジの実行識別子が再利用されないこと。件数と各キーの照合からの一致、停止した印付けの閉包、切替を含むモデル上の世代増加は証明済み。",
     "Atomic・Arc・ロック・FutureのpollとDropの実行・実行器の公平性",
     "OSのファイルオープン・ディスク永続化・時計・ソケット・systemd",
     "オンライン復旧ではブート内の同じinodeと排他flock、privileged xattr、cgroup v2の再帰的populatedと空グループ削除、systemdとlogindのジョブ状態、Linuxの子孫引取りを前提とする。管理者や特権フックが対象外のグループへ仕事を移さず、全休止要求が協調入口を通る必要がある。",
@@ -261,7 +295,7 @@
       "priority": "P0",
       "status": "proved",
       "title": "公開更新の受領票と実際に有効な設定の一致",
-      "acceptance": "Rustの公開元の限定コピー・設定生成・CAS・受領票・公開リンク更新を実装。抽出した判断で同一policy/boot/revision/source/完全一致ファイル集合と、更新開始より後かつ未来でない観測時刻を要求する。受領票は記載した観測時点の配信を確認するもので、後続の管理者切替まで固定する保証ではない。ファイルとOS・systemdの観測の真正性、全コードとの対応証明は別途残る。",
+      "acceptance": "Rustの公開元の限定コピー・設定生成・CAS・受領票・公開リンク更新を実装。抽出した判断で同一policy/boot/revision/source/完全一致ファイル集合と、更新開始より後かつ未来でない観測時刻を要求する。受領票は記載した観測時点の配信を確認するもので、後続の管理者切替まで固定する保証ではない。ファイルとOS・systemdの観測の真正性、全コードとの対応証明は別途残る。 解析済みのファイル集合について、件数と各キーのダイジェストの照合から全キーの一致を導く。",
       "theorems": [
         "PublicationProofs.receipt_iff",
         "PublicationProofs.old_receipt_denied",
@@ -271,7 +305,10 @@
         "PublicationProofs.unselected_file_denied",
         "PublicationProofs.matching_receipt_has_exact_digests",
         "PublicationProofs.matching_receipt_cannot_add_file",
-        "PublicationProofs.matching_receipt_follows_switch"
+        "PublicationProofs.matching_receipt_follows_switch",
+        "PublicationProofs.no_extra_key",
+        "PublicationProofs.has_key_iff",
+        "PublicationProofs.file_check_exact"
       ]
     },
     {
@@ -384,6 +421,53 @@
       "theorems": []
     },
     {
+      "id": "QUIC-RETRY-BUDGET",
+      "priority": "P1",
+      "status": "proved",
+      "title": "実RustのRetry判定・残高更新と経過時間による回数上限",
+      "acceptance": "検証済みかつ再挑戦不能な接続だけが通常受付へ進む。両枠に残高がある場合だけ引き落とす。設定ごとの初期値、ミリ秒切捨て、60秒上限、時刻更新、引落しを抽出し、同じリスナーの生成からの任意の呼出し列で、各枠の消費回数がバースト＋秒間レート×経過秒数以下となる。Quinnへの依頼が失敗しても消費に含める。",
+      "theorems": [
+        "RetryProofs.debit_exact",
+        "RetryProofs.returned_retry_ignores_budget",
+        "RetryProofs.admit_requires_path_check",
+        "RetryProofs.retry_requires_both_credits",
+        "RetryProofs.retry_charges_both",
+        "RetryProofs.debit_conserves_credit",
+        "RetryProofs.retries_bounded",
+        "RetryProofs.product_assoc",
+        "RetryProofs.division_floor_bound",
+        "RetryProofs.elapsed_add",
+        "RetryProofs.refill_interval_bound",
+        "RetryProofs.timed_refills",
+        "RetryProofs.challenges_by_time",
+        "RetryProofs.balance_bounded",
+        "RetryRustProofs.bucket_eq",
+        "RetryRustProofs.millis_eq",
+        "RetryRustProofs.refill_eq",
+        "RetryRustProofs.dispatch_eq",
+        "RetryRustProofs.watch_eq",
+        "RetryRustProofs.calls_match",
+        "RetryRustProofs.configured_retry_bound"
+      ]
+    },
+    {
+      "id": "QUIC-PATH-CREDIT",
+      "priority": "P1",
+      "status": "in_progress",
+      "title": "検証前のIP・ポートごとの送信量を実際のデータグラムに対応付ける",
+      "acceptance": "観測列の送信試行を除外せず、検査に合格した列の全接頭辞で経路ごとの送信量が受信量の3倍以内となる。make retry-trace-check で実UDPの4経路を検査する。残課題は全てのQuinn送信と検証状態・再送・結合・経路変更の対応、観測の完全性。",
+      "theorems": [
+        "RetryProofs.ip_token_does_not_imply_same_port",
+        "RetryProofs.other_path_has_no_effect",
+        "RetryProofs.step_preserves_credit",
+        "RetryProofs.every_prefix_bounded",
+        "RetryProofs.one_use_is_insufficient",
+        "RetryProofs.checked_prefix_matches",
+        "RetryProofs.checked_prefix_bounded",
+        "RetryProofs.overbudget_trace_rejected"
+      ]
+    },
+    {
       "id": "QUIC-ACCOUNTING",
       "priority": "P1",
       "status": "planned",
@@ -405,26 +489,57 @@
     {
       "id": "AX-CHOICE",
       "priority": "P1",
-      "status": "planned",
+      "status": "proved",
       "title": "不要なClassical.choice依存を減らす",
-      "acceptance": "台帳から依存定理を特定し、有限・決定可能な判断の補題から構成的証明へ置き換える。定理の前提を強めず、カーネル監査で実際に依存が消えたことを確認する。",
-      "theorems": []
+      "acceptance": "定理の型と前提を保ち、復旧・時計・書込みの9件でClassical.choiceへの依存が消えたことをLeanで確認する。",
+      "theorems": [
+        "GuardUpgradeProofs.initial_safe",
+        "GuardUpgradeProofs.step_preserves_safe",
+        "GuardUpgradeProofs.every_interrupted_prefix_safe",
+        "GuardUpgradeProofs.step_never_decreases_epoch",
+        "GuardUpgradeProofs.run_never_decreases_epoch",
+        "GuardUpgradeProofs.upgrade_preserves_application",
+        "LinuxProofs.instant_delta_within_kernel_brackets",
+        "LinuxProofs.closing_requires_all_readers_released",
+        "PlatformProofs.positive_write_strictly_shortens"
+      ]
     },
     {
       "id": "AX-PROPEXT",
       "priority": "P2",
-      "status": "deferred",
+      "status": "proved",
       "title": "propextの不要な使用経路を調べる",
-      "acceptance": "命題の等式を同値関係へ置き換えて除去できる局所補題を調査する。標準ライブラリ全体の再構築を先に要求しない。",
-      "theorems": []
+      "acceptance": "定理の型を変えず、有限な場合分け・直接の含意・順序の証明でpropext依存が消えることを確認する。750件中125件で削減。以下は代表例。",
+      "theorems": [
+        "TlsProofs.no_expired_activation",
+        "DeliveryProofs.multiplex_body_no_mismatched_length",
+        "PublicationProofs.receipt_iff",
+        "LinuxProofs.guarded_write_requires_original_release"
+      ]
     },
     {
       "id": "AX-QUOT",
       "priority": "P2",
-      "status": "deferred",
+      "status": "in_progress",
       "title": "Quot.soundと関数外延性の依存経路を調べる",
-      "acceptance": "直接の商型利用と、関数外延性・ライブラリ経由の利用を分け、除去可能な境界と必要コストを記録する。証明済み定理の意味は弱めない。",
-      "theorems": []
+      "acceptance": "定理の型を保ち12件でQuot.sound依存を除去した。残る定義での商型利用と関数外延性経由の利用の切り分けを続ける。",
+      "theorems": [
+        "LinuxProofs.all_emitted_guard_paths_are_scoped",
+        "LinuxProofs.callback_returns_or_unwinds_through_both_drops",
+        "LinuxProofs.held_lease_excludes_sleep",
+        "GuardUpgradeProofs.every_interrupted_prefix_safe"
+      ]
+    },
+    {
+      "id": "AX-INHERITED",
+      "priority": "P2",
+      "status": "in_progress",
+      "title": "抽出した判断やライブラリの定義から引き継ぐ公理を減らす",
+      "acceptance": "make axiom-originsで証明が追加する公理を区別する。定理の型が参照する抽出済みの定義とインスタンスを調べ、Rustとの対応と定理の意味を保ったまま依存を削減できるか検査する。 公開処理のキー所属判定を直接構成し、標準リスト判定の依存を避けた。抽出済み定義の調査は継続する。",
+      "theorems": [
+        "PublicationProofs.has_key_iff",
+        "PublicationProofs.marking_closed_at_stop"
+      ]
     },
     {
       "id": "EXTRACTION-TRUST",
@@ -545,7 +660,7 @@
       "priority": "P1",
       "status": "proved",
       "title": "同一計画の復旧ガードを世代管理して安全に更新・再試行する",
-      "acceptance": "同じ計画・公開サービスを保つ互換ガードの更新を実装。旧一式を保持し、世代番号と内容IDを照合して参照先を原子的に切り替える。Rust判断では未検証・切替途中・古い要求・世代の飛越し／上限を拒否し、適用済みなら完了処理のみ許可。永続一式と原子的参照を前提に中断可能な遷移モデルの世代単調性と公開状態の保存を証明。Python/systemd/OS全体との対応はDEPLOY-CRASHに残す。",
+      "acceptance": "同じ計画・公開サービスを保つ互換ガードの更新を実装。旧一式を保持し、世代番号と内容IDを照合して参照先を原子的に切り替える。Rust判断では未検証・切替途中・古い要求・世代の飛越し／上限を拒否し、適用済みなら完了処理のみ許可。永続一式と原子的参照を前提に中断可能な遷移モデルの世代単調性と公開状態の保存を証明。Python/systemd/OS全体との対応はDEPLOY-CRASHに残す。 連続するU64世代の存在から加算余地を導く。",
       "theorems": [
         "GuardUpgradeProofs.install_iff",
         "GuardUpgradeProofs.stale_request_rejects",
@@ -611,6 +726,21 @@
       "theorems": []
     },
     {
+      "id": "COLLECTION-MARK-CLOSURE",
+      "priority": "P1",
+      "status": "proved",
+      "title": "保持対象から解決した全参照先を削除から守る",
+      "acceptance": "保持対象を起点にした集合への追加のみを行い、件数が変わらない最終走査で参照閉包を導く。保護集合と抽出した削除判断を組み合わせ、途中停止時にも保護対象が残る。参照の列挙・解決と記憶装置の挙動は別の前提。",
+      "theorems": [
+        "PublicationProofs.mark_keys_distinct",
+        "PublicationProofs.mark_keys_include",
+        "PublicationProofs.marked_keys_distinct",
+        "PublicationProofs.marking_keeps_seeds",
+        "PublicationProofs.marking_closed_at_stop",
+        "PublicationProofs.transitive_dependencies_survive"
+      ]
+    },
+    {
       "id": "NATIVE-ADMIN-COVERAGE",
       "priority": "P1",
       "status": "in_progress",
@@ -658,7 +788,7 @@
       "priority": "P0",
       "status": "proved",
       "title": "Rust公開ブリッジの協調切替と永続的な切り戻し",
-      "acceptance": "新旧公開処理の共有・排他ロック、別ポリシー世代、起動・プロセスに束縛した受領票と古いアップロードの拒否を実装する。抽出した判断と協調実行モデルを証明し、旧版と新版の切替・切り戻し・再起動・異常系を隔離環境で検証後、管理者操作で本番へ反映する。OSロック、systemd、HTTP検査、実アダプター全体との対応は信頼境界。 初回要求の記録前に拒否された準備は、ロックを置き換えず同じ保存先で再試行する。稼働中のサービス定義は不変資材に登録せず、別の検査で内容の変化を切替前に拒否する。資材生成と検査コマンドの全対応も未証明。 2026-11-07: 保持した旧管理プログラムから新版を別資材として登録する隔離試験、9ホストの公開・切り戻し・電源断・再起動に成功。本番でRustブリッジと新版公開プログラムを確定し、ローカル入口も移行。通常8プロフィールの検査、管理者専用入口の拒否、公開9ホスト33項目と私有転送を確認した。これらの運用検証は入出力全体の形式証明を意味しない。",
+      "acceptance": "新旧公開処理の共有・排他ロック、別ポリシー世代、起動・プロセスに束縛した受領票と古いアップロードの拒否を実装する。抽出した判断と協調実行モデルを証明し、旧版と新版の切替・切り戻し・再起動・異常系を隔離環境で検証後、管理者操作で本番へ反映する。OSロック、systemd、HTTP検査、実アダプター全体との対応は信頼境界。 初回要求の記録前に拒否された準備は、ロックを置き換えず同じ保存先で再試行する。稼働中のサービス定義は不変資材に登録せず、別の検査で内容の変化を切替前に拒否する。資材生成と検査コマンドの全対応も未証明。 2026-11-07: 保持した旧管理プログラムから新版を別資材として登録する隔離試験、9ホストの公開・切り戻し・電源断・再起動に成功。本番でRustブリッジと新版公開プログラムを確定し、ローカル入口も移行。通常8プロフィールの検査、管理者専用入口の拒否、公開9ホスト33項目と私有転送を確認した。これらの運用検証は入出力全体の形式証明を意味しない。 切替を含む履歴から世代の増加を導く。",
       "theorems": [
         "BootstrapProofs.reviewed_exception_cannot_escape",
         "BootstrapProofs.another_policy_receipt_denied",
@@ -668,7 +798,8 @@
         "BootstrapProofs.every_bridge_interleaving_excludes_writers",
         "BootstrapProofs.bridge_run_epoch_nondecreasing",
         "BootstrapProofs.switch_rejects_staged_publication",
-        "BootstrapProofs.rollback_to_same_mode_cannot_revive_stale_upload"
+        "BootstrapProofs.rollback_to_same_mode_cannot_revive_stale_upload",
+        "BootstrapProofs.switched_epoch_increases"
       ]
     },
     {

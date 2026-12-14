@@ -17,6 +17,8 @@ import PublicationProofs
 import RecoveryProofs
 import ReleaseProofs
 import ResponseProofs
+import RetryProofs
+import RetryRustProofs
 import RoutingProofs
 import RulesProofs
 import RuntimeProofs
@@ -70,6 +72,7 @@ import UpstreamProofs
 #print axioms BootstrapProofs.every_bridge_interleaving_excludes_writers
 #print axioms BootstrapProofs.bridge_run_epoch_nondecreasing
 #print axioms BootstrapProofs.switch_rejects_staged_publication
+#print axioms BootstrapProofs.switched_epoch_increases
 #print axioms BootstrapProofs.rollback_to_same_mode_cannot_revive_stale_upload
 #print axioms CancellationProofs.head_slot_eq
 #print axioms CancellationProofs.held_head_bounded
@@ -451,9 +454,17 @@ import UpstreamProofs
 #print axioms PublicationProofs.unobserved_collection_denied
 #print axioms PublicationProofs.changed_member_collection_denied
 #print axioms PublicationProofs.busy_collection_denied
+#print axioms PublicationProofs.no_extra_key
+#print axioms PublicationProofs.has_key_iff
+#print axioms PublicationProofs.file_check_exact
 #print axioms PublicationProofs.matching_receipt_has_exact_digests
 #print axioms PublicationProofs.matching_receipt_cannot_add_file
 #print axioms PublicationProofs.matching_receipt_follows_switch
+#print axioms PublicationProofs.mark_keys_distinct
+#print axioms PublicationProofs.mark_keys_include
+#print axioms PublicationProofs.marked_keys_distinct
+#print axioms PublicationProofs.marking_keeps_seeds
+#print axioms PublicationProofs.marking_closed_at_stop
 #print axioms PublicationProofs.collection_step_preserves_live_roots
 #print axioms PublicationProofs.every_interrupted_prefix_preserves_roots
 #print axioms PublicationProofs.transitive_dependencies_survive
@@ -569,6 +580,35 @@ import UpstreamProofs
 #print axioms ResponseProofs.route_eq
 #print axioms ResponseProofs.route_contract
 #print axioms ResponseProofs.response_total
+#print axioms RetryProofs.ip_token_does_not_imply_same_port
+#print axioms RetryProofs.other_path_has_no_effect
+#print axioms RetryProofs.step_preserves_credit
+#print axioms RetryProofs.every_prefix_bounded
+#print axioms RetryProofs.one_use_is_insufficient
+#print axioms RetryProofs.debit_exact
+#print axioms RetryProofs.returned_retry_ignores_budget
+#print axioms RetryProofs.admit_requires_path_check
+#print axioms RetryProofs.retry_requires_both_credits
+#print axioms RetryProofs.retry_charges_both
+#print axioms RetryProofs.debit_conserves_credit
+#print axioms RetryProofs.retries_bounded
+#print axioms RetryProofs.product_assoc
+#print axioms RetryProofs.division_floor_bound
+#print axioms RetryProofs.elapsed_add
+#print axioms RetryProofs.refill_interval_bound
+#print axioms RetryProofs.timed_refills
+#print axioms RetryProofs.challenges_by_time
+#print axioms RetryProofs.balance_bounded
+#print axioms RetryProofs.checked_prefix_matches
+#print axioms RetryProofs.checked_prefix_bounded
+#print axioms RetryProofs.overbudget_trace_rejected
+#print axioms RetryRustProofs.millis_eq
+#print axioms RetryRustProofs.refill_eq
+#print axioms RetryRustProofs.dispatch_eq
+#print axioms RetryRustProofs.watch_eq
+#print axioms RetryRustProofs.calls_match
+#print axioms RetryRustProofs.bucket_eq
+#print axioms RetryRustProofs.configured_retry_bound
 #print axioms RoutingProofs.select_eq
 #print axioms RoutingProofs.denial_first
 #print axioms RoutingProofs.malformed_denied

@@ -185,7 +185,8 @@ theorem capacity_reload_eq (current candidate : Bool) :
 
 theorem capacity_reload_unchanged (current candidate : Bool)
     (h : release.capacity_reload_allowed current candidate = ok true) : current = candidate := by
-  simpa [capacity_reload_eq] using h
+  rw [capacity_reload_eq] at h
+  exact of_decide_eq_true (RustM.ok.inj h)
 
 theorem capacity_reload_total (current candidate : Bool) :
     ∃ b, release.capacity_reload_allowed current candidate = ok b := ⟨_, capacity_reload_eq current candidate⟩
