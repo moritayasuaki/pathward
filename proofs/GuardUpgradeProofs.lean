@@ -36,14 +36,16 @@ theorem install_iff (base target : U64) (a b r c s : Bool) :
       r = true ∧ c = true ∧ s = true ∧ base.val < 18446744073709551615 ∧
       target.val = base.val + 1 ∧ a = true ∧ b = false := by
   rw [action_eq]
-  cases a <;> cases b <;> simp [decision] <;> split <;> simp_all
+  cases a <;> cases b <;> simp [decision]
+  split <;> simp_all
 
 theorem finish_iff (base target : U64) (a b r c s : Bool) :
     upgrade_action base target a b r c s = ok .Finish ↔
       r = true ∧ c = true ∧ s = true ∧ base.val < 18446744073709551615 ∧
       target.val = base.val + 1 ∧ a = false ∧ b = true := by
   rw [action_eq]
-  cases a <;> cases b <;> simp [decision] <;> split <;> simp_all
+  cases a <;> cases b <;> simp [decision]
+  split <;> simp_all
 
 theorem unready_rejects (base target : U64) (a b c s : Bool) :
     upgrade_action base target a b false c s = ok .Reject := rfl
@@ -72,8 +74,11 @@ theorem cannot_skip_or_rewind (base target : U64) (a b r c s : Bool)
   rw [action_eq]; simp [decision, wrong]
 
 theorem installed_retry_only_finishes (base target : U64)
-    (space : base.val < 18446744073709551615) (next : target.val = base.val + 1) :
+    (next : target.val = base.val + 1) :
     upgrade_action base target false true true true true = ok .Finish := by
+  have bound := U64.lt_succ_max target
+  rw [next] at bound
+  have space : base.val < 18446744073709551615 := Nat.lt_of_succ_lt_succ bound
   rw [finish_iff]; simp [space, next]
 
 theorem install_strictly_increases_epoch (base target : U64) (a b r c s : Bool)
@@ -110,12 +115,16 @@ inductive Run (base : Nat) : State → State → Prop
   | refl (s) : Run base s s
   | next {a b c} : Run base a b → Step base b c → Run base a c
 
-theorem initial_safe (base app : Nat) : safe base app ⟨base, false, false, false, app⟩ := by
-  simp [safe]
+theorem initial_safe (base app : Nat) : safe base app ⟨base, false, false, false, app⟩ :=
+  ⟨Or.inl rfl, fun h => False.elim ((Nat.ne_of_lt (Nat.lt_succ_self base)) h), rfl⟩
 
 theorem step_preserves_safe (base app : Nat) (a b : State)
     (h : safe base app a) (step : Step base a b) : safe base app b := by
-  cases step <;> simp_all [safe, complete]
+  cases step with
+  | stage => exact ⟨h.1, fun next => ⟨rfl, (h.2.1 next).2⟩, h.2.2⟩
+  | adopt ready => exact ⟨h.1, fun _ => ⟨ready, rfl⟩, h.2.2⟩
+  | activate checks => exact ⟨Or.inr rfl, fun _ => ⟨checks.1, checks.2.1⟩, h.2.2⟩
+  | finish | interrupt => exact h
 
 theorem every_interrupted_prefix_safe (base app : Nat) (a b : State)
     (h : safe base app a) (run : Run base a b) : safe base app b := by
@@ -124,7 +133,9 @@ theorem every_interrupted_prefix_safe (base app : Nat) (a b : State)
   | next prior step ih => exact step_preserves_safe _ _ _ _ ih step
 
 theorem step_never_decreases_epoch (base : Nat) (a b : State) (h : Step base a b) : a.current ≤ b.current := by
-  cases h <;> simp_all [complete]
+  cases h with
+  | activate checks => exact Nat.le.step (Nat.le_of_eq checks.2.2)
+  | stage | adopt | finish | interrupt => exact Nat.le_refl _
 
 theorem run_never_decreases_epoch (base : Nat) (a b : State) (h : Run base a b) : a.current ≤ b.current := by
   induction h with

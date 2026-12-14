@@ -124,3 +124,58 @@ pub fn migration_allowed(
         && rollback_ready
         && isolated
 }
+
+/// Per-second rate, whole-token burst and initial milli-token balance.
+pub fn capacity_bucket(shared_nat: bool, peer: bool) -> (u64, u64, u64) {
+    let rate = capacity_rate(shared_nat, peer);
+    let burst = capacity_burst(shared_nat, peer);
+    (rate, burst, burst * 1000)
+}
+
+/// Whole elapsed milliseconds, bounded before narrowing to the credit type.
+pub fn capacity_millis(elapsed_ns: u128) -> u64 {
+    let ms = elapsed_ns / 1_000_000;
+    if ms >= 60_000 { 60_000 } else { ms as u64 }
+}
+
+/// Return the updated milli-token balance and whether to advance the timestamp.
+/// Keep sub-millisecond intervals until at least one whole millisecond accrues.
+/// The profile bounds also keep every intermediate product and sum in u64.
+pub fn capacity_refill(credit: u64, rate: u64, burst: u64, elapsed_ns: u128) -> (u64, bool) {
+    if rate > 512 || burst > 512 || credit > 512_000 {
+        return (0, false);
+    }
+    let ms = capacity_millis(elapsed_ns);
+    let total = credit + ms * rate;
+    let limit = burst * 1000;
+    let balance = if limit <= total { limit } else { total };
+    (balance, ms > 0)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RetryGate {
+    CheckLimits,
+    CheckBudget,
+    Ignore,
+}
+
+/// A retryable Initial may carry only IP validation. Only the returned
+/// challenge may proceed directly to ordinary admission.
+pub fn retry_gate(validated: bool, may_retry: bool) -> RetryGate {
+    if may_retry {
+        RetryGate::CheckBudget
+    } else if validated {
+        RetryGate::CheckLimits
+    } else {
+        RetryGate::Ignore
+    }
+}
+
+/// Compute both balances for one challenge, or leave both untouched.
+pub fn retry_take(global: u64, peer: u64) -> Option<(u64, u64)> {
+    if global < 1000 || peer < 1000 {
+        None
+    } else {
+        Some((global - 1000, peer - 1000))
+    }
+}

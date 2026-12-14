@@ -52,7 +52,7 @@ theorem server_error_is_not_owner (s : U16) (h : 500 ≤ s.val) : upstream.probe
 theorem query_eq (e a : Bool) : upstream.query_match e a = ok (e || a) := by
   cases e <;> cases a <;> rfl
 
-theorem encoded_query_applies (e : Bool) : upstream.query_match e true = ok true := by simp [query_eq]
+theorem encoded_query_applies (e : Bool) : upstream.query_match e true = ok true := by cases e <;> rfl
 
 theorem pool_closed (m : Slice U32) (i : Usize) (r d s : Bool)
     (h : r = false ∨ d = true ∨ s = true) :

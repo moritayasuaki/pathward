@@ -118,7 +118,9 @@ theorem h2_shutdown_preserves_deadline (pending : Bool) :
 
 theorem h2_close_requires_retirement (close stopping pending : Bool)
     (h : delivery.h2_close_ready close stopping pending = ok true) : close = true := by
-  cases close <;> simp_all [delivery.h2_close_ready]
+  cases close with
+  | false => cases h
+  | true => rfl
 
 theorem h2_drain_expired_eq (pending retiring held : Bool) (quiet active : U64) :
     delivery.h2_drain_expired pending retiring quiet active held = ok (decide

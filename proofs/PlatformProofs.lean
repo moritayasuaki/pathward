@@ -72,10 +72,14 @@ theorem positive_write_strictly_shortens (buf rest : Slice U8) (n : Usize) (pos 
     (step : upstream.remaining_after_write buf (some n) = ok (some rest)) :
     rest.val.length < buf.val.length := by
   rw [positive_count_uses_suffix buf n pos, suffix_at_count] at step
-  split at step <;> simp_all [Slice.drop]
-  subst rest
-  simp
-  omega
+  split at step
+  next fits =>
+    have suffix := Option.some.inj (RustM.ok.inj step)
+    rw [← suffix]
+    change (buf.val.drop n.val).length < buf.val.length
+    rw [List.length_drop]
+    exact Nat.sub_lt (Nat.lt_of_lt_of_le pos fits) pos
+  next => cases step
 
 /-- A finite observation of one socket. Each piece records the prefix accepted
     by the corresponding write. The error case models WouldBlock or Interrupted. -/

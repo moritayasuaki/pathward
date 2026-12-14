@@ -7,6 +7,9 @@ use std::{
     sync::atomic::AtomicUsize,
 };
 
+#[path = "http3_retry_tests.rs"]
+mod retry_tests;
+
 // QUIC v1 long-header lengths are public; header protection leaves packet type
 // bits intact. Hold a coalesced datagram if any packet needs confirmation.
 fn packet_types(mut b: &[u8]) -> (bool, bool) {
@@ -48,8 +51,22 @@ fn packet_types(mut b: &[u8]) -> (bool, bool) {
     }
     (false, early)
 }
+
+fn is_retry(packet: &[u8]) -> bool {
+    // QUIC v1 long header with the Retry type bits.
+    packet.len() >= 5 && packet[0] & 0xb0 == 0xb0 && packet[1..5] == 1u32.to_be_bytes()
+}
+
+#[derive(Default)]
+struct Traffic {
+    to_server: AtomicUsize,
+    to_client: AtomicUsize,
+    retries: AtomicUsize,
+}
+
 struct Gate {
     addr: SocketAddr,
+    traffic: Arc<Traffic>,
     hold: Arc<AtomicBool>,
     held: Arc<AtomicUsize>,
     repeated: Arc<AtomicUsize>,
@@ -67,6 +84,8 @@ impl Gate {
         let stop = Arc::new(AtomicBool::new(false));
         let held = Arc::new(AtomicUsize::new(0));
         let repeated = Arc::new(AtomicUsize::new(0));
+        let traffic = Arc::new(Traffic::default());
+        let wire = Arc::clone(&traffic);
         let (h, s, n, r) = (hold.clone(), stop.clone(), held.clone(), repeated.clone());
         let worker = std::thread::spawn(move || {
             let mut client = None;
@@ -75,12 +94,17 @@ impl Gate {
             while !s.load(Ordering::Acquire) {
                 if !h.load(Ordering::Acquire) {
                     for bytes in pending.drain(..) {
+                        wire.to_server.fetch_add(bytes.len(), Ordering::Relaxed);
                         socket.send_to(&bytes, server).unwrap();
                     }
                 }
                 match socket.recv_from(&mut buf) {
                     Ok((len, from)) if from == server => {
                         if let Some(to) = client {
+                            if is_retry(&buf[..len]) {
+                                wire.retries.fetch_add(1, Ordering::Relaxed);
+                            }
+                            wire.to_client.fetch_add(len, Ordering::Relaxed);
                             socket.send_to(&buf[..len], to).unwrap();
                         }
                     }
@@ -92,9 +116,11 @@ impl Gate {
                             pending.push(buf[..len].to_vec());
                             n.fetch_add(1, Ordering::Relaxed);
                         } else {
+                            wire.to_server.fetch_add(len, Ordering::Relaxed);
                             socket.send_to(&buf[..len], server).unwrap();
                             // A duplicated captured 0-RTT datagram must not execute twice.
                             if h.load(Ordering::Acquire) && early {
+                                wire.to_server.fetch_add(len, Ordering::Relaxed);
                                 socket.send_to(&buf[..len], server).unwrap();
                                 r.fetch_add(1, Ordering::Relaxed);
                             }
@@ -111,6 +137,7 @@ impl Gate {
         });
         Self {
             addr,
+            traffic,
             hold,
             held,
             repeated,
@@ -225,6 +252,9 @@ fn resumption_before_finished_denies_proxy_and_rechecks_publication() {
                             },
                         )
                         .await;
+                        let seed_retries = gate.traffic.retries.load(Ordering::Relaxed);
+                        assert!(seed_retries > 0, "first connection must prove reachability");
+                        assert_eq!(first.stats().frame_rx.new_token, 0);
                         first.close(0u32.into(), b"resume");
                         drop(client);
                         drop(driver);
@@ -298,6 +328,11 @@ fn resumption_before_finished_denies_proxy_and_rechecks_publication() {
                                 );
                                 gate.hold.store(false, Ordering::Release);
                                 assert!(accepted.await, "TLS accepted early data");
+                                let resumed_retries = gate.traffic.retries.load(Ordering::Relaxed);
+                                assert!(
+                                    resumed_retries > seed_retries,
+                                    "a TLS resumption ticket cannot replace address validation"
+                                );
                                 tokio::time::sleep(Duration::from_millis(40)).await;
                                 #[cfg(target_os = "linux")]
                                 {
@@ -332,6 +367,11 @@ fn resumption_before_finished_denies_proxy_and_rechecks_publication() {
                                     s.recv_response().await.unwrap().status(),
                                     200,
                                     "confirmed retry runs once"
+                                );
+                                assert_eq!(
+                                    gate.traffic.retries.load(Ordering::Relaxed),
+                                    resumed_retries,
+                                    "reusing the confirmed connection requires no new Retry"
                                 );
                             },
                         )

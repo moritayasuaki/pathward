@@ -1,6 +1,7 @@
 //! Explicit HTTP/3 transport, QUIC migration and replay-safe early responses.
 use crate::{Server, admission, async_http, delivery, http, multiplex, tls};
 use bytes::{Buf, Bytes};
+use pathward::release::{RetryGate, retry_gate};
 use std::{
     cell::Cell,
     future::Future,
@@ -336,6 +337,32 @@ async fn connection(
         async_http::pause().await;
     }
 }
+// Only a returned Retry binds both IP and port in the pinned Quinn version.
+// A validated but retryable Initial can carry just an IP-bound NEW_TOKEN.
+fn check_address(
+    incoming: quinn::Incoming,
+    budget: &mut admission::RetryBudget,
+    observe: &crate::observe::Observability,
+    now: Instant,
+) -> Option<quinn::Incoming> {
+    match retry_gate(incoming.remote_address_validated(), incoming.may_retry()) {
+        RetryGate::CheckLimits => return Some(incoming),
+        RetryGate::CheckBudget if budget.take(incoming.remote_address().ip(), now) => {
+            match incoming.retry() {
+                Ok(()) => {
+                    observe.quic_retries.fetch_add(1, Ordering::Relaxed);
+                    return None;
+                }
+                Err(e) => e.into_incoming().ignore(),
+            }
+        }
+        // Dropping Incoming or calling refuse() would still send a response.
+        RetryGate::CheckBudget | RetryGate::Ignore => incoming.ignore(),
+    }
+    observe.quic_retry_dropped.fetch_add(1, Ordering::Relaxed);
+    None
+}
+
 pub async fn serve(
     server: &Server,
     socket: UdpSocket,
@@ -353,6 +380,7 @@ pub async fn serve(
     )?;
     let mut tasks: Vec<Pin<Box<dyn Future<Output = ()> + '_>>> = Vec::new();
     let mut drain = None;
+    let mut retries = admission.retry_budget();
     loop {
         if shutdown.load(Ordering::Acquire) && drain.is_none() {
             drain = Some(Instant::now() + Duration::from_secs(5));
@@ -360,13 +388,21 @@ pub async fn serve(
         if drain.is_some_and(|d| Instant::now() >= d) || (drain.is_some() && tasks.is_empty()) {
             break;
         }
-        if drain.is_none()
-            && let Some(Some(incoming)) = futures_lite::future::poll_once(endpoint.accept()).await
-        {
-            if !incoming.remote_address_validated() {
-                let _ = incoming.retry();
-                continue;
+        // Drain a small burst of Initials without starving established streams.
+        // Retain the one-new-connection-per-poll limit for validated peers.
+        for _ in 0..8 {
+            if drain.is_some() {
+                break;
             }
+            let Some(Some(incoming)) = futures_lite::future::poll_once(endpoint.accept()).await
+            else {
+                break;
+            };
+            let Some(incoming) =
+                check_address(incoming, &mut retries, &server.observe, Instant::now())
+            else {
+                continue;
+            };
             match admission.acquire(incoming.remote_address().ip(), false) {
                 Ok(permit) => {
                     server.observe.accepted.fetch_add(1, Ordering::Relaxed);
@@ -387,6 +423,7 @@ pub async fn serve(
                     incoming.refuse();
                 }
             }
+            break;
         }
         let mut i = 0;
         while i < tasks.len() {

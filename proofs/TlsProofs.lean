@@ -42,18 +42,32 @@ theorem secret_identity (p o : tls.SecretFacts) (uid : U32)
 
 theorem activate_eq (b e n : U64) (k h p : Bool) :
     tls.activate b e n k h p = ok (decide (k = true ∧ h = true ∧ p = true ∧ b.val ≤ n.val ∧ n.val < e.val)) := by
-  simp [tls.activate]
-  split_ifs <;> simp_all
+  cases k <;> cases h <;> cases p <;> try rfl
+  change (if b.val ≤ n.val then ok (decide (n.val < e.val)) else ok false) = _
+  split
+  next started =>
+    by_cases live : n.val < e.val
+    · rw [decide_eq_true live]
+      exact congrArg ok (decide_eq_true ⟨rfl, rfl, rfl, started, live⟩).symm
+    · rw [decide_eq_false live]
+      exact congrArg ok (decide_eq_false (fun good => live good.2.2.2.2)).symm
+  next future =>
+    exact congrArg ok (decide_eq_false (fun good => future good.2.2.2.1)).symm
 
 theorem activate_contract (b e n : U64) (k h p : Bool) :
     tls.activate b e n k h p = ok true ↔ k = true ∧ h = true ∧ p = true ∧ b.val ≤ n.val ∧ n.val < e.val := by
-  simp [activate_eq]
+  rw [activate_eq]
+  exact ⟨fun h => of_decide_eq_true (RustM.ok.inj h),
+    fun h => congrArg ok (decide_eq_true h)⟩
 
 theorem no_unpersisted_activation (b e n : U64) (k h : Bool) :
-    tls.activate b e n k h false = ok false := by simp [activate_eq]
+    tls.activate b e n k h false = ok false := by
+  cases k <;> cases h <;> rfl
 
 theorem no_expired_activation (b e n : U64) (k h p : Bool) (hex : e.val ≤ n.val) :
-    tls.activate b e n k h p = ok false := by simp [activate_eq, Nat.not_lt.mpr hex]
+    tls.activate b e n k h p = ok false := by
+  rw [activate_eq]
+  exact congrArg ok (decide_eq_false (fun good => Nat.not_lt_of_le hex good.2.2.2.2))
 
 abbrev renewPolicy (b e n : U64) : Prop :=
   n.val < b.val ∨ e.val ≤ n.val ∨ e.val - n.val ≤ (e.val - b.val) / 3

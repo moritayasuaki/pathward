@@ -119,6 +119,12 @@ snapshot. Decoding a transport header never grants a file by itself.
 
 ## QUIC address changes and early data
 
+Every new connection must return a Retry token for its current IP and UDP port.
+Reusing a confirmed connection avoids another Retry. The listener limits
+challenges independently of connection admission and ignores excess Initials.
+See [QUIC Retry and amplification](quic-retry.md) for limits, metrics and
+the comparison with skipping Retry.
+
 The UDP sender defaults to 128 KiB of outstanding stream data per connection.
 With `--experimental-http3`, `--http3-send-window` accepts `128KiB`, `256KiB`
 or `512KiB` at startup. This tunes the sender independently of receive limits,

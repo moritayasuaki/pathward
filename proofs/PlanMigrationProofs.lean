@@ -6,7 +6,7 @@ theorem migration_iff (a b c d e f : Bool) :
     recovery.migration_allowed a b c d e f = ok true ↔
     a = true ∧ b = true ∧ c = true ∧ d = true ∧ e = true ∧ f = true := by
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;>
-    simp [recovery.migration_allowed]
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 
 theorem shared_records_denied (b c d e f : Bool) :
     recovery.migration_allowed false b c d e f = ok false := rfl
@@ -27,7 +27,7 @@ theorem collection_iff (a b c d e f : Bool) :
     recovery.collection_allowed a b c d e f = ok true ↔
     a = true ∧ b = true ∧ c = true ∧ d = false ∧ e = true ∧ f = true := by
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;>
-    simp [recovery.collection_allowed]
+    apply Iff.trans ⟨RustM.ok.inj, congrArg RustM.ok⟩ <;> decide
 theorem incomplete_collection_denied (b c d e f : Bool) :
     recovery.collection_allowed false b c d e f = ok false := rfl
 theorem same_boot_collection_denied (a c d e f : Bool) :
@@ -67,9 +67,14 @@ inductive Run (service : Nat) : Handoff → Handoff → Prop
   | refl (s) : Run service s s
   | next {a b c} : Run service a b → Step service b c → Run service a c
 
-theorem initial_safe (service : Nat) : safe service ⟨false,some service,none,false,true⟩ := by simp [safe]
+theorem initial_safe (service : Nat) : safe service ⟨false,some service,none,false,true⟩ :=
+  ⟨rfl, Or.inl rfl, fun h => Bool.noConfusion h, rfl⟩
 theorem step_preserves_safe (service : Nat) (a b : Handoff) (h : safe service a) (step : Step service a b) :
-    safe service b := by cases step <;> simp_all [safe]
+    safe service b := by
+  cases step with
+  | prepare => exact ⟨h.1, Or.inr rfl, fun _ => ⟨rfl, rfl⟩, h.2.2.2⟩
+  | activate ready => exact ⟨h.1, h.2.1, fun _ => ready, h.2.2.2⟩
+  | interrupt => exact h
 theorem interrupted_prefix_safe (service : Nat) (a b : Handoff) (h : safe service a) (run : Run service a b) :
     safe service b := by
   induction run with
@@ -81,20 +86,27 @@ theorem target_selection_agrees (service : Nat) (s : Handoff) (h : safe service 
     s.targetChoice = s.sourceChoice := by
   rw [h.1]; exact (h.2.2.1 active).1
 theorem either_durable_pointer_safe (service : Nat) (survived : Bool) :
-    safe service ⟨survived,some service,some service,true,true⟩ := by simp [safe]
+    safe service ⟨survived,some service,some service,true,true⟩ :=
+  ⟨rfl, Or.inr rfl, fun _ => ⟨rfl, rfl⟩, rfl⟩
 
 /-- Protected objects include current/parent generations and the transitive
-references of retained/prepared generations. The Python mark pass is not extracted. -/
+references of retained/prepared generations. PublicationProofs models the Rust marking loop over resolved references. -/
 def remove (live : Nat → Bool) (id : Nat) : Nat → Bool := fun x => if x = id then false else live x
 def preserves (roots live : Nat → Bool) : Prop := ∀ x, roots x = true → live x = true
 
 theorem remove_preserves_roots (roots live : Nat → Bool) (id : Nat)
     (h : preserves roots live) (unpinned : roots id = false) : preserves roots (remove live id) := by
   intro x hx
-  have hn : x ≠ id := by intro he; subst x; simp [unpinned] at hx
-  simp [remove, hn, h x hx]
+  have hn : x ≠ id := by
+    intro eq
+    subst x
+    exact Bool.noConfusion (unpinned.symm.trans hx)
+  exact (if_neg hn).trans (h x hx)
 theorem remove_retry_idempotent (live : Nat → Bool) (id x : Nat) :
-    remove (remove live id) id x = remove live id x := by simp [remove]
+    remove (remove live id) id x = remove live id x := by
+  cases Nat.decEq x id with
+  | isTrue eq => exact (if_pos eq).trans (if_pos eq).symm
+  | isFalse ne => exact if_neg ne
 
 inductive Collection (roots : Nat → Bool) : (Nat → Bool) → (Nat → Bool) → Prop
   | refl (live) : Collection roots live live

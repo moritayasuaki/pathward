@@ -2094,6 +2094,91 @@ def release.migration_allowed
     else ok false
   else ok false
 
+/-- [pathward::release::capacity_bucket]:
+    Source: 'src/release.rs', lines 129:0-133:1
+    Visibility: public -/
+def release.capacity_bucket
+  (shared_nat : Bool) (peer : Bool) :
+  RustM (Std.U64 × Std.U64 × Std.U64)
+  := do
+  let rate ← release.capacity_rate shared_nat peer
+  let burst ← release.capacity_burst shared_nat peer
+  let i ← burst * 1000#u64
+  ok (rate, burst, i)
+
+/-- [pathward::release::capacity_millis]:
+    Source: 'src/release.rs', lines 136:0-139:1
+    Visibility: public -/
+def release.capacity_millis (elapsed_ns : Std.U128) : RustM Std.U64 := do
+  let ms ← elapsed_ns / 1000000#u128
+  if ms >= 60000#u128
+  then ok 60000#u64
+  else ok (UScalar.cast .U64 ms)
+
+/-- [pathward::release::capacity_refill]:
+    Source: 'src/release.rs', lines 144:0-153:1
+    Visibility: public -/
+def release.capacity_refill
+  (credit : Std.U64) (rate : Std.U64) (burst : Std.U64) (elapsed_ns : Std.U128)
+  :
+  RustM (Std.U64 × Bool)
+  := do
+  if rate > 512#u64
+  then ok (0#u64, false)
+  else
+    if burst > 512#u64
+    then ok (0#u64, false)
+    else
+      if credit > 512000#u64
+      then ok (0#u64, false)
+      else
+        let ms ← release.capacity_millis elapsed_ns
+        let i ← ms * rate
+        let total ← credit + i
+        let limit ← burst * 1000#u64
+        let balance ← if limit <= total
+                        then ok limit
+                        else ok total
+        ok (balance, ms > 0#u64)
+
+/-- [pathward::release::RetryGate]
+    Source: 'src/release.rs', lines 156:0-160:1
+    Visibility: public -/
+@[discriminant isize]
+inductive release.RetryGate where
+| CheckLimits : release.RetryGate
+| CheckBudget : release.RetryGate
+| Ignore : release.RetryGate
+
+/-- [pathward::release::retry_gate]:
+    Source: 'src/release.rs', lines 164:0-172:1
+    Visibility: public -/
+def release.retry_gate
+  (validated : Bool) (may_retry : Bool) : RustM release.RetryGate := do
+  if may_retry
+  then ok release.RetryGate.CheckBudget
+  else
+    if validated
+    then ok release.RetryGate.CheckLimits
+    else ok release.RetryGate.Ignore
+
+/-- [pathward::release::retry_take]:
+    Source: 'src/release.rs', lines 175:0-181:1
+    Visibility: public -/
+def release.retry_take
+  (global : Std.U64) (peer : Std.U64) :
+  RustM (Option (Std.U64 × Std.U64))
+  := do
+  if global < 1000#u64
+  then ok none
+  else
+    if peer < 1000#u64
+    then ok none
+    else
+      let i ← global - 1000#u64
+      let i1 ← peer - 1000#u64
+      ok (some (i, i1))
+
 /-- [pathward::response::authority_port]:
     Source: 'src/response.rs', lines 6:0-14:1
     Visibility: public -/

@@ -18,6 +18,8 @@ pub struct Observability {
     pub(crate) accepted: AtomicU64,
     pub(crate) overloaded: AtomicU64,
     pub(crate) quic_migrations: AtomicU64,
+    pub(crate) quic_retries: AtomicU64,
+    pub(crate) quic_retry_dropped: AtomicU64,
     pub(crate) early_static: AtomicU64,
     pub(crate) early_rejected: AtomicU64,
     admission_rejected: AtomicU64,
@@ -420,6 +422,16 @@ impl Observability {
                 "h2_idle_preface_eof_total",
                 "counter",
                 self.h2_idle_eof.load(Ordering::Relaxed),
+            ),
+            (
+                "quic_retry_challenges_total",
+                "counter",
+                self.quic_retries.load(Ordering::Relaxed),
+            ),
+            (
+                "quic_retry_dropped_total",
+                "counter",
+                self.quic_retry_dropped.load(Ordering::Relaxed),
             ),
             (
                 "quic_path_changes_total",

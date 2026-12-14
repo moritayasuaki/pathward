@@ -32,7 +32,21 @@ theorem multiplex_te_never_forwarded (n v : Slice U8) (hn : n.val = [116#u8, 101
 theorem multiplex_body_exact (b : U64) (n : Option U64) (t : Bool) :
     delivery.multiplex_body_allowed b n t =
       ok (decide (t = false ∧ (n = none ∨ n = some b))) := by
-  cases t <;> cases n <;> simp [delivery.multiplex_body_allowed, eq_comm]
+  cases t with
+  | true => rfl
+  | false =>
+    cases n with
+    | none => rfl
+    | some declared =>
+      change ok (decide (b = declared)) = _
+      by_cases same : b = declared
+      · rw [decide_eq_true same]
+        exact congrArg ok (decide_eq_true ⟨rfl, Or.inr (congrArg some same.symm)⟩).symm
+      · rw [decide_eq_false same]
+        refine congrArg ok (decide_eq_false ?_).symm
+        rintro ⟨_, absent | present⟩
+        · cases absent
+        · exact same (Option.some.inj present).symm
 
 /-- Advertising response-trailer support cannot authorize request trailers. -/
 theorem multiplex_request_trailers_rejected (b : U64) (n : Option U64) :
@@ -40,7 +54,9 @@ theorem multiplex_request_trailers_rejected (b : U64) (n : Option U64) :
 
 theorem multiplex_body_no_mismatched_length (b n : U64) (t : Bool) (h : b ≠ n) :
     delivery.multiplex_body_allowed b (some n) t = ok false := by
-  simp [multiplex_body_exact, Ne.symm h]
+  cases t with
+  | true => rfl
+  | false => exact congrArg ok (decide_eq_false h)
 
 theorem multiplex_body_total (b : U64) (n : Option U64) (t : Bool) :
     ∃ allowed, delivery.multiplex_body_allowed b n t = ok allowed :=
@@ -101,7 +117,8 @@ theorem shrink_eq (b a : U64) :
 
 theorem shrink_cannot_add_credit (b a : U64)
     (h : delivery.shrink_allowed b a = ok true) : a.val ≤ b.val := by
-  simpa [shrink_eq] using h
+  rw [shrink_eq] at h
+  exact of_decide_eq_true (RustM.ok.inj h)
 
 theorem response_storage_eq (body credit : U64) :
     delivery.response_storage body credit = ok (decide

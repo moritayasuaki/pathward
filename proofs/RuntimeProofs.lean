@@ -60,12 +60,14 @@ theorem ready_eq (d s t c : Bool) :
 
 theorem ready_contract (d s t c : Bool) :
     runtime.ready d s t c = ok true ↔ d = false ∧ s = true ∧ (t = false ∨ c = true) := by
-  simp [ready_eq]
+  rw [ready_eq]
+  exact ⟨fun h => of_decide_eq_true (RustM.ok.inj h),
+    fun h => congrArg RustM.ok (decide_eq_true h)⟩
 
 theorem no_ready_while_draining (s t c : Bool) : runtime.ready true s t c = ok false := by
-  simp [ready_eq]
+  rfl
 
 theorem no_ready_without_tls_certificate (d s : Bool) : runtime.ready d s true false = ok false := by
-  simp [ready_eq]
+  cases d <;> cases s <;> rfl
 
 end RuntimeProofs
