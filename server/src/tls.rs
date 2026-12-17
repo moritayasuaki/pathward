@@ -134,7 +134,7 @@ impl Certificate {
             not_after,
         })
     }
-    fn active(&self) -> bool {
+    pub(crate) fn active(&self) -> bool {
         unix_now().is_ok_and(|now| activate(self.not_before, self.not_after, now, true, true, true))
     }
 }
@@ -204,6 +204,7 @@ impl Identity {
 /// Disjoint SNI ownership fixed at startup. Each worker owns just one Identity.
 pub struct IdentitySet {
     groups: Vec<Arc<Identity>>,
+    active: Option<std::sync::Weak<RwLock<crate::State>>>,
 }
 impl IdentitySet {
     pub fn new(groups: Vec<Arc<Identity>>) -> io::Result<Self> {
@@ -216,7 +217,54 @@ impl IdentitySet {
         if names.is_empty() || names.len() > 16 {
             return Err(denied());
         }
-        Ok(Self { groups })
+        Ok(Self {
+            groups,
+            active: None,
+        })
+    }
+    /// Restrict ordinary SNI selection to the same immutable snapshot as HTTP.
+    /// The fixed ACME challenge allowlist is independent of the public host set.
+    pub fn bind_sites(mut self, server: &crate::Server) -> io::Result<Arc<Self>> {
+        let _serial = server.reload_lock.lock().map_err(|_| denied())?;
+        let state = server.state.read().map_err(|_| denied())?;
+        if state.generation != 1
+            || server
+                .observe
+                .serving
+                .load(std::sync::atomic::Ordering::Acquire)
+            || state
+                .snapshot
+                .sites
+                .iter()
+                .any(|site| !self.authorized(&site.host))
+        {
+            return Err(denied());
+        }
+        self.active = Some(Arc::downgrade(&server.state));
+        let set = Arc::new(self);
+        server
+            .dynamic_hosts
+            .set(set.clone())
+            .map_err(|_| denied())?;
+        Ok(set)
+    }
+    fn published(&self, name: &str) -> bool {
+        self.active.as_ref().is_none_or(|state| {
+            state.upgrade().is_some_and(|s| {
+                s.read()
+                    .is_ok_and(|snap| snap.snapshot.sites.iter().any(|site| site.host == name))
+            })
+        })
+    }
+    pub(crate) fn authorized(&self, name: &str) -> bool {
+        self.select(name).is_some()
+    }
+    pub(crate) fn current(&self, name: &str) -> bool {
+        self.select(name).is_some_and(|id| {
+            id.certificate
+                .read()
+                .is_ok_and(|c| c.as_ref().is_some_and(|v| v.active()))
+        })
     }
     fn select(&self, name: &str) -> Option<&Identity> {
         self.groups
@@ -227,6 +275,7 @@ impl IdentitySet {
     pub fn certificate_times(&self) -> Option<(u64, u64)> {
         self.groups
             .iter()
+            .filter(|g| g.domains.iter().any(|n| self.published(n)))
             .try_fold((0, u64::MAX), |(begin, end), group| {
                 group
                     .certificate_times()
@@ -255,6 +304,9 @@ impl ResolvesServerCert for Resolver {
             }
             Some(cert.key.clone())
         } else {
+            if !self.identities.published(name) {
+                return None;
+            }
             let locked = identity.certificate.read().ok()?;
             let cert = locked.as_ref()?;
             cert.active().then(|| cert.key.clone())
@@ -335,9 +387,13 @@ impl TlsServer {
         let mut cfg = self.normal.as_ref().clone();
         cfg.alpn_protocols = vec![b"h3".to_vec()];
         // Stateful, single-use resumption tickets. Secrets remain in bounded memory.
-        cfg.session_storage = rustls::server::ServerSessionMemoryCache::new(256);
-        cfg.send_tls13_tickets = 2;
-        cfg.max_early_data_size = u32::MAX;
+        // A reserved hostname may be withdrawn and later re-published. Do
+        // not let a ticket survive that discontinuity in dynamic mode.
+        if self.identities.active.is_none() {
+            cfg.session_storage = rustls::server::ServerSessionMemoryCache::new(256);
+            cfg.send_tls13_tickets = 2;
+            cfg.max_early_data_size = u32::MAX;
+        }
         let crypto =
             quinn::crypto::rustls::QuicServerConfig::try_from(cfg).map_err(|_| denied())?;
         let mut config = quinn::ServerConfig::with_crypto(Arc::new(crypto));
@@ -369,13 +425,14 @@ impl TlsServer {
         Ok(config)
     }
     pub(crate) fn current_identity(&self, name: &str) -> bool {
-        self.identities.select(name).is_some_and(|group| {
-            group
-                .certificate
-                .read()
-                .ok()
-                .is_some_and(|c| c.as_ref().is_some_and(|c| c.active()))
-        })
+        self.identities.published(name)
+            && self.identities.select(name).is_some_and(|group| {
+                group
+                    .certificate
+                    .read()
+                    .ok()
+                    .is_some_and(|c| c.as_ref().is_some_and(|c| c.active()))
+            })
     }
     /// Blocking compatibility API for embedders and focused transport tests.
     pub fn accept(&self, stream: TcpStream, accepted: Instant) -> io::Result<Option<TlsTransport>> {

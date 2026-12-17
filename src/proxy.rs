@@ -2,6 +2,18 @@
 //! The upstream owns URL interpretation; static publication policy is unchanged.
 use crate::{response::visible, same_path};
 
+/// Never reuse an upgraded, ambiguous, expired or already readable transport.
+pub fn idle_reuse(
+    http11: bool,
+    finite: bool,
+    length_framed: bool,
+    keep_open: bool,
+    quiet: bool,
+    fresh: bool,
+) -> bool {
+    http11 && finite && length_framed && keep_open && quiet && fresh
+}
+
 pub const MAX_REQUEST_BODY: u64 = 1024 * 1024;
 pub const MAX_RESPONSE_BODY: u64 = 8 * 1024 * 1024;
 

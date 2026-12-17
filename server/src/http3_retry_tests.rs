@@ -102,16 +102,20 @@ fn last_challenge_can_complete_and_excess_initial_gets_no_reply() {
         let metrics = observe.metrics(1, true, false, false, None);
         assert!(metrics.contains("pathward_quic_retry_challenges_total 1\n"));
         assert!(metrics.contains("pathward_quic_retry_dropped_total 1\n"));
+        assert!(metrics.contains("pathward_quic_address_validated_total 1\n"));
+        assert!(metrics.contains("pathward_quic_invalid_token_observed_total 0\n"));
     });
 }
 
 #[test]
 fn port_change_during_retry_stays_unvalidated() {
     run(async {
+        let observe = Arc::new(crate::observe::Observability::default());
+        let _events = token::observe_invalid_tokens(&observe);
         let (identity, config) = configs();
         let tls = tls::TlsServer::new(identity).unwrap();
         let local = "127.0.0.1:0".parse().unwrap();
-        let server = quinn::Endpoint::server(tls.quic_config().unwrap(), local).unwrap();
+        let (server, socket) = observed_endpoint(&tls, local);
         let mut client = quinn::Endpoint::client(local).unwrap();
         client.set_default_client_config(config);
         let pending = client
@@ -126,7 +130,10 @@ fn port_change_during_retry_stays_unvalidated() {
         assert_eq!(changed.ip(), original.ip());
         assert_ne!(changed.port(), original.port());
         let mut budget = admission::Admission::new(false).retry_budget();
-        let observe = crate::observe::Observability::default();
+        assert_eq!(
+            observe.quic_invalid_token_observed.load(Ordering::Relaxed),
+            0
+        );
         assert!(check_address(first, &mut budget, &observe, Instant::now()).is_none());
         assert!(matches!(
             pending.await,
@@ -140,6 +147,100 @@ fn port_change_during_retry_stays_unvalidated() {
             extra.ignore();
         }
         assert_eq!(observe.quic_retries.load(Ordering::Relaxed), 1);
+        let log = socket.log.lock().unwrap();
+        assert_eq!(log.paths.len(), 2);
+        assert_eq!(log.paths[&original].retries, 1);
+        assert!(log.paths[&changed].attempted > 0);
+        assert_eq!(log.paths[&changed].retries, 0);
+        println!("QUIC_TRACE rebind {:?}", log.events);
+        // Quinn may reject multiple Initial packets for one connection.
+        assert!(observe.quic_invalid_token_observed.load(Ordering::Relaxed) >= 1);
+        let metrics = observe.metrics(1, true, false, true, None);
+        for name in [
+            "retry_dropped",
+            "address_validated",
+            "admission_rejected",
+            "handshakes_started",
+        ] {
+            assert!(metrics.contains(&format!("pathward_quic_{name}_total 0\n")));
+        }
+    });
+}
+
+#[test]
+fn quic_diagnostics_separate_admission_bad_identity_and_withheld_finished() {
+    run(async {
+        let config = pathward_config::ParsedConfig::parse(
+            "site \"app.example\" {\ntls \"auto\"\nreverse-proxy \"127.0.0.1:8080\"\n}",
+        )
+        .unwrap();
+        let server = Server::new(&config.compile().unwrap()).unwrap();
+        let (identity, config) = configs();
+        let tls = tls::TlsServer::new(identity).unwrap();
+        let local: SocketAddr = "127.0.0.1:0".parse().unwrap();
+        let socket = UdpSocket::bind(local).unwrap();
+        let addr = socket.local_addr().unwrap();
+        let slots = Arc::new(admission::Admission::new(false));
+        let full: Vec<_> = (0..pathward::release::capacity_peer(false))
+            .map(|_| slots.acquire(addr.ip(), false).unwrap())
+            .collect();
+        let stop = AtomicBool::new(false);
+        let bytes = delivery::Budget::default();
+        let (ready, started) = std::sync::mpsc::sync_channel(1);
+        let listen = serve(
+            &server,
+            Socket::Direct(socket),
+            &tls,
+            &slots,
+            &bytes,
+            &stop,
+            ready,
+        );
+        let exercise = async {
+            let mut client = quinn::Endpoint::client(local).unwrap();
+            client.set_default_client_config(config);
+            // Address proof succeeds, but a full peer must not start TLS.
+            assert!(client.connect(addr, "app.example").unwrap().await.is_err());
+            drop(full);
+            // The peer is now admitted, but this SNI is not served.
+            assert!(
+                client
+                    .connect(addr, "unknown.example")
+                    .unwrap()
+                    .await
+                    .is_err()
+            );
+            // The client sees the server flight, but the server will never
+            // see the client's Finished. Do not classify this as success.
+            let gate = Gate::new(addr);
+            gate.hold.store(true, Ordering::Release);
+            let _pending = client
+                .connect(gate.addr, "app.example")
+                .unwrap()
+                .await
+                .unwrap();
+            loop {
+                let metrics = server.observe.metrics(1, true, false, true, None);
+                if metrics.contains("pathward_quic_handshakes_total{outcome=\"timeout\"} 1\n") {
+                    assert!(gate.held.load(Ordering::Relaxed) > 0);
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+            stop.store(true, Ordering::Release);
+        };
+        let (result, ()) = futures_lite::future::zip(listen, exercise).await;
+        result.unwrap();
+        started.try_recv().unwrap();
+        let metrics = server.observe.metrics(1, true, false, true, None);
+        assert!(metrics.contains("pathward_quic_address_validated_total 3\n"));
+        assert!(metrics.contains("pathward_quic_admission_rejected_total 1\n"));
+        assert!(metrics.contains("pathward_quic_handshakes_started_total 2\n"));
+        assert!(metrics.contains("pathward_quic_handshakes_total{outcome=\"failed\"} 1\n"));
+        assert!(metrics.contains("pathward_quic_handshakes_total{outcome=\"confirmed\"} 0\n"));
+        assert!(metrics.contains("pathward_quic_handshakes_total{outcome=\"abandoned\"} 0\n"));
+        assert!(metrics.contains("pathward_quic_invalid_token_observed_total 0\n"));
+        assert!(!metrics.contains("unknown.example") && !metrics.contains("127.0.0.1"));
     });
 }
 
@@ -188,14 +289,43 @@ struct PathCredit {
     received: usize,
     attempted: usize,
     retries: usize,
-    // Positive lengths were received. Negative lengths were offered for send.
-    events: Vec<isize>,
+    tag: usize,
+}
+
+#[derive(Debug, Default)]
+struct Observation {
+    paths: std::collections::HashMap<SocketAddr, PathCredit>,
+    // One IP and one unvalidated epoch per endpoint. Use opaque port tags
+    // in global socket order, then direction (1 = receive), bytes and stride.
+    events: Vec<[usize; 4]>,
 }
 
 #[derive(Debug)]
 struct ObservedSocket {
     inner: Arc<dyn quinn::AsyncUdpSocket>,
-    paths: Mutex<std::collections::HashMap<SocketAddr, PathCredit>>,
+    log: Mutex<Observation>,
+}
+
+fn observed_endpoint(
+    tls: &tls::TlsServer,
+    local: SocketAddr,
+) -> (quinn::Endpoint, Arc<ObservedSocket>) {
+    let socket = Arc::new(ObservedSocket {
+        inner: quinn::Runtime::wrap_udp_socket(
+            &quinn::TokioRuntime,
+            UdpSocket::bind(local).unwrap(),
+        )
+        .unwrap(),
+        log: Mutex::default(),
+    });
+    let server = quinn::Endpoint::new_with_abstract_socket(
+        quinn::EndpointConfig::default(),
+        Some(tls.quic_config().unwrap()),
+        socket.clone(),
+        Arc::new(quinn::TokioRuntime),
+    )
+    .unwrap();
+    (server, socket)
 }
 
 impl quinn::AsyncUdpSocket for ObservedSocket {
@@ -209,26 +339,42 @@ impl quinn::AsyncUdpSocket for ObservedSocket {
         meta: &mut [quinn::udp::RecvMeta],
     ) -> std::task::Poll<io::Result<usize>> {
         let n = std::task::ready!(self.inner.poll_recv(cx, bufs, meta))?;
-        let mut paths = self.paths.lock().unwrap();
-        for m in &meta[..n] {
-            let path = paths.entry(m.addr).or_default();
+        let mut log = self.log.lock().unwrap();
+        for (m, buf) in meta[..n].iter().zip(bufs) {
+            assert_eq!(m.addr.ip(), self.local_addr().unwrap().ip());
+            // These two closed fixtures only send genuine QUIC v1 Initials.
+            // Count the UDP payload once, including any coalesced packets.
+            for packet in buf[..m.len].chunks(m.stride) {
+                assert!(packet.len() >= 1200 && packet[0] & 0xb0 == 0x80);
+                assert_eq!(packet[1..5], 1u32.to_be_bytes());
+            }
+            let next = log.paths.len();
+            let path = log.paths.entry(m.addr).or_insert_with(|| PathCredit {
+                tag: next,
+                ..PathCredit::default()
+            });
             path.received += m.len;
-            path.events.push(m.len as isize);
+            let tag = path.tag;
+            log.events.push([tag, 1, m.len, m.stride]);
         }
         std::task::Poll::Ready(Ok(n))
     }
     fn try_send(&self, tx: &quinn::udp::Transmit<'_>) -> io::Result<()> {
-        let result = self.inner.try_send(tx);
-        let mut paths = self.paths.lock().unwrap();
-        let path = paths
+        let mut log = self.log.lock().unwrap();
+        let path = log
+            .paths
             .get_mut(&tx.destination)
             .expect("send on unknown path");
-        path.attempted += tx.contents.len();
-        path.events.push(-(tx.contents.len() as isize));
+        let size = tx.contents.len();
+        let stride = tx.segment_size.unwrap_or(size);
+        path.attempted += size;
         assert!(path.attempted <= 3 * path.received, "over budget: {path:?}");
-        assert!(tx.segment_size.is_none() && is_retry(tx.contents));
-        path.retries += 1;
-        result
+        path.retries += tx.contents.chunks(stride).filter(|p| is_retry(p)).count();
+        let tag = path.tag;
+        // Charge every attempt before the call, even if it fails or blocks.
+        log.events.push([tag, 0, size, stride]);
+        drop(log);
+        self.inner.try_send(tx)
     }
     fn local_addr(&self) -> io::Result<SocketAddr> {
         self.inner.local_addr()
@@ -250,21 +396,7 @@ fn unvalidated_retry_prefixes_are_bounded_per_udp_path() {
         let (identity, config) = configs();
         let tls = tls::TlsServer::new(identity).unwrap();
         let local: SocketAddr = "127.0.0.1:0".parse().unwrap();
-        let socket = Arc::new(ObservedSocket {
-            inner: quinn::Runtime::wrap_udp_socket(
-                &quinn::TokioRuntime,
-                UdpSocket::bind(local).unwrap(),
-            )
-            .unwrap(),
-            paths: Mutex::default(),
-        });
-        let server = quinn::Endpoint::new_with_abstract_socket(
-            quinn::EndpointConfig::default(),
-            Some(tls.quic_config().unwrap()),
-            socket.clone(),
-            Arc::new(quinn::TokioRuntime),
-        )
-        .unwrap();
+        let (server, socket) = observed_endpoint(&tls, local);
         let mut client = quinn::Endpoint::client(local).unwrap();
         client.set_default_client_config(config);
         let mut buf = vec![0; 65536];
@@ -311,8 +443,8 @@ fn unvalidated_retry_prefixes_are_bounded_per_udp_path() {
                     assert!(is_retry(&buf[..n]));
                     *delivered += n;
                 }
-                let paths = socket.paths.lock().unwrap();
-                let path = &paths[&relay.local_addr().unwrap()];
+                let log = socket.log.lock().unwrap();
+                let path = &log.paths[&relay.local_addr().unwrap()];
                 assert_eq!(path.received, (round + 1) * packet.len());
                 assert_eq!(path.retries, replies);
                 assert_eq!(path.attempted, *delivered);
@@ -320,12 +452,9 @@ fn unvalidated_retry_prefixes_are_bounded_per_udp_path() {
         }
         assert_eq!(observe.quic_retries.load(Ordering::Relaxed), 20);
         assert_eq!(observe.quic_retry_dropped.load(Ordering::Relaxed), 8);
-        let paths = socket.paths.lock().unwrap();
-        assert_eq!(paths.len(), ports.len());
-        for (relay, _, _) in ports {
-            let events = &paths[&relay.local_addr().unwrap()].events;
-            println!("RETRY_TRACE {events:?}");
-        }
+        let log = socket.log.lock().unwrap();
+        assert_eq!(log.paths.len(), ports.len());
+        println!("QUIC_TRACE retry {:?}", log.events);
     });
 }
 

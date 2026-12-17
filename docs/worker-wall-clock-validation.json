@@ -1,0 +1,237 @@
+{
+  "base_commit": "69c5ace2be2db1c4550088d3a76f62630fbf4cfb",
+  "previous_record": "worker-upgrade-validation.json",
+  "scope": "Disposable local guests. Same reviewed standalone, TCP supervisor and compatible HTTP/3 development snapshots as the previous record. No deployment or public CA.",
+  "investigation": {
+    "method": "Sample wall and monotonic time every 50 ms. Count intervals over 250 ms. Pair a gap with a distinct host maintenance sleep within 4 s of its start followed by a DarkWake within 1 s of its end. Power log precision is one second.",
+    "earlier_observations": [
+      {
+        "earlier_record": "host_clock_comparison",
+        "gaps": 19,
+        "paired_maintenance_sleeps": 19,
+        "wall_gap_range_ms": [
+          8691,
+          9197
+        ],
+        "max_start_difference_ms": 2613,
+        "max_end_difference_ms": 703,
+        "timing_sha256": "d4f5bedb5c0b90c5d2b0f755d8bd0d16b4c1853b55599f930f1574b41c984f74",
+        "event": "The HTTP/1.1 reload fixture received a 503 before confirming reload. Its old assertion did not log the request path.",
+        "service_time_utc": "2026-12-16T16:15:56.000Z",
+        "sampled_gap_utc": [
+          "2026-12-16T16:15:48.532Z",
+          "2026-12-16T16:15:57.638Z"
+        ],
+        "maintenance_sleep_utc": [
+          "2026-12-16T16:15:46.000Z",
+          "2026-12-16T16:15:57.000Z"
+        ]
+      },
+      {
+        "earlier_record": "host_clock_with_idle_sleep_guard",
+        "gaps": 28,
+        "paired_maintenance_sleeps": 28,
+        "wall_gap_range_ms": [
+          8417,
+          9243
+        ],
+        "max_start_difference_ms": 2635,
+        "max_end_difference_ms": 700,
+        "timing_sha256": "80a93f471b8e404d360e3555012a765ff4166e0625830dbefb8ee2e72084631f",
+        "event": "Both HTTP/3 response bodies completed. Old worker stopped and the test later hit its outer timeout before rollback confirmation. The exact blocked await is unknown.",
+        "service_time_utc": "2026-12-16T16:33:19.000Z",
+        "sampled_gap_utc": [
+          "2026-12-16T16:33:20.006Z",
+          "2026-12-16T16:33:29.185Z"
+        ],
+        "maintenance_sleep_utc": [
+          "2026-12-16T16:33:18.000Z",
+          "2026-12-16T16:33:29.000Z"
+        ]
+      }
+    ],
+    "limits": "Each recorded gap overlapped maintenance sleep. The old timeout did not identify the blocked rollback operation. Earlier failures without a heartbeat cannot be attributed individually."
+  },
+  "target_manifest": "audit/pool-linux-target.json",
+  "guest": {
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "image_sha256": "406630c08b5e545fcc7209854b129d47e3af822db128c9f19336593b5a2d3fe0",
+    "release": "6.8.0-147-generic",
+    "version_signature": "Ubuntu 6.8.0-147.147-generic 6.8.12",
+    "kernel_sha256": "41ba36d860aa0b0cd995f4ca8856d80249b244577e704929b55be13fbd1ebd2f"
+  },
+  "qemu": "QEMU 11.1.4 x86_64 TCG pc -cpu max 2 vCPU 1024 MiB -accel tcg,thread=multi -rtc base=utc,clock=host",
+  "network": "QEMU -nic none with only guest loopback active",
+  "uid": 65534,
+  "toolchain": {
+    "rust": "1.99.1",
+    "rust_commit": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "target": "x86_64-unknown-linux-musl",
+    "cc_ar": "Zig 0.15.2",
+    "linker": "rust-lld"
+  },
+  "build": "cargo +1.99.1 --offline --locked with test and dev opt-level 1, debug 0, incremental 0",
+  "source_manifest_check": "( shasum -a 256 server/tests/handoff.rs; find src server/src config/src vendor/rustls-acme/src vendor/h3/src shared -type f -name '*.rs' | LC_ALL=C sort | xargs shasum -a 256; shasum -a 256 Cargo.toml Cargo.lock server/Cargo.toml server/Cargo.lock config/Cargo.toml config/Cargo.lock vendor/rustls-acme/Cargo.toml vendor/h3/Cargo.toml server/tests/generation.rs config/tests/configuration.rs ) | shasum -a 256",
+  "selection": "The previous record lists the test filters. Each complete boot ran 118 supporting tests (14 configuration, 11 generation, 10 ACME and 83 server, with 88 other server tests excluded). Each round ran all handoff tests, including the version-specific cases, serially in a fresh test process.",
+  "baseline_scope": "Seven process cases on the exact binaries from the previous record. Earlier overlap marker precedes the successor connection and writer rechecks.",
+  "baseline": {
+    "finished_utc": "2026-12-17T00:08:44.035Z",
+    "source_manifest_sha256": "0425d58c82125b2e3dee19c25fcbd17aff5f0eb6110f9369064194089b4d83a8",
+    "verification_log_sha256": "b8699231f50320477a27300d5bb98534bcfefa6623d20f8aedf6141f21af147f",
+    "inputs_sha256": {
+      "acme-tests": "ba83dbb80c86908887b452b99602dc79285c30e9ebfab676da8fca7dfea93caf",
+      "config-tests": "9b710e17274e6eb502364c4167b2a773e337699d93ced73aabe2f031200baed5",
+      "generation-tests": "b24bca8afc098dfd5267fbbb09b880d70835af002ac2817b166ea3ed6ef92dab",
+      "handoff-tests": "3246fac8915d0efae14821aeafe1dd4c6e01d835c9825987eb8fdbc1c3db1a1f",
+      "server-tests": "3b8dceea690e53c8e7661c63d07870ea1669142eba21dd042eaedb4b8ec57981",
+      "compat-server": "7b0fc30f8867209f9cddcc15ab87417171cdbef989aa974c1ca44cbc1c2dfc5a",
+      "pathward-server": "ab8e7030e62ff8d973bec18776806eb046aae1c86d0862ef0015dd7371c5b222",
+      "previous-server": "9b40289125b6d70f0a91cf653a3f1c62adfa90502568bfcf52f9a53b557edd70",
+      "release-server": "8eb8237a2de5bad369428c02c19bdb4bf894c5b9d2726a90c6ed631ced56595f",
+      "run": "d333a2852eb285b71f00de92e8063e8ca0dbcd60503d2343578aed9eb429b366"
+    },
+    "host_samples": 4801,
+    "host_gaps_over_250ms": 0,
+    "max_host_wall_interval_ms": 81,
+    "max_host_monotonic_interval_ms_rounded_up": 82,
+    "passed": 125,
+    "failed": 0,
+    "ignored": 0,
+    "rounds": [
+      {
+        "other_worker": "compat-server",
+        "upgrade_ms": 735,
+        "rollback_ms": 924
+      }
+    ]
+  },
+  "fixture_correction": {
+    "test_log_sha256": "82ee6e3cb8bda6352f2cf81df9a79a4420c7917f7506b3870a79e6c11b849f62",
+    "passed": 7,
+    "failed": 1,
+    "observation": "The new negative test expected 404 for a nonempty POST to a non-proxy route. Its body limit is zero, so header parsing returns 400. Corrected the expectation. GET still requires 404. Socket EOF is now measured concurrently with the fresh response."
+  },
+  "comparison_scope": "Eight process cases per round. The control and final source manifests differ only in server/src/http3.rs. The control already rechecks admission and removes the old route before reporting drain. The final build also checks the deadline between polls and drops requests before the transport flush.",
+  "timing": "Revised overlap timing runs from the signal to old worker exit, successor reuse and ACME writer check. A separate held POST uses receipt of WORKER_ACTIVE as time zero for socket EOF and successor completion. The application drain is 5000 ms from worker observation of shutdown. The test allows 1 s of observation skew around that interval. Elapsed time includes scheduling and log delivery.",
+  "before_cutoff_cleanup": {
+    "finished_utc": "2026-12-17T00:22:27.342Z",
+    "source_manifest_sha256": "1528b7afdda88fb287ce5144d16e546a3f81f294eb00cb9ef44469c12b9a640b",
+    "verification_log_sha256": "5468ab0a75a69a11fafea902c0d8f11b102763659c6882a3821eaec52a23463a",
+    "inputs_sha256": {
+      "acme-tests": "ba83dbb80c86908887b452b99602dc79285c30e9ebfab676da8fca7dfea93caf",
+      "config-tests": "9b710e17274e6eb502364c4167b2a773e337699d93ced73aabe2f031200baed5",
+      "generation-tests": "08b6513715bab4d15c98bbf8e1127dd1fbb4023b9870e48098fd3949944a53cc",
+      "handoff-tests": "b0ed6eda5773da55603d3a436e68055f3c0faf112a1a3746ec01299ebd5ebbe5",
+      "server-tests": "b7b71fc76e35ee6da31e82b49989015c1418738590e6dff4a13f5b1b834ca16c",
+      "compat-server": "7b0fc30f8867209f9cddcc15ab87417171cdbef989aa974c1ca44cbc1c2dfc5a",
+      "pathward-server": "3226132cd78e0171047ca585692476d0f1135d26cc0b5cd604691ef94b846d74",
+      "previous-server": "9b40289125b6d70f0a91cf653a3f1c62adfa90502568bfcf52f9a53b557edd70",
+      "release-server": "8eb8237a2de5bad369428c02c19bdb4bf894c5b9d2726a90c6ed631ced56595f",
+      "run": "d333a2852eb285b71f00de92e8063e8ca0dbcd60503d2343578aed9eb429b366"
+    },
+    "host_samples": 6944,
+    "host_gaps_over_250ms": 0,
+    "max_host_wall_interval_ms": 161,
+    "max_host_monotonic_interval_ms_rounded_up": 162,
+    "passed": 126,
+    "failed": 0,
+    "ignored": 0,
+    "rounds": [
+      {
+        "other_worker": "compat-server",
+        "upgrade_ms": 1658,
+        "rollback_ms": 1330,
+        "held_origin_eof_ms": 5384,
+        "successor_response_ms": 263
+      }
+    ]
+  },
+  "final": {
+    "finished_utc": "2026-12-17T00:26:45.083Z",
+    "source_manifest_sha256": "5679f81bc3e81a11213dcedf62b7e7a8fa0472ea926e77826930be80f6777782",
+    "verification_log_sha256": "4fe16611483a47856d876cbe33205575d671189d2aad5228be739e8e1d5fcc44",
+    "inputs_sha256": {
+      "acme-tests": "ba83dbb80c86908887b452b99602dc79285c30e9ebfab676da8fca7dfea93caf",
+      "config-tests": "9b710e17274e6eb502364c4167b2a773e337699d93ced73aabe2f031200baed5",
+      "generation-tests": "dbbeddbe80814d888f1cee5fba1814b5707eb7425a67a425d7dcfec1c0363817",
+      "handoff-tests": "44acc1826305a1f001caa8a770dcf4654c735e07482218c79c4e70b30e81174f",
+      "server-tests": "ac216acc1859a91ac5cbe525a07c9c2eefabb38fc7a802ba07be75df34b0303f",
+      "baseline-server": "ab8e7030e62ff8d973bec18776806eb046aae1c86d0862ef0015dd7371c5b222",
+      "compat-server": "7b0fc30f8867209f9cddcc15ab87417171cdbef989aa974c1ca44cbc1c2dfc5a",
+      "pathward-server": "be48f4adef068e05f6d9914bedae097a2ff5fe5e07ce1654d5589aa55c858efb",
+      "previous-server": "9b40289125b6d70f0a91cf653a3f1c62adfa90502568bfcf52f9a53b557edd70",
+      "release-server": "8eb8237a2de5bad369428c02c19bdb4bf894c5b9d2726a90c6ed631ced56595f",
+      "run": "dced08b862db48142b9e569a06dd7c830dd32c45057ad15bcd14ea50706f94e3"
+    },
+    "host_samples": 10010,
+    "host_gaps_over_250ms": 0,
+    "max_host_wall_interval_ms": 135,
+    "max_host_monotonic_interval_ms_rounded_up": 136,
+    "passed": 158,
+    "failed": 0,
+    "ignored": 0,
+    "rounds": [
+      {
+        "other_worker": "compat-server",
+        "upgrade_ms": 1144,
+        "rollback_ms": 989,
+        "held_origin_eof_ms": 4996,
+        "successor_response_ms": 218
+      },
+      {
+        "other_worker": "compat-server",
+        "upgrade_ms": 1704,
+        "rollback_ms": 1305,
+        "held_origin_eof_ms": 5253,
+        "successor_response_ms": 184
+      },
+      {
+        "other_worker": "compat-server",
+        "upgrade_ms": 2042,
+        "rollback_ms": 1936,
+        "held_origin_eof_ms": 4974,
+        "successor_response_ms": 229
+      },
+      {
+        "other_worker": "baseline-server",
+        "upgrade_ms": 765,
+        "rollback_ms": 795,
+        "held_origin_eof_ms": 4996,
+        "successor_response_ms": 87
+      },
+      {
+        "other_worker": "same build",
+        "upgrade_ms": 1604,
+        "rollback_ms": 1086,
+        "held_origin_eof_ms": 4994,
+        "successor_response_ms": 240
+      }
+    ]
+  },
+  "checks": [
+    "Standalone release upgrade and rollback use planned restarts. TCP keeps the inherited listener. Compatible HTTP/3 workers exchange ownership live in both directions.",
+    "GOAWAY 8 excludes accepted streams 0 and 4 from replay. Both replies match the full bodies. A held POST reaches its origin once, a successor serves during the drain and a fresh request succeeds after retirement.",
+    "Both changing only IP and changing only port during Retry require INVALID_TOKEN. A fresh unchanged connection works. No automatic resubmission.",
+    "The VM has no network interface other than loopback. These results cannot guarantee progress while a host is suspended or predict public network latency."
+  ],
+  "verification": {
+    "rust_extraction": "Matched the existing Lean model.",
+    "lean_declarations": 860,
+    "axiom_free": 303,
+    "proof_only_dependencies": 0,
+    "retry_replay": "On each complete boot Lean checked 53 UDP batches on six unvalidated paths including rebinding. These traces come from the direct listener. The supervisor has separate live IP and port checks.",
+    "gate": "The host heartbeat did not exclude any tests or relax the worker deadline. Complete means the selected guest suites passed.",
+    "dependencies": {
+      "auditor": "cargo-audit 0.22.2",
+      "checked_at": "2026-12-17T00:12:47.682057+00:00",
+      "database_commit": "34c4348eb368207fb6b5322181ae126a39881ce6",
+      "profiles": [
+        "server_candidate",
+        "configuration",
+        "http_server",
+        "native_administrator"
+      ],
+      "result": "Reviewed graphs matched. No RustSec findings or warnings on these graphs. No dependencies added for this change."
+    }
+  }
+}

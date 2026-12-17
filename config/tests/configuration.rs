@@ -15,6 +15,65 @@ fn rejected(source: &str) {
 }
 
 #[test]
+fn upstream_transport_is_opt_in_fixed_and_unambiguous() {
+    let endpoint = r#"reverse-proxy-https "origin.example" "192.0.2.45:8443""#;
+    let local = r#"reverse-proxy "127.0.0.1:8001""#;
+    for (directive, keepalive) in [
+        (local.to_owned(), false),
+        (format!("{local}\nproxy-keepalive \"on\""), true),
+        (format!("{endpoint}\nproxy-keepalive \"off\""), false),
+        (format!("{endpoint}\nproxy-keepalive \"on\""), true),
+    ] {
+        let parsed = ParsedConfig::parse(&site(&format!("tls \"auto\"\n{directive}"))).unwrap();
+        let compiled = parsed.compile().unwrap();
+        let s = &compiled.sites()[0];
+        assert_eq!(s.proxy_keepalive(), keepalive);
+        assert!(s.has_proxy());
+        if directive.starts_with("reverse-proxy-https") {
+            let origin = s.https_upstream().unwrap();
+            assert_eq!(origin.name(), "origin.example");
+            assert_eq!(origin.address().to_string(), "192.0.2.45:8443");
+            assert!(s.upstream().is_none());
+        } else {
+            assert!(s.https_upstream().is_none());
+        }
+    }
+    for invalid in [
+        r#"reverse-proxy "192.0.2.45:8443""#,
+        r#"reverse-proxy-https "example.com" "192.0.2.45:443""#,
+        r#"reverse-proxy-https "origin.example" "backend.example:443""#,
+        r#"reverse-proxy-https "https://origin.example" "192.0.2.45:443""#,
+        r#"reverse-proxy-https "192.0.2.45" "192.0.2.45:443""#,
+        r#"reverse-proxy-https "origin.example" "192.0.2.45:0""#,
+        r#"reverse-proxy-https "origin.example" "0.0.0.0:443""#,
+        r#"reverse-proxy-https "origin.example" "169.254.1.1:443""#,
+        r#"reverse-proxy-https "origin.example" "224.0.0.1:443""#,
+        r#"reverse-proxy-https "origin.example" "[::ffff:127.0.0.1]:443""#,
+        r#"reverse-proxy-https "origin.example" "[fe80::1%1]:443""#,
+        r#"proxy-keepalive "on""#,
+    ] {
+        rejected(&site(&format!("tls \"auto\"\n{invalid}")));
+    }
+    for invalid in [
+        local,
+        endpoint,
+        r#"proxy-route "/a" "127.0.0.1:3000""#,
+        r#"proxy-pool "/a" "/health" "127.0.0.1:3000""#,
+        r#"proxy-stream "websocket""#,
+        r#"proxy-stream "sse""#,
+        r#"proxy-keepalive "enabled""#,
+        "proxy-keepalive \"on\"\nproxy-keepalive \"off\"",
+    ] {
+        rejected(&site(&format!("tls \"auto\"\n{endpoint}\n{invalid}")));
+    }
+    rejected(&format!(
+        "{}\n{}",
+        site(&format!("tls \"auto\"\n{endpoint}")),
+        valid().replace("example.com", "origin.example")
+    ));
+}
+
+#[test]
 fn example_compiles_into_only_explicit_rules() {
     let parsed = ParsedConfig::parse(include_str!("../../examples/Pathward.kdl")).unwrap();
     let config = parsed.compile().unwrap();
@@ -59,6 +118,38 @@ fn separate_hosts_have_separate_tables() {
         config.site("second.example").unwrap().resolve(b"/"),
         Some("second.html")
     );
+}
+
+#[test]
+fn http3_advertisement_is_optional_strict_and_local_to_one_site() {
+    let source = format!(
+        "{}\n{}\n{}",
+        valid(),
+        valid()
+            .replace("example.com", "disabled.example")
+            .replace("tls", "http3-advertise \"off\"\ntls"),
+        site("tls \"auto\"\nreverse-proxy \"127.0.0.1:3000\"\nhttp3-advertise \"on\"")
+            .replace("example.com", "enabled.example")
+    );
+    let parsed = ParsedConfig::parse(&source).unwrap();
+    let config = parsed.compile().unwrap();
+    assert!(config.site("example.com").unwrap().http3_advertise());
+    assert!(!config.site("disabled.example").unwrap().http3_advertise());
+    assert!(config.site("enabled.example").unwrap().http3_advertise());
+    for extra in [
+        "http3-advertise",
+        "http3-advertise #false",
+        "http3-advertise \"OFF\"",
+        "http3-advertise \"false\"",
+        "http3-advertise \"on \"",
+        "http3-advertise \"off\" \"on\"",
+        "http3-advertise \"on\"\nhttp3-advertise \"on\"",
+        "http3-advertise \"off\"\nhttp3-advertise \"on\"",
+        "http33-advertise \"off\"",
+    ] {
+        rejected(&valid().replace("tls", &format!("{extra}\ntls")));
+    }
+    rejected(&format!("http3-advertise \"off\"\n{}", valid()));
 }
 
 #[test]

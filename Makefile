@@ -33,7 +33,7 @@ proof-check: pool-platform-check
 
 .PHONY: retry-trace-check
 retry-trace-check:
-	cd proofs && lake build RetryProofs
+	cd proofs && lake build AmplificationProofs
 	node scripts/check_retry_traces.mjs
 
 # Read the same compiled declarations as the inventory after proof-check.
@@ -83,7 +83,7 @@ dependency-audit:
 dependency-check:
 	cargo check --locked --manifest-path audit/server-stack/Cargo.toml
 
-.PHONY: server-setup server-check server-build
+.PHONY: server-setup server-check server-build upgrade-check
 
 server-setup:
 	rustup toolchain install 1.99.1 --profile minimal --component rustfmt --component clippy
@@ -96,6 +96,12 @@ server-check:
 	cargo +1.99.1 test --offline --locked --manifest-path server/Cargo.toml -p rustls-acme --lib
 	cargo +1.99.1 clippy --offline --locked --manifest-path server/Cargo.toml --all-targets -- -D warnings
 	cargo +1.99.1 clippy --offline --locked --manifest-path server/Cargo.toml -p rustls-acme --all-targets -- -D warnings
+
+# These binaries must be independently reviewed before invoking this target.
+upgrade-check:
+	test "$$(uname -s)" = Linux
+	test -x "$$PATHWARD_PREVIOUS_BIN" && test -x "$$PATHWARD_RELEASE_BIN"
+	cargo +1.99.1 test --offline --locked --manifest-path server/Cargo.toml --test handoff -- --include-ignored --test-threads=1
 
 server-build:
 	cargo +1.99.1 build --offline --locked --release --manifest-path server/Cargo.toml

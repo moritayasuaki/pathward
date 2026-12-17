@@ -230,7 +230,52 @@ pub(crate) async fn https(
     method: Method,
     body: Option<String>,
 ) -> Result<Response<String>, HttpsRequestError> {
-    https_budget(client, url.as_ref(), method, body, REQUEST_BUDGET).await
+    checked(https_budget(client, url.as_ref(), method, body, REQUEST_BUDGET).await?)
+}
+
+// Only the signed POST path needs to inspect a non-successful body. It must
+// call checked() before passing any response back to a protocol consumer.
+pub(crate) async fn signed_response(
+    client: &Arc<HttpsClient>,
+    url: &str,
+    body: String,
+) -> Result<Response<String>, HttpsRequestError> {
+    https_budget(client, url, Method::POST, Some(body), REQUEST_BUDGET).await
+}
+
+/// A single bounded header, parsed by the server with its existing HTTP date
+/// parser. No other CA response data is carried out in a status error.
+pub struct RetryAfter(String);
+
+impl RetryAfter {
+    pub fn from_response(response: &Response<String>) -> Option<Self> {
+        let mut fields = response.headers().get_all("retry-after").iter();
+        let raw = fields.next()?.to_str().ok()?;
+        if fields.next().is_some() || raw.is_empty() || raw.len() > 128 {
+            return None;
+        }
+        Some(Self(raw.to_owned()))
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for RetryAfter {
+    fn fmt(&self, fmt: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        fmt.write_str("RetryAfter")
+    }
+}
+
+pub(crate) fn checked(response: Response<String>) -> Result<Response<String>, HttpsRequestError> {
+    if !response.status().is_success() {
+        return Err(HttpsRequestError::Non2xxStatus {
+            status_code: response.status().as_u16(),
+            retry_after: RetryAfter::from_response(&response),
+        });
+    }
+    Ok(response)
 }
 
 async fn https_budget(
@@ -301,11 +346,6 @@ async fn https_budget(
     if !clock.success() {
         return Err(HttpsRequestError::Timeout {
             phase: phase_name(&phase),
-        });
-    }
-    if !response.status().is_success() {
-        return Err(HttpsRequestError::Non2xxStatus {
-            status_code: response.status().as_u16(),
         });
     }
     Ok(response)
@@ -451,7 +491,10 @@ pub enum HttpsRequestError {
     #[error("ACME transport error: {0}")]
     Io(#[from] io::Error),
     #[error("ACME HTTP status {status_code}")]
-    Non2xxStatus { status_code: u16 },
+    Non2xxStatus {
+        status_code: u16,
+        retry_after: Option<RetryAfter>,
+    },
     #[error("ACME HTTP construction error")]
     Http,
 }

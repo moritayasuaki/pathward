@@ -1,0 +1,112 @@
+{
+  "base_commit": "69c5ace2be2db1c4550088d3a76f62630fbf4cfb",
+  "target_manifest": "audit/pool-linux-target.json",
+  "scope": "Local changes on top of the base commit. Loopback tests exercised server behavior without a public network or a VPN.",
+  "date_utc": "2026-12-16T02:18:01.159Z",
+  "platform": "Ubuntu 24.04.5 LTS x86_64 6.8.0-147.147-generic",
+  "kernel_sha256": "41ba36d860aa0b0cd995f4ca8856d80249b244577e704929b55be13fbd1ebd2f",
+  "image_sha256": "406630c08b5e545fcc7209854b129d47e3af822db128c9f19336593b5a2d3fe0",
+  "qemu": "QEMU 11.1.4 x86_64 TCG pc -cpu max 2 vCPU 1024 MiB",
+  "network": "QEMU -nic none with only loopback present in the guest",
+  "unprivileged": "setpriv --reuid=nobody --regid=nogroup --clear-groups",
+  "toolchain": "rustc 1.99.1 (58cf8f9c35b355199727627d07ae34a4e2846d67), x86_64-unknown-linux-musl, Zig 0.15.2 cc/ar, rust-lld",
+  "build_flags": "cargo +1.99.1 test --locked --offline --no-run --target x86_64-unknown-linux-musl",
+  "test_flags": "--test-threads=1 for all suites. Configuration and generation ran unfiltered. Server library filters were http3 quic advertis alt_svc.",
+  "suites": {
+    "configuration": {
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0
+    },
+    "generation": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0
+    },
+    "server": {
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 129
+    }
+  },
+  "passed": 36,
+  "names": [
+    "deterministic_malformed_corpus_never_produces_unchecked_rules",
+    "duplicates_are_errors_including_decoded_and_identical_urls",
+    "example_compiles_into_only_explicit_rules",
+    "http3_advertisement_is_optional_strict_and_local_to_one_site",
+    "kdl_line_comments_and_escapes_have_explicit_semantics",
+    "lexical_paths_and_hosts_are_validated_after_kdl_decoding",
+    "no_partial_configuration_after_late_failure",
+    "schema_errors_include_location",
+    "separate_hosts_have_separate_tables",
+    "site_and_publication_count_limits_are_enforced",
+    "size_utf8_and_structure_are_bounded_before_parsing",
+    "strict_schema_rejects_silent_coercion_and_unknown_settings",
+    "supported_layout_agrees_with_upstream_kdl",
+    "explicit_manifest_round_trips_without_expansion_and_preserves_other_policies",
+    "generated_configuration_round_trips_more_than_256_publications",
+    "generation_preserves_each_sites_http3_advertisement_policy",
+    "generation_preserves_explicit_startup_capacity",
+    "generation_preserves_mixed_route_policies_and_every_service_budget",
+    "generation_preserves_other_proxy_sites_and_never_turns_a_proxy_into_publication",
+    "generation_preserves_stream_opt_ins_and_every_stream_budget",
+    "generation_retains_pool_members_health_path_drains_and_limits",
+    "generation_retains_typed_cache_policy",
+    "generation_retains_upstream_ownership_routes_and_header_scopes",
+    "http3::early_tests::resumption_before_finished_denies_proxy_and_rechecks_publication",
+    "http3::early_tests::retry_tests::compare_retry_with_single_use_ip_token_on_another_port",
+    "http3::early_tests::retry_tests::last_challenge_can_complete_and_excess_initial_gets_no_reply",
+    "http3::early_tests::retry_tests::port_change_during_retry_stays_unvalidated",
+    "http3::early_tests::retry_tests::quic_diagnostics_separate_admission_bad_identity_and_withheld_finished",
+    "http3::early_tests::retry_tests::shared_nat_allows_24_fresh_handshakes_in_one_burst",
+    "http3::early_tests::retry_tests::unvalidated_retry_prefixes_are_bounded_per_udp_path",
+    "http3::tests::real_quic_migration_zstd_and_early_proxy_rejection",
+    "http3::token::tests::only_the_pinned_retry_callsite_and_exact_literal_count",
+    "multiplex::tests::http3_advertisement_is_pinned_to_each_static_request_across_reload",
+    "observe::tests::quic_progress_counts_one_terminal_outcome_per_started_handshake",
+    "quic_bounds::tests::pending_read_cancellation_drops_owned_stream_without_querying_it",
+    "quic_bounds::tests::raw_limit_precedes_frame_decoder_and_body_limit_can_only_extend_within_cap"
+  ],
+  "inputs_sha256": {
+    "config-tests": "489f86c82a239d43073bffa97c96d6a433106a5ee449b9440c6998890d0226c8",
+    "generation-tests": "822a0407db6783a9bf2786b91bb4f9f552435e007c8fc1ed78e6686f78da8dcc",
+    "test-tests": "060cadb6af48c7939b80516192c18652de61a62c13b2f23d6c7b9210f9a9c193",
+    "run": "33e809e1423d3a757106f3f40f6da8b859ce75bd8a112c1b0f6155ac5ca5e2cf"
+  },
+  "source_manifest_sha256": "eac5297855d9bf6be0c7c06243a0b1abff693262b2b793d9301ecbdcc62302fe",
+  "test_log_sha256": "e09a0ce7ccb718218b5d935cb35912202908e568bf826db7e6e248f7051985c0",
+  "serial_log_sha256": "5fed3cb730a16200de9fd94eda92aab2c0ad03c81194b1fa893eb067a31789c7",
+  "verification_log_sha256": "13aca3ba7f7eca83d8ceadfc2c9f69ae0b8db775969c6288bbf7527dbbb29d54",
+  "preflight": "An initial boot stopped at kernel verification because /boot was unavailable. A fresh overlay mounted it normally and verified the pinned kernel and the same test binaries.",
+  "build_env": {
+    "CARGO_PROFILE_TEST_OPT_LEVEL": "1",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "source_manifest_check": "LC_ALL=C shasum -a 256 config/src/*.rs server/src/*.rs src/bin/*.rs src/*.rs server/Cargo.toml server/Cargo.lock config/Cargo.toml config/Cargo.lock server/tests/generation.rs config/tests/configuration.rs | shasum -a 256",
+  "host_checks": {
+    "dependency_audit": {
+      "checked_at": "2026-12-16T01:59:43.677369+00:00",
+      "auditor": "cargo-audit 0.22.2",
+      "database_commit": "e6a4960f44887d97ef7978baf51dbfcb12c89ef2",
+      "findings": 0,
+      "warnings": 0,
+      "added_packages": 0,
+      "changed_lockfiles": 0
+    },
+    "lean": {
+      "version": "4.31.0",
+      "module": "Http3Proofs",
+      "new_statements": 12,
+      "new_axiom_free": 4,
+      "registry_statements": 788,
+      "registry_axiom_free": 272,
+      "proof_holes": 0,
+      "trace_events_checked": 48,
+      "trace_paths": 4,
+      "scope": "Extracted admission, advertisement and outcome decisions plus models of reload and event sequences. Quinn token checks, event emission, runtime scheduling and socket I/O remain outside the proofs."
+    }
+  }
+}

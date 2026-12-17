@@ -55,3 +55,35 @@ pub fn renewal_due(not_before: u64, not_after: u64, now: u64) -> bool {
     let remaining = not_after - now;
     remaining <= lifetime / 3
 }
+
+/// One immediate re-signing is allowed only on an explicit nonce rejection.
+/// The adapter checks the problem document and the replacement Replay-Nonce.
+pub fn bad_nonce_retry(
+    retried: bool,
+    status: u16,
+    exact_problem: bool,
+    fresh_nonce: bool,
+    deferred: bool,
+) -> bool {
+    !retried && status == 400 && exact_problem && fresh_nonce && !deferred
+}
+
+/// Seconds until another order. A CA hint may lengthen a local delay up to
+/// one day. Neither a malformed hint nor an overflowing input can cause a spin.
+#[allow(clippy::manual_clamp)] // keep scalar comparisons for extraction
+pub fn renewal_delay(backoff: u64, retry_after: u64) -> u64 {
+    let local = if backoff < 60 {
+        60
+    } else if backoff > 3600 {
+        3600
+    } else {
+        backoff
+    };
+    if retry_after > 86_400 {
+        86_400
+    } else if retry_after > local {
+        retry_after
+    } else {
+        local
+    }
+}

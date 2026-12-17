@@ -6,6 +6,47 @@ and HTTP/2 over TLS, opt-in experimental HTTP/3 and an optional plaintext
 redirect-only listener. See [Modern HTTP](modern-http.md) for protocol limits.
 Dated test results below describe their recorded revisions.
 
+The [isolated Linux run](reliability-validation.json) passed 93 selected tests
+on 2026-12-16. It covered local CA retries, precompressed assets, file worker
+cancellation, HTTP/2 and HTTP/3 WebSockets, upstream reuse, TLS identity
+changes and HTTP and HTTPS worker replacement. The replacement used a fresh
+copy of the same build. See the separate [cross-version tests](worker-handoff.md#repeating-the-process-tests) for the compatibility boundaries.
+109 other server library tests were outside this guest selection.
+
+The [P2 run](p2-validation.json) passed 116 selected tests in a separate Linux VM
+boot. It included the pool's sleep guard and a lost POST during reload and
+replacement. The [verification guide](verification-bounds.md) explains how
+the proofs relate to these tests and which assumptions remain.
+
+The [upgrade lab](worker-upgrade-validation.json) passed 125 selected tests
+under QEMU instruction-counted guest time (88 other server tests excluded).
+The lab used one merged release and three development snapshots. The merged
+release required a planned restart in both directions. Two compatible builds
+served a fresh HTTP/3 connection on the same port while a POST completed on
+the old connection. Rollback repeated the exchange in reverse.
+
+The [host-clock investigation](worker-wall-clock-validation.json) matched
+all 47 long timer gaps in two interrupted runs to host maintenance sleep and
+wake events. Each gap lasted 8.417–9.243 seconds. The initial HTTP/1.1 503
+fell inside one gap. Another gap followed successful forward retirement.
+The earlier fixture timed out before confirming rollback and did not identify
+the blocked operation. Its client could stop processing QUIC while waiting
+on the supervisor or wait for an origin connection after a local rejection.
+
+On an awake host, the original binaries passed all 125 selected tests.
+The revised worker passed five complete upgrade and rollback rounds in a
+networkless Linux VM using the host clock. Four used distinct HTTP/3 builds
+and one used the same build. All 40 process test executions and 118 other
+selected tests passed. Both kinds of Retry address change returned
+`INVALID_TOKEN` in every round. The harness recorded no gap over 250 ms.
+
+In the separate held-POST case, the successor finished in 87–240 ms.
+The origin observed EOF 4.974–5.253 seconds after the activation event,
+with no duplicate request. The worker's five-second deadline uses its
+own observation of shutdown. Scheduling and event delivery affect the
+external measurement. Completion across host suspension remains outside
+the guarantee. Repeat with the intended release pair before deployment.
+
 ## Implemented
 
 - Mixed denial/local/redirect/proxy routing with explicit scopes, final local
@@ -31,7 +72,12 @@ Dated test results below describe their recorded revisions.
   [Guide](production-basics.md), [risk assessment](deployment-risk.md),
   [integration and extracted-proof audit](production-basics-audit.md).
 
-- Transactional publication/root reload, failure retention and fixed identity;
+- [Worker replacement](worker-handoff.md) on one inherited TCP listener with optional Linux QUIC routing,
+  [verified precompressed files](static-performance.md), [fixed HTTPS origins
+  and upstream reuse](upstream-transports.md) and [WebSockets over HTTP/2
+  and HTTP/3](streaming.md#extended-connect).
+
+- Transactional publication/root reload and retention after failure,
   SIGTERM/SIGINT draining, bounded redacted JSON logging, loopback-only health,
   readiness and Prometheus metrics. [Operation and limits](runtime.md).
 - Extracted generation-switch and readiness contracts with failure/stop/overflow
@@ -69,9 +115,10 @@ their axioms. See the [roadmap](../proofs/roadmap.json) for remaining proof goal
 
 1. **Deployment-specific certificate operation.** Test staging with the real DNS,
    TCP/443 path, service UID, clock and durable storage. Monitor redacted renewal/
-   expiry events externally. ARI, Retry-After handling, in-order badNonce retries,
-   revocation/OCSP, contact updates and key rollover are absent. The default
-   certificate covers all configured sites. Repeated `--acme-group` options
+   expiry events externally. [ACME retry handling](acme-resilience.md) is
+   bounded. ARI, revocation/OCSP, contact updates and key rollover are absent.
+   The default certificate covers all configured sites. Repeated
+   `--acme-group` options
    assign independent certificate and renewal workers to exact sets of names.
    HTTP-01/DNS-01 and wildcard domains are absent.
 2. **Deployment and content ownership.** Enforce a service-owned configuration,
@@ -86,7 +133,7 @@ their axioms. See the [roadmap](../proofs/roadmap.json) for remaining proof goal
    overload, reload-failure and missing-file/error thresholds; test alerts and
    forced-stop behavior. Managed startup/activation and server `check` preflight
    files; ordinary SIGHUP validates roots/rules and denies missing files per request.
-   Host/ACME identity changes require restart.
+   [Dynamic hosts](runtime.md#dynamic-hosts) permit changes within an approved certificate set.
 4. **Load and protocol hardening.** Perform broader coverage-guided fuzzing,
    prolonged race/stress testing and realistic throughput/slow-storage testing.
    Evaluate the explicit [capacity profiles](nat-capacity.md) and
@@ -117,7 +164,7 @@ advisory scan does not replace integration review.
 checks, round-robin selection and per-route drain for interchangeable replicas.
 Remaining limits include general-purpose streaming, arbitrary WebSocket extensions,
 context-takeover compression, cross-machine load balancing,
-remote HTTPS upstreams, authentication, wildcard
+dynamic upstream discovery, authentication, wildcard
 domains, environment expansion, includes, recursive directory grants or implicit indexes.
 The KDL profile supports ordinary quoted values and line comments, with 1 MiB,
 16 sites and 4096 exact mappings per site. Explicit directory URLs are supported;

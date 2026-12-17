@@ -1,0 +1,290 @@
+{
+  "base_commit": "69c5ace2be2db1c4550088d3a76f62630fbf4cfb",
+  "tested_at_utc": "2026-12-16T04:58:15.197Z",
+  "target_manifest": "audit/pool-linux-target.json",
+  "guest": {
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "image_sha256": "406630c08b5e545fcc7209854b129d47e3af822db128c9f19336593b5a2d3fe0",
+    "release": "6.8.0-147-generic",
+    "version_signature": "Ubuntu 6.8.0-147.147-generic 6.8.12",
+    "kernel_sha256": "41ba36d860aa0b0cd995f4ca8856d80249b244577e704929b55be13fbd1ebd2f"
+  },
+  "qemu": "QEMU 11.1.4 x86_64 TCG pc -cpu max 2 vCPU 1024 MiB",
+  "network": "QEMU -nic none with only guest loopback active",
+  "uid": 65534,
+  "toolchain": {
+    "rust": "1.99.1",
+    "rust_commit": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "target": "x86_64-unknown-linux-musl",
+    "cc_ar": "Zig 0.15.2",
+    "linker": "rust-lld"
+  },
+  "build": "cargo +1.99.1 --offline --locked with test and dev opt-level 1, debug 0, incremental 0",
+  "flags": [
+    "./config-tests --test-threads=1",
+    "./generation-tests --test-threads=1",
+    "./acme-tests --test-threads=1",
+    "./server-tests resumption_before_finished acme http3 quic advertis alt_svc upstream file_work precompressed static_ranges static_files encoding extended_websocket extended:: dynamic_tls dynamic_hosts handoff supervisor resource_tests:: admission:: delivery::tests:: admission_and_input_waits cancelled_admission h2_reload_drains lost_response_after_durable_write refused_before_send_switches drain_preserves_dispatched_work discovery_is_anonymous --test-threads=1 --show-output",
+    "env PATHWARD_TEST_BIN=/tmp/pathward-server ./handoff-tests --test-threads=1"
+  ],
+  "suites": {
+    "configuration": {
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 0
+    },
+    "generation": {
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 0
+    },
+    "acme": {
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 0
+    },
+    "server": {
+      "passed": 78,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 88
+    },
+    "handoff": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 0
+    }
+  },
+  "passed": 116,
+  "tests": [
+    "deterministic_malformed_corpus_never_produces_unchecked_rules",
+    "duplicates_are_errors_including_decoded_and_identical_urls",
+    "example_compiles_into_only_explicit_rules",
+    "http3_advertisement_is_optional_strict_and_local_to_one_site",
+    "kdl_line_comments_and_escapes_have_explicit_semantics",
+    "lexical_paths_and_hosts_are_validated_after_kdl_decoding",
+    "no_partial_configuration_after_late_failure",
+    "schema_errors_include_location",
+    "separate_hosts_have_separate_tables",
+    "site_and_publication_count_limits_are_enforced",
+    "size_utf8_and_structure_are_bounded_before_parsing",
+    "strict_schema_rejects_silent_coercion_and_unknown_settings",
+    "supported_layout_agrees_with_upstream_kdl",
+    "upstream_transport_is_opt_in_fixed_and_unambiguous",
+    "explicit_manifest_round_trips_without_expansion_and_preserves_other_policies",
+    "generated_configuration_round_trips_more_than_256_publications",
+    "generation_preserves_each_sites_http3_advertisement_policy",
+    "generation_preserves_explicit_startup_capacity",
+    "generation_preserves_mixed_route_policies_and_every_service_budget",
+    "generation_preserves_other_proxy_sites_and_never_turns_a_proxy_into_publication",
+    "generation_preserves_stream_opt_ins_and_every_stream_budget",
+    "generation_retains_pool_members_health_path_drains_and_limits",
+    "generation_retains_typed_cache_policy",
+    "generation_retains_upstream_ownership_routes_and_header_scopes",
+    "upstream_transports_survive_generation_without_new_proxy_coverage",
+    "acme::retry_tests::only_a_unique_fresh_nonce_on_an_explicit_rejection_can_resign",
+    "acme::retry_tests::retry_after_is_a_single_bounded_redacted_http_field",
+    "acme::retry_tests::verified_tls_re_signs_once_and_keeps_the_original_account_and_payload",
+    "https_helper::tests::a_stalled_first_address_does_not_block_a_working_address",
+    "https_helper::tests::candidates_are_bounded_distinct_and_preserve_both_families",
+    "https_helper::tests::deadline_cancels_all_attempts_and_overlimit_never_dials",
+    "https_helper::tests::deadline_wins_over_a_late_ready_value_and_prevents_new_dials",
+    "https_helper::tests::early_failure_is_not_a_winner_and_first_success_stops_launching",
+    "https_helper::tests::success_drops_all_losing_futures_before_returning",
+    "https_helper::tests::verified_tls_and_total_deadline_cover_a_slow_response_body",
+    "acme::diagnostic_tests::errors_report_fixed_stages_without_transport_secrets",
+    "acme::diagnostic_tests::polling_observes_hints_without_extending_an_order_or_discarding_deferrals",
+    "acme::diagnostic_tests::renewal_rate_limit_extends_one_delay_without_resetting_local_backoff",
+    "acme::diagnostic_tests::retry_after_supports_dates_seconds_and_bounded_overflow",
+    "acme::group_tests::partitions_are_exact_and_independent_of_order",
+    "acme::retry_tests::deferred_finalize_is_polled_without_resubmission_or_certificate_replacement",
+    "acme::retry_tests::standby_is_read_only_and_claim_loads_a_renewal_committed_during_handoff",
+    "admission::tests::denied_new_peers_cannot_fill_the_table_while_all_slots_are_in_use",
+    "admission::tests::global_rate_and_poison_are_distinguished_without_admitting_work",
+    "admission::tests::ipv6_prefix_and_mapped_v4_share_a_limit_and_table_is_bounded",
+    "admission::tests::peer_global_rate_limits_refill_and_leases",
+    "admission::tests::refill_matches_duration_rounding_and_keeps_the_timestamp_until_one_ms",
+    "admission::tests::retry_budget_groups_ipv6_prefixes_and_allows_shared_nat_reconnections",
+    "admission::tests::retry_credit_is_bounded_separate_and_charged_only_in_pairs",
+    "admission::tests::retry_gate_and_paired_debit_cover_all_boundaries",
+    "admission::tests::retry_slot_respects_elapsed_time_at_every_submillisecond_sample",
+    "admission::tests::reuse_charges_both_request_buckets_without_another_connection",
+    "admission::tests::shared_nat_browser_reload_wave_leaves_other_peer_credit",
+    "admission::tests::shared_nat_profile_retains_finite_occupancy_credit_and_drain_gates",
+    "backend_pool::io_tests::platform::linux::mutex_handoff_publishes_the_whole_health_observation",
+    "delivery::tests::reservations_hold_peer_and_global_caps_until_shrink_or_drop",
+    "delivery::tests::staged_head_preserves_large_prefetched_body_once",
+    "encoding::tests::negotiation_exclusion_precedence_and_limits",
+    "encoding::tests::roundtrips_and_changes_validator_framing_and_vary",
+    "encoding::tests::sensitive_partial_encoded_and_unbounded_responses_are_never_transformed",
+    "file_work::tests::blocked_read_does_not_stall_other_files_or_caller",
+    "file_work::tests::cancelled_read_keeps_reserved_storage_until_worker_finishes",
+    "file_work::tests::ranged_read_ahead_preserves_offsets_partial_writes_and_eof",
+    "file_work::tests::saturated_cancelled_and_expired_jobs_never_run_inline",
+    "http3::early_tests::resumption_before_finished_denies_proxy_and_rechecks_publication",
+    "http3::early_tests::retry_tests::compare_retry_with_single_use_ip_token_on_another_port",
+    "http3::early_tests::retry_tests::last_challenge_can_complete_and_excess_initial_gets_no_reply",
+    "http3::early_tests::retry_tests::port_change_during_retry_stays_unvalidated",
+    "http3::early_tests::retry_tests::quic_diagnostics_separate_admission_bad_identity_and_withheld_finished",
+    "http3::early_tests::retry_tests::shared_nat_allows_24_fresh_handshakes_in_one_burst",
+    "http3::early_tests::retry_tests::unvalidated_retry_prefixes_are_bounded_per_udp_path",
+    "http3::extended_websocket::h2_only_approved_connect_reaches_backend_and_relays_both_directions",
+    "http3::extended_websocket::h3_only_approved_connect_reaches_backend_and_relays_both_directions",
+    "http3::tests::real_quic_migration_zstd_and_early_proxy_rejection",
+    "http3::token::tests::only_the_pinned_retry_callsite_and_exact_literal_count",
+    "multiplex::tests::admission_and_input_waits_release_capacity_without_reserving_the_queue",
+    "multiplex::tests::cancelled_admission_releases_queue_before_capacity_or_timeout",
+    "multiplex::tests::h2_reload_drains_repeated_cancel_windows_while_queue_is_full",
+    "multiplex::tests::http3_advertisement_is_pinned_to_each_static_request_across_reload",
+    "observe::tests::quic_progress_counts_one_terminal_outcome_per_started_handshake",
+    "precompressed::tests::linux::changed_files_never_supply_stale_or_unchecked_variants",
+    "precompressed::tests::linux::paired_wire_bytes_headers_ranges_conditions_and_revocation",
+    "precompressed::tests::verification_requires_one_complete_frame_and_exact_output",
+    "proxy::tests::a_slow_upstream_body_cannot_reset_the_total_deadline",
+    "proxy::tests::backend_pool::drain_preserves_dispatched_work_and_excludes_new_writes",
+    "proxy::tests::backend_pool::lost_response_after_durable_write_does_not_replay",
+    "proxy::tests::backend_pool::refused_before_send_switches_and_records_one_write",
+    "proxy::tests::bad_upstream_framing_never_commits_a_partial_success",
+    "proxy::tests::configured_request_and_upstream_head_timeouts_are_independent_absolute_budgets",
+    "proxy::tests::discovery_is_anonymous_and_mutation_is_sent_once_even_if_final_response_is_404",
+    "proxy::tests::rejected_requests_do_not_contact_an_upstream",
+    "proxy::tests::reload_cannot_reset_an_active_service_limit_and_overload_never_contacts_upstream",
+    "proxy::tests::reload_pins_one_upstream_and_header_generation_for_each_request",
+    "proxy::tests::twenty_four_waiting_upstreams_progress_on_one_peer_without_worker_starvation",
+    "proxy::tests::unavailable_upstream_is_a_generic_bad_gateway",
+    "proxy::tests::upstream_transport_discards_idle_connections_on_reload_and_without_explicit_opt_in",
+    "proxy::tests::upstream_transport_excludes_credentials_and_unsuitable_responses",
+    "proxy::tests::upstream_transport_finishes_an_already_sent_post_during_drain",
+    "proxy::tests::upstream_transport_reuses_one_socket_without_replaying_a_lost_post",
+    "proxy::transport::upstream_transport::checkout_discards_readable_exhausted_and_stale_sockets",
+    "proxy::transport::upstream_transport::partial_tls_records_never_mark_an_idle_socket_quiet",
+    "proxy::transport::upstream_transport::untrusted_or_wrong_name_certificates_never_receive_http_or_plaintext_fallback",
+    "proxy::transport::upstream_transport::verifies_sni_and_uses_the_configured_authority_over_one_tls_connection",
+    "quic_bounds::tests::pending_read_cancellation_drops_owned_stream_without_querying_it",
+    "quic_bounds::tests::raw_limit_precedes_frame_decoder_and_body_limit_can_only_extend_within_cap",
+    "resource_tests::resource_limits_span_reload_and_deferred_file_cancellation",
+    "response_tests::static_ranges_preconditions_cache_and_large_files_use_one_authorized_descriptor",
+    "static_files::tests::byte_ranges_are_bounded_and_do_not_wrap",
+    "static_files::tests::entity_tag_lists_respect_quotes_and_comparison_strength",
+    "streaming::tests::invalid_or_disabled_websocket_requests_never_contact_upstream",
+    "streaming::tests::sse_arrives_before_upstream_finishes_and_preserves_reconnect_id",
+    "streaming::tests::upstream_cannot_forge_accept_extensions_subprotocol_or_framing",
+    "tls::tests::dynamic_hosts_activate_only_provisioned_sni_and_retain_on_failure",
+    "reload_then_replace_keeps_denials_and_does_not_resubmit_a_lost_post",
+    "supervisor_rejects_drift_and_hands_off_the_listener_before_draining",
+    "supervisor_serves_cached_tls_and_transfers_the_exclusive_acme_writer"
+  ],
+  "inputs_sha256": {
+    "acme-tests": "ba83dbb80c86908887b452b99602dc79285c30e9ebfab676da8fca7dfea93caf",
+    "config-tests": "9b710e17274e6eb502364c4167b2a773e337699d93ced73aabe2f031200baed5",
+    "generation-tests": "19ac38ef06ac830021317ebeca7dcdad8ede0307aa28a0d46b02fb5f24bc2d65",
+    "handoff-tests": "e6293832e9688a5ed64e572d6feb85ae44e81eff15d2b9d9b9743d48977f5207",
+    "server-tests": "3be0d7d3bbe612f8a3b3853fa2a5c33e65ff69a30a1ccc35354e3bfde7062a53",
+    "pathward-server": "9b40289125b6d70f0a91cf653a3f1c62adfa90502568bfcf52f9a53b557edd70",
+    "run": "62c51e9a9aec1c42c16d7fd7bc1ccb806545d3091cb6ed92caace50f35439cac"
+  },
+  "source_manifest_check": "( shasum -a 256 server/tests/handoff.rs; find src server/src config/src vendor/rustls-acme/src vendor/h3/src shared -type f -name '*.rs' | LC_ALL=C sort | xargs shasum -a 256; shasum -a 256 Cargo.toml Cargo.lock server/Cargo.toml server/Cargo.lock config/Cargo.toml config/Cargo.lock vendor/rustls-acme/Cargo.toml vendor/h3/Cargo.toml server/tests/generation.rs config/tests/configuration.rs ) | shasum -a 256",
+  "source_manifest_sha256": "6b21f18465b4542bc5f6bb6e2d57b01f1c7371b143f82ccb1519b64f3f2e8426",
+  "verification_log_sha256": "a63e4e8f37ec28a63461d8eb040970f949052c3fb15f06c330ef6f70a26af689",
+  "test_log_sha256": "95c941759cb63801a17ce2afaef2aec38e8735c909b049d2aa438132c2f22301",
+  "serial_log_sha256": "13cdfd60a03c8a321d6141750df47bfa82c11b0c2e86ac3c20ff103f1018431d",
+  "scope": "Local working tree. Tests used loopback only and separate executable inodes of the same build. The no-replay check covers a single POST, including EOF on its original socket. No cross-version, production or public CA trial.",
+  "quic": {
+    "checks": "Lean replay of guest UDP events and synthetic batch boundary cases. IP and port tags are fixture-local. Complete observations and eligible receive classification are assumed.",
+    "traces": [
+      {
+        "fixture": "rebind",
+        "batches": 5,
+        "segmented": 0,
+        "paths": {
+          "0": {
+            "received_bytes": 1200,
+            "attempted_bytes": 108
+          },
+          "1": {
+            "received_bytes": 2400,
+            "attempted_bytes": 47
+          }
+        },
+        "ordered_batches_sha256": "ce4c9f0bcb3c13346e0933cb6e4c410f46609bf1e57f262d54cbe7d70a9d6658"
+      },
+      {
+        "fixture": "retry",
+        "batches": 48,
+        "segmented": 0,
+        "paths": {
+          "0": {
+            "received_bytes": 8400,
+            "attempted_bytes": 540
+          },
+          "1": {
+            "received_bytes": 8400,
+            "attempted_bytes": 540
+          },
+          "2": {
+            "received_bytes": 8400,
+            "attempted_bytes": 540
+          },
+          "3": {
+            "received_bytes": 8400,
+            "attempted_bytes": 540
+          }
+        },
+        "ordered_batches_sha256": "6bf85928cf20654fe101304ae39a94c26ca5b7c9381a0369db701fc9f4254de1"
+      }
+    ],
+    "scope": "The guest emitted single-datagram buffers. Six additional synthetic Lean checks cover segmentation, overrun, mismatched lengths and changes of port, IP or epoch."
+  },
+  "verification": {
+    "lean": "leanprover/lean4:v4.31.0",
+    "total": 844,
+    "axiom_free": 288,
+    "added": 46,
+    "added_axiom_free": 9,
+    "origin_summary": "Checked 844 declarations, 288 axiom-free, 0 with proof-only dependencies.",
+    "registry_sha256": "309fcfa384c4197500aeac2eb806fefb9d65fd403751f423ce9c0de686dcca05",
+    "proof_holes": 0,
+    "extraction": "Charon and Aeneas output matched",
+    "scope": "Ordered socket observations, per-worker resource ledgers and pinned request histories. OS, adapter completeness, total RSS and independent retries are excluded."
+  },
+  "host": {
+    "server_and_acme_tests": 165,
+    "ignored": 2,
+    "checks": [
+      "make server-check",
+      "Linux Clippy",
+      "make pool-platform-check",
+      "make retry-trace-check",
+      "proof registry unit tests",
+      "Lean axiom audit and origins",
+      "make dependency-audit"
+    ]
+  },
+  "dependency_audit": {
+    "checked_at": "2026-12-16T04:31:01.534302+00:00",
+    "auditor": "cargo-audit 0.22.2",
+    "database_commit": "e6a4960f44887d97ef7978baf51dbfcb12c89ef2",
+    "scans": [
+      "core",
+      "server_candidate",
+      "configuration",
+      "http_server",
+      "native_administrator",
+      "unpatched_h3"
+    ],
+    "findings": 0,
+    "warnings": 0,
+    "additional_packages": 0,
+    "upstream_h3_compiler_warnings": 9
+  },
+  "pool_setup": "In a disposable guest only, systemd-tmpfiles created the boot guard from deploy/pathward-sleep.tmpfiles with the test account's group (nogroup). The server initialized the local delegation ledger using sleep-delegate init-local. The unprivileged test account confirmed marker A and idle status. The guest had no external sleep delegates.",
+  "earlier_runs": [
+    "Before the final dispatch changes, one earlier TLS worker test saw a connection reset on the initial request during heavy host memory pressure. Cause unconfirmed. Test deadlines unchanged.",
+    "An expanded trial omitted the required boot guard and local delegation ledger. The backend pool refused writes with HTTP 503. The successful run used the identical Rust source manifest with the guest fixtures initialized as in CI."
+  ],
+  "handoff": "The old process held the origin POST open through reload, rejection of a stale policy, and activation of a same-build replacement. The origin closed its write direction without replying. No second submission was observed on the existing socket or a new connection."
+}

@@ -224,6 +224,12 @@ fn compress(mode: u8, input: &[u8]) -> io::Result<Vec<u8>> {
         Ok(encoder.finish()?.bytes)
     }
 }
+pub fn smaller_variant(selected: u8, body: &[u8]) -> Option<Vec<u8>> {
+    compress(selected, body)
+        .ok()
+        .filter(|data| data.len() + 32 < body.len())
+}
+
 pub fn transform(
     mode: u8,
     req: &Request<'_>,
@@ -235,19 +241,20 @@ pub fn transform(
     if selected == 0 {
         return Ok(());
     }
-    let output = match compress(selected, body) {
-        Ok(data) if data.len() + 32 < body.len() => data,
-        _ => {
-            negotiate(req, 0)?;
-            return Ok(());
-        }
+    let Some(output) = smaller_variant(selected, body) else {
+        return identity(req);
     };
+    encoded_head(selected, head, output.len());
+    *body = output;
+    Ok(())
+}
+pub fn encoded_head(selected: u8, head: &mut String, len: usize) {
     let mut new = String::new();
     for line in head.split("\r\n").filter(|l| !l.is_empty()) {
         if let Some((n, v)) = line.split_once(':') {
             match n.to_ascii_lowercase().as_str() {
                 "content-length" => {
-                    new.push_str(&format!("Content-Length: {}\r\n", output.len()));
+                    new.push_str(&format!("Content-Length: {len}\r\n"));
                     continue;
                 }
                 "etag" if !v.trim().starts_with("W/") => {
@@ -268,8 +275,6 @@ pub fn transform(
         if selected == 1 { "gzip" } else { "zstd" }
     ));
     *head = new;
-    *body = output;
-    Ok(())
 }
 pub fn apply(
     mode: u8,

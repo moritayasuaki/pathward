@@ -924,14 +924,36 @@ def is_public
     then listed path published 0#usize
     else ok false
 
+/-- [pathward::proxy::idle_reuse]:
+    Source: 'src/proxy.rs', lines 6:0-15:1
+    Visibility: public -/
+def proxy.idle_reuse
+  (http11 : Bool) (finite : Bool) (length_framed : Bool) (keep_open : Bool)
+  (quiet : Bool) (fresh : Bool) :
+  RustM Bool
+  := do
+  if http11
+  then
+    if finite
+    then
+      if length_framed
+      then if keep_open
+           then if quiet
+                then ok fresh
+                else ok false
+           else ok false
+      else ok false
+    else ok false
+  else ok false
+
 /-- [pathward::proxy::MAX_REQUEST_BODY]
-    Source: 'src/proxy.rs', lines 5:0-5:46
+    Source: 'src/proxy.rs', lines 17:0-17:46
     Visibility: public -/
 @[global_simps, irreducible]
 def proxy.MAX_REQUEST_BODY : RustM Std.U64 := 1024#u64 * 1024#u64
 
 /-- [pathward::proxy::MAX_RESPONSE_BODY]
-    Source: 'src/proxy.rs', lines 6:0-6:51
+    Source: 'src/proxy.rs', lines 18:0-18:51
     Visibility: public -/
 @[global_simps, irreducible]
 def proxy.MAX_RESPONSE_BODY : RustM Std.U64 := do
@@ -939,7 +961,7 @@ def proxy.MAX_RESPONSE_BODY : RustM Std.U64 := do
   i * 1024#u64
 
 /-- [pathward::proxy::site_mode_allowed]:
-    Source: 'src/proxy.rs', lines 9:0-11:1
+    Source: 'src/proxy.rs', lines 21:0-23:1
     Visibility: public -/
 def proxy.site_mode_allowed
   (root : Bool) (publications : Bool) (redirects : Bool) (proxy1 : Bool) :
@@ -954,7 +976,7 @@ def proxy.site_mode_allowed
        else ok proxy1
 
 /-- [pathward::proxy::endpoint_allowed]:
-    Source: 'src/proxy.rs', lines 13:0-15:1
+    Source: 'src/proxy.rs', lines 25:0-27:1
     Visibility: public -/
 def proxy.endpoint_allowed
   (address : Slice Std.U8) (port : Std.U16) : RustM Bool := do
@@ -975,7 +997,7 @@ def proxy.endpoint_allowed
   else ok false
 
 /-- [pathward::proxy::method_allowed]:
-    Source: 'src/proxy.rs', lines 17:0-25:1
+    Source: 'src/proxy.rs', lines 29:0-37:1
     Visibility: public -/
 def proxy.method_allowed (method : Slice Std.U8) : RustM Bool := do
   let s ← lift (Array.to_slice (Array.make 3#usize [ 71#u8, 69#u8, 84#u8 ]))
@@ -1026,7 +1048,7 @@ def proxy.method_allowed (method : Slice Std.U8) : RustM Bool := do
               same_path method s6
 
 /-- [pathward::proxy::status_allowed]:
-    Source: 'src/proxy.rs', lines 28:0-30:1
+    Source: 'src/proxy.rs', lines 40:0-42:1
     Visibility: public -/
 def proxy.status_allowed (status : Std.U16) : RustM Bool := do
   if status >= 200#u16
@@ -1034,7 +1056,7 @@ def proxy.status_allowed (status : Std.U16) : RustM Bool := do
   else ok false
 
 /-- [pathward::proxy::request_framing]:
-    Source: 'src/proxy.rs', lines 33:0-35:1
+    Source: 'src/proxy.rs', lines 45:0-47:1
     Visibility: public -/
 def proxy.request_framing
   (length : Std.U64) (transfer_encoding : Bool) (duplicate_length : Bool) :
@@ -1048,7 +1070,7 @@ def proxy.request_framing
   else ok false
 
 /-- [pathward::proxy::response_framing]:
-    Source: 'src/proxy.rs', lines 37:0-45:1
+    Source: 'src/proxy.rs', lines 49:0-57:1
     Visibility: public -/
 def proxy.response_framing
   (length : Option Std.U64) (chunked : Bool) (duplicate_length : Bool) :
@@ -1066,7 +1088,7 @@ def proxy.response_framing
       else ok false
 
 /-- [pathward::proxy::upstream_body_mode]:
-    Source: 'src/proxy.rs', lines 50:0-58:1
+    Source: 'src/proxy.rs', lines 62:0-70:1
     Visibility: public -/
 def proxy.upstream_body_mode
   (head_only : Bool) (status : Std.U16) (prefetched : Bool) :
@@ -1087,7 +1109,7 @@ def proxy.upstream_body_mode
       else ok 0#u8
 
 /-- [pathward::proxy::target_bytes]: loop 0:
-    Source: 'src/proxy.rs', lines 63:4-71:1 -/
+    Source: 'src/proxy.rs', lines 75:4-83:1 -/
 @[rust_loop]
 def proxy.target_bytes_loop
   (target : Slice Std.U8) (i : Std.Usize) : RustM Bool := do
@@ -1112,13 +1134,13 @@ def proxy.target_bytes_loop
 partial_fixpoint
 
 /-- [pathward::proxy::target_bytes]:
-    Source: 'src/proxy.rs', lines 61:0-71:1 -/
+    Source: 'src/proxy.rs', lines 73:0-83:1 -/
 @[reducible]
 def proxy.target_bytes (target : Slice Std.U8) : RustM Bool := do
   proxy.target_bytes_loop target 0#usize
 
 /-- [pathward::proxy::target_allowed]:
-    Source: 'src/proxy.rs', lines 74:0-80:1
+    Source: 'src/proxy.rs', lines 86:0-92:1
     Visibility: public -/
 def proxy.target_allowed (target : Slice Std.U8) : RustM Bool := do
   let b ← core.slice.Slice.is_empty target
@@ -1143,7 +1165,7 @@ def proxy.target_allowed (target : Slice Std.U8) : RustM Bool := do
     else ok false
 
 /-- [pathward::proxy::hop_header]:
-    Source: 'src/proxy.rs', lines 82:0-92:1
+    Source: 'src/proxy.rs', lines 94:0-104:1
     Visibility: public -/
 def proxy.hop_header («name» : Slice Std.U8) : RustM Bool := do
   let s ←
@@ -1232,7 +1254,7 @@ def proxy.hop_header («name» : Slice Std.U8) : RustM Bool := do
                   same_path «name» s8
 
 /-- [pathward::proxy::forwarding_header]:
-    Source: 'src/proxy.rs', lines 96:0-110:1
+    Source: 'src/proxy.rs', lines 108:0-122:1
     Visibility: public -/
 def proxy.forwarding_header («name» : Slice Std.U8) : RustM Bool := do
   let s ←
@@ -1295,7 +1317,7 @@ def proxy.forwarding_header («name» : Slice Std.U8) : RustM Bool := do
             else ok false
 
 /-- [pathward::response::visible]: loop 0:
-    Source: 'src/response.rs', lines 49:4-56:1
+    Source: 'src/response.rs', lines 80:4-87:1
     Visibility: public -/
 @[rust_loop]
 def response.visible_loop
@@ -1315,14 +1337,14 @@ def response.visible_loop
 partial_fixpoint
 
 /-- [pathward::response::visible]:
-    Source: 'src/response.rs', lines 47:0-56:1
+    Source: 'src/response.rs', lines 78:0-87:1
     Visibility: public -/
 @[reducible]
 def response.visible (bytes : Slice Std.U8) : RustM Bool := do
   response.visible_loop bytes 0#usize
 
 /-- [pathward::proxy::request_header]:
-    Source: 'src/proxy.rs', lines 112:0-119:1
+    Source: 'src/proxy.rs', lines 124:0-131:1
     Visibility: public -/
 def proxy.request_header
   («name» : Slice Std.U8) (value : Slice Std.U8) : RustM Bool := do
@@ -1358,7 +1380,7 @@ def proxy.request_header
   else ok false
 
 /-- [pathward::proxy::response_header]:
-    Source: 'src/proxy.rs', lines 121:0-129:1
+    Source: 'src/proxy.rs', lines 133:0-141:1
     Visibility: public -/
 def proxy.response_header
   («name» : Slice Std.U8) (value : Slice Std.U8) (encrypted : Bool) :
@@ -1850,6 +1872,42 @@ def recovery.contract_watchdog_allowed
        then ok request_current
        else ok false
 
+/-- [pathward::release::drain_incumbent]:
+    Source: 'src/release.rs', lines 6:0-14:1
+    Visibility: public -/
+def release.drain_incumbent
+  (same_listener : Bool) (same_revision : Bool) (ready : Bool)
+  (accepting1 : Bool) (stopping : Bool) :
+  RustM Bool
+  := do
+  if same_listener
+  then
+    if same_revision
+    then
+      if ready
+      then if accepting1
+           then ok (¬ stopping)
+           else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [pathward::release::activate_hosts]:
+    Source: 'src/release.rs', lines 18:0-20:1
+    Visibility: public -/
+def release.activate_hosts
+  (unchanged : Bool) (dynamic : Bool) (authorized : Bool) (current : Bool) :
+  RustM Bool
+  := do
+  if unchanged
+  then ok true
+  else
+    if dynamic
+    then if authorized
+         then ok current
+         else ok false
+    else ok false
+
 /-- [pathward::rules::valid_target]: loop 0:
     Source: 'src/rules.rs', lines 22:4-25:5
     Visibility: public -/
@@ -1888,7 +1946,7 @@ def rules.valid_target (target : Slice Std.U8) : RustM Bool := do
       | State.Reject => ok false
 
 /-- [pathward::release::generated_rule]:
-    Source: 'src/release.rs', lines 5:0-18:1
+    Source: 'src/release.rs', lines 23:0-36:1
     Visibility: public -/
 def release.generated_rule
   (url : Slice Std.U8) (target : Slice Std.U8) (entry : Slice Std.U8)
@@ -1919,7 +1977,7 @@ def release.generated_rule
     else ok false
 
 /-- [pathward::release::commit_allowed]:
-    Source: 'src/release.rs', lines 21:0-29:1
+    Source: 'src/release.rs', lines 39:0-47:1
     Visibility: public -/
 def release.commit_allowed
   (current : Slice Std.U8) (expected : Slice Std.U8) (prepared : Bool)
@@ -1941,7 +1999,7 @@ def release.commit_allowed
   else ok false
 
 /-- [pathward::release::admission_allowed]:
-    Source: 'src/release.rs', lines 32:0-34:1
+    Source: 'src/release.rs', lines 50:0-52:1
     Visibility: public -/
 def release.admission_allowed
   (active : Std.U64) (per_peer : Std.U64) (tokens : Std.U64) (draining : Bool)
@@ -1958,7 +2016,7 @@ def release.admission_allowed
     else ok false
 
 /-- [pathward::release::admission_rejection]:
-    Source: 'src/release.rs', lines 38:0-50:1
+    Source: 'src/release.rs', lines 56:0-68:1
     Visibility: public -/
 def release.admission_rejection
   (active : Std.U64) (per_peer : Std.U64) (tokens : Std.U64) (draining : Bool)
@@ -1978,7 +2036,7 @@ def release.admission_rejection
            else ok 0#u64
 
 /-- [pathward::release::dispatch_allowed]:
-    Source: 'src/release.rs', lines 53:0-55:1
+    Source: 'src/release.rs', lines 71:0-73:1
     Visibility: public -/
 def release.dispatch_allowed
   (running : Std.U64) (peer_running : Std.U64) (draining : Bool) :
@@ -1991,7 +2049,7 @@ def release.dispatch_allowed
        else ok false
 
 /-- [pathward::release::capacity_global]:
-    Source: 'src/release.rs', lines 58:0-60:1
+    Source: 'src/release.rs', lines 76:0-78:1
     Visibility: public -/
 def release.capacity_global (shared_nat : Bool) : RustM Std.U64 := do
   if shared_nat
@@ -1999,7 +2057,7 @@ def release.capacity_global (shared_nat : Bool) : RustM Std.U64 := do
   else ok 12#u64
 
 /-- [pathward::release::capacity_peer]:
-    Source: 'src/release.rs', lines 61:0-63:1
+    Source: 'src/release.rs', lines 79:0-81:1
     Visibility: public -/
 def release.capacity_peer (shared_nat : Bool) : RustM Std.U64 := do
   if shared_nat
@@ -2007,7 +2065,7 @@ def release.capacity_peer (shared_nat : Bool) : RustM Std.U64 := do
   else ok 6#u64
 
 /-- [pathward::release::capacity_queue]:
-    Source: 'src/release.rs', lines 64:0-66:1
+    Source: 'src/release.rs', lines 82:0-84:1
     Visibility: public -/
 def release.capacity_queue (shared_nat : Bool) : RustM Std.U64 := do
   if shared_nat
@@ -2015,7 +2073,7 @@ def release.capacity_queue (shared_nat : Bool) : RustM Std.U64 := do
   else ok 8#u64
 
 /-- [pathward::release::capacity_rate]:
-    Source: 'src/release.rs', lines 67:0-75:1
+    Source: 'src/release.rs', lines 85:0-93:1
     Visibility: public -/
 def release.capacity_rate
   (shared_nat : Bool) (peer : Bool) : RustM Std.U64 := do
@@ -2028,7 +2086,7 @@ def release.capacity_rate
        else ok 64#u64
 
 /-- [pathward::release::capacity_burst]:
-    Source: 'src/release.rs', lines 76:0-84:1
+    Source: 'src/release.rs', lines 94:0-102:1
     Visibility: public -/
 def release.capacity_burst
   (shared_nat : Bool) (peer : Bool) : RustM Std.U64 := do
@@ -2041,7 +2099,7 @@ def release.capacity_burst
        else ok 128#u64
 
 /-- [pathward::release::capacity_rejection]:
-    Source: 'src/release.rs', lines 85:0-103:1
+    Source: 'src/release.rs', lines 103:0-121:1
     Visibility: public -/
 def release.capacity_rejection
   (active : Std.U64) (per_peer : Std.U64) (tokens : Std.U64) (draining : Bool)
@@ -2063,14 +2121,14 @@ def release.capacity_rejection
            else ok 0#u64
 
 /-- [pathward::release::capacity_reload_allowed]:
-    Source: 'src/release.rs', lines 105:0-107:1
+    Source: 'src/release.rs', lines 123:0-125:1
     Visibility: public -/
 def release.capacity_reload_allowed
   (current : Bool) (candidate : Bool) : RustM Bool := do
   ok (current = candidate)
 
 /-- [pathward::release::migration_allowed]:
-    Source: 'src/release.rs', lines 112:0-126:1
+    Source: 'src/release.rs', lines 130:0-144:1
     Visibility: public -/
 def release.migration_allowed
   (current : Slice Std.U8) (inspected : Slice Std.U8) (candidate_ready : Bool)
@@ -2095,7 +2153,7 @@ def release.migration_allowed
   else ok false
 
 /-- [pathward::release::capacity_bucket]:
-    Source: 'src/release.rs', lines 129:0-133:1
+    Source: 'src/release.rs', lines 147:0-151:1
     Visibility: public -/
 def release.capacity_bucket
   (shared_nat : Bool) (peer : Bool) :
@@ -2107,7 +2165,7 @@ def release.capacity_bucket
   ok (rate, burst, i)
 
 /-- [pathward::release::capacity_millis]:
-    Source: 'src/release.rs', lines 136:0-139:1
+    Source: 'src/release.rs', lines 154:0-157:1
     Visibility: public -/
 def release.capacity_millis (elapsed_ns : Std.U128) : RustM Std.U64 := do
   let ms ← elapsed_ns / 1000000#u128
@@ -2116,7 +2174,7 @@ def release.capacity_millis (elapsed_ns : Std.U128) : RustM Std.U64 := do
   else ok (UScalar.cast .U64 ms)
 
 /-- [pathward::release::capacity_refill]:
-    Source: 'src/release.rs', lines 144:0-153:1
+    Source: 'src/release.rs', lines 162:0-171:1
     Visibility: public -/
 def release.capacity_refill
   (credit : Std.U64) (rate : Std.U64) (burst : Std.U64) (elapsed_ns : Std.U128)
@@ -2142,7 +2200,7 @@ def release.capacity_refill
         ok (balance, ms > 0#u64)
 
 /-- [pathward::release::RetryGate]
-    Source: 'src/release.rs', lines 156:0-160:1
+    Source: 'src/release.rs', lines 174:0-178:1
     Visibility: public -/
 @[discriminant isize]
 inductive release.RetryGate where
@@ -2151,7 +2209,7 @@ inductive release.RetryGate where
 | Ignore : release.RetryGate
 
 /-- [pathward::release::retry_gate]:
-    Source: 'src/release.rs', lines 164:0-172:1
+    Source: 'src/release.rs', lines 182:0-190:1
     Visibility: public -/
 def release.retry_gate
   (validated : Bool) (may_retry : Bool) : RustM release.RetryGate := do
@@ -2162,8 +2220,40 @@ def release.retry_gate
     then ok release.RetryGate.CheckLimits
     else ok release.RetryGate.Ignore
 
+/-- [pathward::release::QuicHandshakeOutcome]
+    Source: 'src/release.rs', lines 195:0-201:1
+    Visibility: public -/
+@[discriminant isize]
+inductive release.QuicHandshakeOutcome where
+| AlreadyRecorded : release.QuicHandshakeOutcome
+| Confirmed : release.QuicHandshakeOutcome
+| Timeout : release.QuicHandshakeOutcome
+| Failed : release.QuicHandshakeOutcome
+| Abandoned : release.QuicHandshakeOutcome
+
+/-- [pathward::release::quic_handshake_outcome]:
+    Source: 'src/release.rs', lines 203:0-220:1
+    Visibility: public -/
+def release.quic_handshake_outcome
+  (already_recorded : Bool) (confirmed : Bool) (timed_out : Bool)
+  (failed : Bool) :
+  RustM release.QuicHandshakeOutcome
+  := do
+  if already_recorded
+  then ok release.QuicHandshakeOutcome.AlreadyRecorded
+  else
+    if confirmed
+    then ok release.QuicHandshakeOutcome.Confirmed
+    else
+      if timed_out
+      then ok release.QuicHandshakeOutcome.Timeout
+      else
+        if failed
+        then ok release.QuicHandshakeOutcome.Failed
+        else ok release.QuicHandshakeOutcome.Abandoned
+
 /-- [pathward::release::retry_take]:
-    Source: 'src/release.rs', lines 175:0-181:1
+    Source: 'src/release.rs', lines 223:0-229:1
     Visibility: public -/
 def release.retry_take
   (global : Std.U64) (peer : Std.U64) :
@@ -2179,8 +2269,57 @@ def release.retry_take
       let i1 ← peer - 1000#u64
       ok (some (i, i1))
 
+/-- [pathward::response::precompressed_allowed]:
+    Source: 'src/response.rs', lines 5:0-14:1
+    Visibility: public -/
+def response.precompressed_allowed
+  (original : Bool) (sidecar : Bool) (same_content : Bool) (unchanged : Bool)
+  (negotiated : Bool) (ranged : Bool) :
+  RustM Bool
+  := do
+  if original
+  then
+    if sidecar
+    then
+      if same_content
+      then
+        if unchanged
+        then if negotiated
+             then ok (¬ ranged)
+             else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [pathward::response::Http3Advertisement]
+    Source: 'src/response.rs', lines 19:0-23:1
+    Visibility: public -/
+@[discriminant isize]
+inductive response.Http3Advertisement where
+| Omit : response.Http3Advertisement
+| Clear : response.Http3Advertisement
+| Announce : Std.U16 → response.Http3Advertisement
+
+/-- [pathward::response::http3_advertisement]:
+    Source: 'src/response.rs', lines 25:0-33:1
+    Visibility: public -/
+def response.http3_advertisement
+  (tls1 : Bool) (listener : Std.U16) (enabled : Bool) :
+  RustM response.Http3Advertisement
+  := do
+  if tls1
+  then
+    if listener = 0#u16
+    then ok response.Http3Advertisement.Omit
+    else
+      if enabled
+      then ok (response.Http3Advertisement.Announce listener)
+      else ok response.Http3Advertisement.Clear
+  else ok response.Http3Advertisement.Omit
+
 /-- [pathward::response::authority_port]:
-    Source: 'src/response.rs', lines 6:0-14:1
+    Source: 'src/response.rs', lines 37:0-45:1
     Visibility: public -/
 def response.authority_port
   («local» : Std.U16) (encrypted : Bool) (redirect : Bool) :
@@ -2193,7 +2332,7 @@ def response.authority_port
        else ok «local»
 
 /-- [pathward::response::authority_port_allowed]:
-    Source: 'src/response.rs', lines 17:0-25:1
+    Source: 'src/response.rs', lines 48:0-56:1
     Visibility: public -/
 def response.authority_port_allowed
   (explicit : Option Std.U16) (expected : Std.U16) : RustM Bool := do
@@ -2205,7 +2344,7 @@ def response.authority_port_allowed
     | some port => ok (port = expected)
 
 /-- [pathward::response::forwarded_port]:
-    Source: 'src/response.rs', lines 29:0-44:1
+    Source: 'src/response.rs', lines 60:0-75:1
     Visibility: public -/
 def response.forwarded_port
   (explicit : Option Std.U16) (expected : Std.U16) (encrypted : Bool) :
@@ -2225,7 +2364,7 @@ def response.forwarded_port
   else ok 0#u16
 
 /-- [pathward::response::header_name]:
-    Source: 'src/response.rs', lines 58:0-66:1
+    Source: 'src/response.rs', lines 89:0-97:1
     Visibility: public -/
 def response.header_name («name» : Slice Std.U8) : RustM Bool := do
   let s ←
@@ -2297,7 +2436,7 @@ def response.header_name («name» : Slice Std.U8) : RustM Bool := do
               same_path «name» s6
 
 /-- [pathward::response::header_allowed]:
-    Source: 'src/response.rs', lines 68:0-70:1
+    Source: 'src/response.rs', lines 99:0-101:1
     Visibility: public -/
 def response.header_allowed
   («name» : Slice Std.U8) (value : Slice Std.U8) : RustM Bool := do
@@ -2315,7 +2454,7 @@ def response.header_allowed
   else ok false
 
 /-- [pathward::response::host_bytes]: loop 0:
-    Source: 'src/response.rs', lines 78:4-86:1
+    Source: 'src/response.rs', lines 109:4-117:1
     Visibility: public -/
 @[rust_loop]
 def response.host_bytes_loop
@@ -2381,7 +2520,7 @@ def response.host_bytes_loop
 partial_fixpoint
 
 /-- [pathward::response::host_bytes]:
-    Source: 'src/response.rs', lines 73:0-86:1
+    Source: 'src/response.rs', lines 104:0-117:1
     Visibility: public -/
 def response.host_bytes (host : Slice Std.U8) : RustM Bool := do
   let b ← core.slice.Slice.is_empty host
@@ -2466,7 +2605,7 @@ def serving.request_path
     else ok none
 
 /-- [pathward::response::redirect_allowed]:
-    Source: 'src/response.rs', lines 90:0-96:1
+    Source: 'src/response.rs', lines 121:0-127:1
     Visibility: public -/
 def response.redirect_allowed
   (host : Slice Std.U8) (configured_host : Slice Std.U8)
@@ -2509,7 +2648,7 @@ def response.redirect_allowed
     else ok false
 
 /-- [pathward::response::route_matches]:
-    Source: 'src/response.rs', lines 99:0-105:1
+    Source: 'src/response.rs', lines 130:0-136:1
     Visibility: public -/
 def response.route_matches
   (path : Slice Std.U8) («from» : Slice Std.U8) («prefix» : Bool) :
@@ -2979,8 +3118,30 @@ def serving.file_allowed
     else ok false
   else ok false
 
+/-- [pathward::streaming::extended_connect]:
+    Source: 'src/streaming.rs', lines 5:0-14:1
+    Visibility: public -/
+def streaming.extended_connect
+  (connect : Bool) (websocket : Bool) (early : Bool) (framed : Bool)
+  (proxy1 : Bool) (enabled : Bool) :
+  RustM Bool
+  := do
+  if connect
+  then
+    if websocket
+    then
+      if early
+      then ok false
+      else if framed
+           then ok false
+           else if proxy1
+                then ok enabled
+                else ok false
+    else ok false
+  else ok false
+
 /-- [pathward::streaming::upgrade_request]:
-    Source: 'src/streaming.rs', lines 4:0-15:1
+    Source: 'src/streaming.rs', lines 17:0-28:1
     Visibility: public -/
 def streaming.upgrade_request
   (enabled : Bool) (get : Bool) (length : Std.U64) (prefetched : Std.U64)
@@ -3009,7 +3170,7 @@ def streaming.upgrade_request
   else ok false
 
 /-- [pathward::streaming::upgrade_response]:
-    Source: 'src/streaming.rs', lines 18:0-38:1
+    Source: 'src/streaming.rs', lines 31:0-51:1
     Visibility: public -/
 def streaming.upgrade_response
   (requested : Bool) (version : Bool) (status : Std.U16) (upgrade : Bool)
@@ -3042,7 +3203,7 @@ def streaming.upgrade_response
   else ok false
 
 /-- [pathward::streaming::sse_response]:
-    Source: 'src/streaming.rs', lines 40:0-48:1
+    Source: 'src/streaming.rs', lines 53:0-61:1
     Visibility: public -/
 def streaming.sse_response
   (enabled : Bool) (head : Bool) (status : Std.U16) (event_type : Bool)
@@ -3062,7 +3223,7 @@ def streaming.sse_response
   else ok false
 
 /-- [pathward::streaming::byte_limit]:
-    Source: 'src/streaming.rs', lines 50:0-52:1
+    Source: 'src/streaming.rs', lines 63:0-65:1
     Visibility: public -/
 def streaming.byte_limit (limit : Std.U64) : RustM Bool := do
   if limit > 0#u64
@@ -3070,7 +3231,7 @@ def streaming.byte_limit (limit : Std.U64) : RustM Bool := do
   else ok false
 
 /-- [pathward::streaming::bytes_fit]:
-    Source: 'src/streaming.rs', lines 53:0-55:1
+    Source: 'src/streaming.rs', lines 66:0-68:1
     Visibility: public -/
 def streaming.bytes_fit
   (used : Std.U64) (next : Std.U64) (limit : Std.U64) : RustM Bool := do
@@ -3084,7 +3245,7 @@ def streaming.bytes_fit
   else ok false
 
 /-- [pathward::streaming::time_limits]:
-    Source: 'src/streaming.rs', lines 58:0-60:1
+    Source: 'src/streaming.rs', lines 71:0-73:1
     Visibility: public -/
 def streaming.time_limits (idle : Std.U64) (total : Std.U64) : RustM Bool := do
   if idle >= 100#u64
@@ -3097,7 +3258,7 @@ def streaming.time_limits (idle : Std.U64) (total : Std.U64) : RustM Bool := do
   else ok false
 
 /-- [pathward::streaming::running]:
-    Source: 'src/streaming.rs', lines 61:0-63:1
+    Source: 'src/streaming.rs', lines 74:0-76:1
     Visibility: public -/
 def streaming.running
   (stopped : Bool) (elapsed : Std.U64) (quiet : Std.U64) (idle : Std.U64)
@@ -3115,7 +3276,7 @@ def streaming.running
     else ok false
 
 /-- [pathward::streaming::admission]:
-    Source: 'src/streaming.rs', lines 64:0-66:1
+    Source: 'src/streaming.rs', lines 77:0-79:1
     Visibility: public -/
 def streaming.admission (active : Std.U64) (stopped : Bool) : RustM Bool := do
   if stopped
@@ -3123,7 +3284,7 @@ def streaming.admission (active : Std.U64) (stopped : Bool) : RustM Bool := do
   else ok (active < 16#u64)
 
 /-- [pathward::streaming::peer_admission]:
-    Source: 'src/streaming.rs', lines 68:0-70:1
+    Source: 'src/streaming.rs', lines 81:0-83:1
     Visibility: public -/
 def streaming.peer_admission
   (active : Std.U64) (peer : Std.U64) (stopped : Bool) : RustM Bool := do
@@ -3133,7 +3294,7 @@ def streaming.peer_admission
   else ok false
 
 /-- [pathward::streaming::service_limit]:
-    Source: 'src/streaming.rs', lines 71:0-73:1
+    Source: 'src/streaming.rs', lines 84:0-86:1
     Visibility: public -/
 def streaming.service_limit (limit : Std.U64) : RustM Bool := do
   if limit > 0#u64
@@ -3141,7 +3302,7 @@ def streaming.service_limit (limit : Std.U64) : RustM Bool := do
   else ok false
 
 /-- [pathward::streaming::service_admission]:
-    Source: 'src/streaming.rs', lines 74:0-76:1
+    Source: 'src/streaming.rs', lines 87:0-89:1
     Visibility: public -/
 def streaming.service_admission
   (active : Std.U64) (captured : Std.U64) (current : Std.U64) :
@@ -3159,7 +3320,7 @@ def streaming.service_admission
   else ok false
 
 /-- [pathward::streaming::origin_allowed]:
-    Source: 'src/streaming.rs', lines 77:0-79:1
+    Source: 'src/streaming.rs', lines 90:0-92:1
     Visibility: public -/
 def streaming.origin_allowed
   (present : Bool) (same : Bool) (listed1 : Bool) : RustM Bool := do
@@ -3170,7 +3331,7 @@ def streaming.origin_allowed
   else ok true
 
 /-- [pathward::streaming::deflate_allowed]:
-    Source: 'src/streaming.rs', lines 80:0-89:1
+    Source: 'src/streaming.rs', lines 93:0-102:1
     Visibility: public -/
 def streaming.deflate_allowed
   (enabled : Bool) (offered : Bool) (selected : Bool) (server_reset : Bool)
@@ -3298,6 +3459,43 @@ def tls.renewal_due
       let remaining ← not_after - now
       let i ← lifetime / 3#u64
       ok (remaining <= i)
+
+/-- [pathward::tls::bad_nonce_retry]:
+    Source: 'src/tls.rs', lines 61:0-69:1
+    Visibility: public -/
+def tls.bad_nonce_retry
+  (retried : Bool) (status : Std.U16) (exact_problem : Bool)
+  (fresh_nonce : Bool) (deferred : Bool) :
+  RustM Bool
+  := do
+  if retried
+  then ok false
+  else
+    if status = 400#u16
+    then
+      if exact_problem
+      then if fresh_nonce
+           then ok (¬ deferred)
+           else ok false
+      else ok false
+    else ok false
+
+/-- [pathward::tls::renewal_delay]:
+    Source: 'src/tls.rs', lines 74:0-89:1
+    Visibility: public -/
+def tls.renewal_delay
+  (backoff : Std.U64) (retry_after : Std.U64) : RustM Std.U64 := do
+  let «local» ←
+    if backoff < 60#u64
+    then ok 60#u64
+    else if backoff > 3600#u64
+         then ok 3600#u64
+         else ok backoff
+  if retry_after > 86400#u64
+  then ok 86400#u64
+  else if retry_after > «local»
+       then ok retry_after
+       else ok «local»
 
 /-- [pathward::upstream::probe_allowed]:
     Source: 'src/upstream.rs', lines 4:0-12:1

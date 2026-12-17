@@ -154,9 +154,12 @@ fn accept_key(key: &str) -> String {
     // RFC 6455's fixed SHA-1 challenge, not a signature or password hash.
     let input = format!("{key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11");
     let digest = ring::digest::digest(&ring::digest::SHA1_FOR_LEGACY_USE_ONLY, input.as_bytes());
+    base64(digest.as_ref())
+}
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const B64: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(28);
-    for c in digest.as_ref().chunks(3) {
+    for c in bytes.chunks(3) {
         let a = c[0] as usize;
         let b = c.get(1).copied().unwrap_or(0) as usize;
         let d = c.get(2).copied().unwrap_or(0) as usize;
@@ -344,6 +347,9 @@ pub(crate) struct Live {
     started: Instant,
 }
 impl Live {
+    pub(crate) fn into_tunnel(self) -> (TcpStream, Vec<u8>, Instant) {
+        (self.socket, self.prefix, self.started)
+    }
     pub fn new(mode: Mode, socket: TcpStream, prefix: Vec<u8>) -> Self {
         Self {
             mode,

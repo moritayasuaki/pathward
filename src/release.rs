@@ -1,6 +1,24 @@
 //! Manifest correspondence and durable release activation decisions.
 use crate::{rules::valid_target, same_path, valid_path};
 
+/// The incumbent is only drained after the new generation acknowledges
+/// readiness on the same listener with the same published revision.
+pub fn drain_incumbent(
+    same_listener: bool,
+    same_revision: bool,
+    ready: bool,
+    accepting: bool,
+    stopping: bool,
+) -> bool {
+    same_listener && same_revision && ready && accepting && !stopping
+}
+
+/// Changing the active hostname set requires a pre-authorized certificate
+/// set. Merely naming a host in a reload cannot authorize an ACME order.
+pub fn activate_hosts(unchanged: bool, dynamic: bool, authorized: bool, current: bool) -> bool {
+    unchanged || (dynamic && authorized && current)
+}
+
 /// The adapter supplies one entry from the explicit manifest. No discovery.
 pub fn generated_rule(url: &[u8], target: &[u8], entry: &[u8], root_alias: bool) -> bool {
     if url.is_empty() {
@@ -168,6 +186,36 @@ pub fn retry_gate(validated: bool, may_retry: bool) -> RetryGate {
         RetryGate::CheckLimits
     } else {
         RetryGate::Ignore
+    }
+}
+
+/// Terminal observations only. A later connection error must never
+/// reclassify an already recorded handshake. No outcome grants admission.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QuicHandshakeOutcome {
+    AlreadyRecorded,
+    Confirmed,
+    Timeout,
+    Failed,
+    Abandoned,
+}
+
+pub fn quic_handshake_outcome(
+    already_recorded: bool,
+    confirmed: bool,
+    timed_out: bool,
+    failed: bool,
+) -> QuicHandshakeOutcome {
+    if already_recorded {
+        QuicHandshakeOutcome::AlreadyRecorded
+    } else if confirmed {
+        QuicHandshakeOutcome::Confirmed
+    } else if timed_out {
+        QuicHandshakeOutcome::Timeout
+    } else if failed {
+        QuicHandshakeOutcome::Failed
+    } else {
+        QuicHandshakeOutcome::Abandoned
     }
 }
 

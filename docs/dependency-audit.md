@@ -1,5 +1,57 @@
 # Server dependency audit — 2026-10-30
 
+## HTTP/3 supervisor and compatibility testing
+
+This upgrade adds no package or lockfile change. The Linux server now requests
+`rustix` 1.1.6 features `net` and `event` directly in production for descriptor
+passing and bounded polling. Both were in the reviewed aggregate feature graph.
+Quinn's existing UDP metadata and abstract socket interfaces preserve the peer
+address. The locked ring implementation supplies the per-worker random key,
+nonce and HMAC. The routing tag has no role in Retry verification.
+The [vendored h3 patch](../vendor/h3/PROVENANCE.md) changes the server's
+GOAWAY offset on peer shutdown. The inventory pins the source and provenance
+changes. The Linux harness uses the same client libraries as the server.
+
+## Reliability and transport changes, 2026-12-16
+
+No package, version or feature was added for these changes. The server now
+uses 155 registry packages and one local copy of the previously locked h3
+0.0.8 alongside the existing local crates. Only the h3 source and checksum
+lines changed in the server lockfile. The [patch provenance](../vendor/h3/PROVENANCE.md)
+describes the protocol identifier and header checks. The server inventory pins
+all 55 files. The audit also scans the corresponding original h3 registry entry
+with the checksum from the prior lockfile. Its unmodified upstream code emits
+nine compiler warnings with Rust 1.99.1, covering unused and dead code and
+elided lifetimes. The local WebSocket changes are confined to two source files.
+
+The [ACME changes](../vendor/rustls-acme/PROVENANCE.md) are pinned in both
+the server and comparison graphs. These features reuse ring, rustls, webpki-roots,
+httpdate, gzip and zstd support already in the reviewed graph. The file-worker
+queue and handoff channel use the standard library. The Linux worker pin uses
+existing rustix APIs. The extracted Rust core has no external dependencies.
+
+The lockfile and original-package scans with cargo-audit 0.22.2 and RustSec
+[revision e6a4960](https://github.com/RustSec/advisory-db/commit/e6a4960f44887d97ef7978baf51dbfcb12c89ef2)
+reported zero findings and warnings. Advisory scans do not verify the local
+source changes or establish that a dependency is correct.
+
+## QUIC diagnostics review, 2026-12-16
+
+The server now directly uses `tracing-core` 0.1.36 at runtime. It was already
+a direct test dependency and a transitive runtime package. The reviewed
+features, package list and lockfiles are unchanged by the diagnostics change. The pure core still has
+zero external dependencies.
+
+The [observer](../server/src/http3_token.rs) scopes its dispatcher to the
+dedicated QUIC worker. It matches the pinned event metadata and compares
+only the expected static message in place. It has no writer or event buffer.
+Updating Quinn can break observation, so the port-change test checks both
+rejection and metric delivery. The observer remains outside admission decisions.
+
+`cargo-audit` 0.22.2 with RustSec revision
+[`e6a4960`](https://github.com/RustSec/advisory-db/commit/e6a4960f44887d97ef7978baf51dbfcb12c89ef2)
+reported no findings or warnings across all five lockfiles.
+
 ## JSON and async dependency review, 2026-12-12
 
 The administrator and the vendored ACME manifest now pin `serde_json` 1.0.157

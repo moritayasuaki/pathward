@@ -29,7 +29,7 @@ Symlink configuration files are refused. Trusted local filesystem operations can
 still block in the kernel; NONBLOCK does not time-limit regular-file I/O.
 
 The reload worker serializes and coalesces signals. It parses and compiles the
-whole candidate, checks the unchanged host set and exclusion of private ACME
+whole candidate, checks the host policy and exclusion of private ACME
 and managed control storage, then pins every candidate document root with the existing no-symlink
 opener. It commits one immutable snapshot (owned host/rule/redirect/header bytes plus pinned root
 descriptors) under a short write lock. Any parse, schema, identity, isolation,
@@ -51,12 +51,32 @@ configurations. Old root descriptors close when their last snapshot reference en
 pathname with another directory. Missing published files are still denied at
 request time; reload validates roots and rules, not every file's contents.
 
-**Restart required:** the top-level capacity profile, adding/removing/changing hostnames, listener and monitoring
-addresses, ACME directory/contact/cache identity and other CLI options. Host order
-may change. A reload preserves the domain set and its configured certificate
-groups. Provision a separate cache when transitioning a single certificate to
+The capacity profile, listener and monitoring addresses, ACME directory, contact
+and configured certificate groups remain startup settings. Host order may change.
+The default reload policy retains exactly the configured hostnames. Provision a separate cache when transitioning a single certificate to
 groups. Library users pass the same validated base cache path to
 `Server::new_with_cache` and the ACME manager or group constructor.
+
+## Dynamic hosts
+
+Start `serve-tls` with `--dynamic-hosts` and explicitly list **all** allowed
+names with `--acme-group`, including any names reserved for later publication.
+For example, `--acme-group a.example --acme-group b.example` reserves both
+groups even if the KDL initially lists only `a.example`. The operator must own
+every reserved name. ACME workers may place orders for them at startup.
+A reload cannot request a new name from the CA.
+
+A change to the active host set requires current certificates for all proposed
+hosts and successful file checks. Ordinary SNI selection consults the same
+snapshot as HTTP host lookup. Withdrawn names lose normal handshakes and new
+requests. Already admitted requests may finish. ACME challenge selection
+remains available to the approved workers. This mode disables QUIC resumption
+and 0-RTT to avoid carrying a ticket across withdrawal and reactivation.
+Address validation is unchanged. Changing the approved set or CA still needs
+explicit provisioning and restart.
+
+For binary upgrades on a single TCP listener with optional same-port Linux
+HTTP/3, see [worker handoff](worker-handoff.md).
 
 ## Graceful shutdown
 

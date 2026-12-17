@@ -1,5 +1,48 @@
 use pathward::tls::*;
 #[test]
+fn only_one_unambiguous_nonce_rejection_can_retry() {
+    for flags in 0..16 {
+        for status in [0, 200, 399, 400, 401, 429, 500, u16::MAX] {
+            assert_eq!(
+                bad_nonce_retry(
+                    flags & 1 != 0,
+                    status,
+                    flags & 2 != 0,
+                    flags & 4 != 0,
+                    flags & 8 != 0
+                ),
+                flags == 6 && status == 400
+            );
+        }
+    }
+}
+
+#[test]
+fn renewal_delay_never_shortens_the_local_delay_or_spins() {
+    let samples = [
+        0,
+        59,
+        60,
+        61,
+        3599,
+        3600,
+        3601,
+        86_399,
+        86_400,
+        86_401,
+        u64::MAX,
+    ];
+    for backoff in samples {
+        for hint in samples {
+            assert_eq!(
+                renewal_delay(backoff, hint),
+                backoff.clamp(60, 3600).max(hint.min(86_400))
+            );
+        }
+    }
+}
+
+#[test]
 fn identity_requires_nonempty_exact_sni_and_host() {
     assert!(identity_allowed(b"a.test", b"a.test", b"a.test"));
     for (s, h, c) in [

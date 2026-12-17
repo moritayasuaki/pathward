@@ -184,7 +184,7 @@ fn resumption_before_finished_denies_proxy_and_rechecks_publication() {
     #[cfg(not(target_os = "linux"))]
     let publication = String::new();
     let source = format!(
-        "capacity \"shared-nat\"\nsite \"app.example\" {{\ntls \"auto\"\n{publication}reverse-proxy \"{}\"\nproxy-path \"/api\"\n}}",
+        "capacity \"shared-nat\"\nsite \"app.example\" {{\ntls \"auto\"\n{publication}reverse-proxy \"{}\"\nproxy-path \"/api\"\nproxy-stream \"websocket\"\n}}",
         backend.local_addr().unwrap()
     );
     let parsed = pathward_config::ParsedConfig::parse(&source).unwrap();
@@ -280,7 +280,18 @@ fn resumption_before_finished_denies_proxy_and_rechecks_publication() {
                                     cases.push(("GET", "/", 200));
                                     cases.push(("GET", "/?secret=value", 425));
                                 }
-                                let mut requests = Vec::new();
+                                // No Early-Data field: only the unconfirmed QUIC handshake
+                                // distinguishes this otherwise permitted WebSocket CONNECT.
+                                let ws = http_types::Request::builder()
+                                    .method("CONNECT")
+                                    .uri("https://app.example/api/chat")
+                                    .extension(h3::ext::Protocol::WEBSOCKET)
+                                    .header("origin", "https://app.example")
+                                    .header("sec-websocket-version", "13")
+                                    .body(())
+                                    .unwrap();
+                                let mut requests =
+                                    vec![(client.send_request(ws).await.unwrap(), 425)];
                                 for (method, path, status) in cases {
                                     let mut s = client
                                         .send_request(
@@ -395,9 +406,9 @@ fn resumption_before_finished_denies_proxy_and_rechecks_publication() {
         #[cfg(target_os = "linux")]
         {
             assert_eq!(server.observe.early_static.load(Ordering::Relaxed), 1);
-            assert_eq!(server.observe.early_rejected.load(Ordering::Relaxed), 3);
+            assert_eq!(server.observe.early_rejected.load(Ordering::Relaxed), 4);
         }
         #[cfg(not(target_os = "linux"))]
-        assert_eq!(server.observe.early_rejected.load(Ordering::Relaxed), 2);
+        assert_eq!(server.observe.early_rejected.load(Ordering::Relaxed), 3);
     });
 }

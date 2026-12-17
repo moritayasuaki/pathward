@@ -1,4 +1,53 @@
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
+
+/// A fixed dial address and a separate WebPKI identity. No resolver or
+/// client-provided authority participates in either decision.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct HttpsUpstream<'a> {
+    name: &'a str,
+    address: SocketAddr,
+}
+impl<'a> HttpsUpstream<'a> {
+    pub(crate) fn parse(name: &'a str, literal: &str) -> Option<Self> {
+        let address = literal.parse::<SocketAddr>().ok()?;
+        if !super::valid_host(name)
+            || !name.contains('.')
+            || !name
+                .rsplit('.')
+                .next()?
+                .bytes()
+                .any(|b| b.is_ascii_lowercase())
+            || address.to_string() != literal
+            || !Self::address_allowed(address)
+        {
+            return None;
+        }
+        Some(Self { name, address })
+    }
+    pub fn address_allowed(address: SocketAddr) -> bool {
+        address.port() != 0
+            && SocketAddr::new(address.ip(), address.port()) == address
+            && match address.ip() {
+                IpAddr::V4(ip) => {
+                    ip.octets()[0] != 0
+                        && ip.octets()[0] < 224
+                        && !ip.is_link_local()
+                        && (!ip.is_loopback() || ip == std::net::Ipv4Addr::LOCALHOST)
+                }
+                IpAddr::V6(ip) => {
+                    ip.is_loopback()
+                        || ((ip.segments()[0] & 0xe000 == 0x2000 || ip.is_unique_local())
+                            && !ip.is_unicast_link_local())
+                }
+            }
+    }
+    pub fn address(self) -> SocketAddr {
+        self.address
+    }
+    pub fn name(self) -> &'a str {
+        self.name
+    }
+}
 
 #[derive(Clone, Debug)]
 pub struct ProxyRoute<'a> {

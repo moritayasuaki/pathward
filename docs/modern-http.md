@@ -2,10 +2,11 @@
 
 The ordinary execution path now polls network waits cooperatively on four fixed
 threads (at most 64 tasks on each). Incomplete heads and finite downstream writes
-use the existing I/O reactor; request-body reads, upstream connect/head/body waits
-and TLS handshakes yield to other tasks. Local filesystem operations and bounded
-compression still execute synchronously. This is not a guarantee against a hung
-filesystem. WebSocket and HTTP/1 SSE retain the separate 16-thread stream pool.
+use the existing I/O reactor. Request-body reads, upstream connect/head/body waits
+and TLS handshakes yield to other tasks. [Four file workers](static-performance.md)
+handle static opens, reads and static compression. Snapshot preparation and
+proxy response compression still run synchronously. HTTP/1 WebSocket and SSE
+retain the separate 16-thread stream pool.
 
 Global/per-peer admission, rate credits and cross-generation service limits still
 apply. `capacity "shared-nat"` is necessary for a 24-client workload; the standard
@@ -104,12 +105,13 @@ valid on a static site and survives managed configuration generation/reload.
   streams to 64 KiB total each. Raw request frame bytes are bounded before library
   buffering, then extended to twice the accepted body cap plus 32 KiB. QUIC
   windows, crypto buffers, pending handshakes and send buffers are explicitly
-  finite. DATAGRAM/WebTransport/extended CONNECT are disabled.
-- WebSockets continue over HTTP/1.1 Upgrade. RFC 8441/9220 extended CONNECT is
-  not advertised. Upstreams use numeric loopback HTTP/1 with one socket per
-  exchange. [Backend pools](reverse-proxy.md#local-backend-pools) can distribute
-  requests across local replicas. Remote HTTPS, DNS and upstream HTTP/2/3
-  require a different transport.
+  finite. DATAGRAM and WebTransport remain disabled.
+- WebSockets use HTTP/1.1 Upgrade or [extended CONNECT](streaming.md#extended-connect)
+  over HTTP/2 and HTTP/3. Streams still require a local application.
+  [Backend pools](reverse-proxy.md#local-backend-pools) distribute requests
+  across local replicas. Finite single-backend sites may use a
+  [fixed HTTPS origin or opt-in connection reuse](upstream-transports.md).
+  DNS discovery and upstream HTTP/2 or HTTP/3 are outside this transport.
 
 The adapters retain the raw path/query, validate `:authority` against SNI, reject
 ambiguous Host/content-length/hop fields and trailers, then call the same policy
@@ -117,9 +119,41 @@ and confined file responder. A stream snapshots policy before its body; reload
 changes subsequent requests, while existing requests retain their admitted
 snapshot. Decoding a transport header never grants a file by itself.
 
+## Per-site HTTP/3 advertisement
+
+```kdl
+site "app.example" {
+    tls "auto"
+    http3-advertise "off"
+    reverse-proxy "127.0.0.1:3000"
+}
+```
+
+When `--experimental-http3` is active, the default `"on"` advertises the
+listener port for 60 seconds. `"off"` sends `Alt-Svc: clear` on the same finite
+TLS static and proxy responses. This asks the client to forget cached
+alternatives for this origin. Upstream headers cannot supply an alternate
+destination. Plain HTTP and servers without the listener omit this field.
+
+Use the normal configuration check and reload path. A request already admitted
+under the old configuration keeps it. Later requests, including new streams on
+an existing connection, use the new policy. Omit the directive or use `"on"`
+to restore discovery. A rejected reload preserves the previous setting.
+Managed publication preserves explicit opt-outs. Upgrade the generator and
+server before introducing this directive to a managed site.
+
+This setting changes discovery. The UDP listener continues to serve direct
+HTTP/3 requests, including on opted-out sites. A client must receive the clear
+response before it can act on it. Existing connections, address validation,
+0-RTT rules and normal HTTP/2 service remain unchanged. Only the client can
+choose to retry over TCP after a failed QUIC connection.
+
 ## QUIC address changes and early data
 
 Every new connection must return a Retry token for its current IP and UDP port.
+In [supervised Linux mode](worker-handoff.md#http3-on-linux), the parent
+passes the original peer address to Quinn, including during a worker switch.
+Established connections stay with their original worker until drain ends.
 Reusing a confirmed connection avoids another Retry. The listener limits
 challenges independently of connection admission and ignores excess Initials.
 See [QUIC Retry and amplification](quic-retry.md) for limits, metrics and
@@ -140,7 +174,7 @@ after an IP/port move. Migration cannot get new admission credit by changing IP.
 This sacrifices current-path IP logging to preserve the abuse boundary. This
 attribution must be understood by upstream applications that use client IP.
 
-TLS 1.3 resumption uses a 256-entry in-memory, stateful session cache and two
+With the default fixed hostname set, TLS 1.3 resumption uses a 256-entry in-memory, stateful session cache and two
 single-use tickets per successful connection. No resumption secrets are persisted;
 restart loses tickets and falls back to a full handshake. Resumption authenticates
 with the cached session; it does not exchange a fresh certificate. The server
@@ -172,7 +206,9 @@ bounded Accept-Encoding/q values, exclusions and identity refusal. Only successf
 GET/HEAD text/JS/JSON/XML/SVG/Wasm representations of 1 KiB–4 MiB are considered.
 Cookie/Authorization/query, Set-Cookie/private responses, Range, existing encoding,
 and request/response no-transform exclude compression. SSE, mutations and large
-files stay uncompressed. Request/upstream decompression is not implemented.
+files stay uncompressed. Explicitly published, verified [precompressed
+assets](static-performance.md) can supply the negotiated bytes. PathWard
+does not decompress requests or upstream responses.
 
 Compression has a 16 MiB logical workspace reservation, fixed low effort, and an
 output cap no larger than the original. It is used only when saving over 32 bytes.
@@ -218,8 +254,11 @@ qlog, QUIC datagrams or Tokio multithread runtime. zstd defaults are disabled:
 no dictionaries/legacy/multithread/bindgen; zstd-sys compiles bundled Zstandard
 1.5.7 C through the existing build toolchain. This is an added native-code trust
 boundary. Do not set `ZSTD_SYS_USE_PKG_CONFIG` in the reviewed build environment.
-flate2 uses the Rust miniz_oxide backend. Production only encodes; test decoders
-are not network request paths.
+flate2 uses the Rust miniz_oxide backend. During snapshot preparation, PathWard
+decodes bounded, explicitly published gzip and zstd assets for comparison with
+the original. Neither requests nor upstream responses enter these decoders.
+The [h3 patch](../vendor/h3/PROVENANCE.md) adds the WebSocket protocol to
+the pinned crate and enforces pseudo-header checks.
 
 Focused source review covered header buffering before decoded-size enforcement,
 connection/stream credit retention, shutdown and failed handshakes, stream resets,
@@ -253,8 +292,8 @@ The local `soak_server` can enable `PATHWARD_TEST_H2_DIAGNOSTICS=1` to distingui
 pending-reset and internal-reset limits. Its subscriber accepts only two h2 WARN
 targets, emits at most 16 fixed-category records, and discards all formatted
 messages. It does not subscribe to request/header/frame or span fields. The
-`tracing-core` development dependency was already present with identical features
-in the reviewed graph; no package or production dependency was added.
+QUIC worker uses the same locked `tracing-core` package for
+[one diagnostic event](quic-retry.md#handshake-diagnostics).
 
 The reload regression also exercises two separate 32-stream cancellation waves
 while all 64 global pending slots are held. Previously cancelled requests waited

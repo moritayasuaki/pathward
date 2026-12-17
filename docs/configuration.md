@@ -54,9 +54,12 @@ DNS, certificate eligibility, or root confinement.
 | Node | Meaning | Required constraints |
 | --- | --- | --- |
 | `site "host" { ... }` | Independent virtual-host table | 1–16 sites; unique lowercase ASCII DNS-style hostname, no port, scheme, wildcard, trailing dot, or empty label |
+| `http3-advertise "off"` | Withdraw cached HTTP/3 alternatives for this origin | Optional once per site, `"on"` by default. Requires the running QUIC listener to emit either value. [Reload behavior](modern-http.md#per-site-http3-advertisement) |
 | `root "/absolute/path"` | Unix document root declaration | Required for publications; canonical absolute path, including `/` |
 | `publish "/url" "relative/file"` | One exact URL-to-target pair | 0–4096 per site; zero requires a redirect or proxy mode; duplicate URLs rejected even when targets are identical |
 | `reverse-proxy "127.0.0.1:3000"` | Whole-host delegation to local HTTP app | One numeric loopback endpoint per site; may coexist with local/denied routes; see [routing and limits](routing-and-limits.md) |
+| `reverse-proxy-https "origin.example" "192.0.2.45:8443"` | Delegate to an [HTTPS upstream](upstream-transports.md) | One fixed unicast IP and nonzero port with a distinct DNS name for certificate checks. Finite requests only |
+| `proxy-keepalive "on"` | Reuse eligible upstream HTTP/1.1 connections | Optional once, default `"off"`. Requires a single fixed upstream without route overrides or streams |
 | `deny "/admin"` | Denied subtree, before all local/proxy routes | Up to 64 distinct canonical paths; `/` rejects all routable paths |
 | `proxy-path "/api"` | Allowed proxy subtree | Up to 64 distinct canonical paths on a proxy site |
 | `proxy-pool "/api" "/ready" "127.0.0.1:3001,[::1]:3002"` | Round-robin local replicas for this subtree | One canonical HTTP health path and 1–32 distinct numeric loopback endpoints. Shares the 64-route limit with fixed routes and resource discovery |
@@ -98,7 +101,7 @@ after one byte beyond that limit; callers of the string API already own their
 input allocation. A linear, nonrecursive preflight admits only:
 
 - Bare node names `site`, `root`, `publish`, `tls`, `redirect`, `redirect-prefix`, `redirect-fallback`,
-  `header`, `reverse-proxy`, `deny`, `proxy-path`, `proxy-limit` and
+  `header`, `reverse-proxy`, `reverse-proxy-https`, `proxy-keepalive`, `deny`, `proxy-path`, `proxy-limit` and
   `proxy-timeout`, with the validated schemas.
 - Ordinary, single-line double-quoted strings. Literal characters inside values
   must be printable ASCII. Standard simple KDL escapes and valid `\u{...}` scalar
@@ -170,3 +173,5 @@ An optional site-level `encode "gzip"`, `"zstd"`, or `"gzip,zstd"` enables bound
 HTTP encoding. It defaults off, survives generation/reload, and is independent
 of WebSocket compression. Per-service `connections` now accepts 1–64 (default 2).
 See [Modern HTTP](modern-http.md) for exclusions, budgets and protocol settings.
+To reuse a precompressed file, [publish both representations](static-performance.md)
+and include the matching encoding in the site policy.

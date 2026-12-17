@@ -370,6 +370,9 @@ pub async fn bounded<T>(deadline: Instant, f: impl Future<Output = T>) -> io::Re
     .await
 }
 
+#[path = "extended.rs"]
+pub(crate) mod extended;
+
 pub struct RequestHead {
     pub wire: Vec<u8>,
     pub length: Option<u64>,
@@ -544,7 +547,7 @@ impl Body {
     pub async fn next(&mut self) -> io::Result<Option<Vec<u8>>> {
         match self {
             Self::Empty => Ok(None),
-            Self::Finite(p) => p.next_chunk(),
+            Self::Finite(p) => p.next_chunk().await,
             Self::Events { events, .. } => events.next().await,
         }
     }
@@ -691,6 +694,23 @@ async fn exchange(
         h2_reset(&mut sender).await?;
         phase = observe::TransportStage::Input;
         let (parts, mut data) = req.into_parts();
+        if parts.method == http_types::Method::CONNECT
+            || parts.extensions.get::<h2::ext::Protocol>().is_some()
+        {
+            return extended::h2(
+                server,
+                parts,
+                &mut data,
+                &mut sender,
+                sni,
+                port,
+                peer,
+                budget,
+                shutdown,
+                &mut generation,
+            )
+            .await;
+        }
         let mut request = match request_head(server, parts, sni, port) {
             Ok(r) => r,
             Err(status) => return send_h2(rejection(status), &mut sender).await,
@@ -885,6 +905,7 @@ async fn serve_h2_io<T: Read + Write + Unpin>(
     let connection = bounded(
         Instant::now() + Duration::from_secs(5),
         h2::server::Builder::new()
+            .enable_connect_protocol()
             .max_concurrent_streams(32)
             .initial_window_size(16384)
             .initial_connection_window_size(65535)
@@ -1107,6 +1128,80 @@ async fn serve_h2_io<T: Read + Write + Unpin>(
 mod tests {
     use super::*;
     use std::net::{TcpListener, TcpStream};
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn http3_advertisement_is_pinned_to_each_static_request_across_reload() {
+        use pathward_config::ParsedConfig;
+        let root = std::env::temp_dir().join(format!("pathward-alt-svc-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        struct Cleanup(std::path::PathBuf);
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        let _cleanup = Cleanup(root.clone());
+        std::fs::write(root.join("index.html"), b"ok").unwrap();
+        let config = |mode: &str| {
+            ParsedConfig::parse(&format!(
+                "site \"a.example\" {{\ntls \"auto\"\nroot \"{0}\"\npublish \"/\" \"index.html\"\nhttp3-advertise \"{mode}\"\n}}\n\
+                 site \"b.example\" {{\ntls \"auto\"\nroot \"{0}\"\npublish \"/\" \"index.html\"\n}}",
+                root.display()
+            )).unwrap()
+        };
+        let server = Server::new(&config("on").compile().unwrap()).unwrap();
+        let stop = AtomicBool::new(false);
+        let budget = delivery::Budget::default();
+        let capture = |host: &str| {
+            let parts = http_types::Request::builder()
+                .uri(format!("https://{host}/"))
+                .body(())
+                .unwrap()
+                .into_parts()
+                .0;
+            request_head(&server, parts, host, 443).unwrap()
+        };
+        let check = |head, host: &str, expected: Option<&str>| {
+            let response = futures_lite::future::block_on(respond(
+                &server,
+                head,
+                Vec::new(),
+                host,
+                443,
+                "127.0.0.1".parse().unwrap(),
+                &budget,
+                &stop,
+                false,
+            ))
+            .unwrap();
+            assert_eq!(response.status, 200);
+            let values = response.head.headers().get_all("alt-svc");
+            assert_eq!(values.iter().count(), usize::from(expected.is_some()));
+            assert_eq!(values.iter().next().map(|v| v.to_str().unwrap()), expected);
+        };
+        let advertised = Some("h3=\":8443\"; ma=60");
+        check(capture("a.example"), "a.example", None);
+        server.http3_port.store(8443, Ordering::Release);
+        let earlier = capture("a.example");
+        server
+            .reload(&config("off").compile().unwrap(), &stop)
+            .unwrap();
+        check(earlier, "a.example", advertised);
+        check(capture("a.example"), "a.example", Some("clear"));
+        check(capture("b.example"), "b.example", advertised);
+        let rejected = AtomicBool::new(true);
+        assert!(
+            server
+                .reload(&config("on").compile().unwrap(), &rejected)
+                .is_err()
+        );
+        check(capture("a.example"), "a.example", Some("clear"));
+        server
+            .reload(&config("on").compile().unwrap(), &stop)
+            .unwrap();
+        check(capture("a.example"), "a.example", advertised);
+    }
 
     #[test]
     fn firefox_te_hint_is_discarded_without_weakening_framing() {

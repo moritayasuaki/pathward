@@ -52,8 +52,9 @@ validating the setup, select `--acme production` with a **separate** private cac
 such as `/var/lib/pathward/production`. `--accept-terms` explicitly accepts the
 selected CA's subscriber terms. Do not use a disposable cache in production.
 The directory binds to the CA, sorted configured domains and contact; changing
-that identity requires a separate directory. Host/ACME identity changes require restart; publications, roots, headers and
-redirects support transactional reload. By default one SAN certificate covers
+that identity requires a separate directory. By default the set of hosts is
+fixed during reload. Publications, roots, headers and redirects support
+transactional reload. By default one SAN certificate covers
 the 1–16 configured DNS names. Each name in a certificate must validate.
 
 Use repeated `--acme-group` options to renew sets of names independently.
@@ -61,7 +62,7 @@ For example, `--acme-group example.org,www.example.org --acme-group app.example.
 assigns three configured sites to two workers. List each configured hostname
 exactly once. Each group has its own persisted account and certificate, renewal
 backoff and TLS-ALPN challenge. TCP TLS and QUIC select the group by exact SNI.
-The monitor reports ready when every group has a currently valid certificate.
+The monitor checks the certificate validity of each group serving active sites.
 A group undergoing an unsuccessful renewal continues serving its last valid
 certificate until expiry while the other workers can issue and renew.
 
@@ -72,6 +73,29 @@ so reordering groups reuses their existing certificates. Preserve the original
 cache for rollback. Changing the configured identity set requires restarting
 the server. Exercise the new grouping against a staging CA before ordering
 production certificates.
+
+## Changing which hosts are active
+
+To reserve names for future activation, start `serve-tls` with
+`--dynamic-hosts` and explicit `--acme-group` options that cover all active
+sites and all reserved names. For example, `--acme-group example.org
+--acme-group app.example.org --dynamic-hosts` can serve only `example.org`
+at first. **ACME can issue and renew for both names immediately.** Set up
+DNS and TLS-ALPN-01 forwarding for every reserved name before starting.
+
+After issuance, add the `app.example.org` site to the KDL and perform a
+regular reload. A change in the active hostname set requires currently valid
+certificates covering all candidate sites. Unreserved names and failed file
+preflights leave the old snapshot in place. Removing a site withdraws it from
+ordinary certificate selection. The ACME worker can still answer its scoped
+challenge while that name is reserved. Updating the reservation list itself
+requires restarting with the new certificate groups and matching storage.
+
+Dynamic mode disables QUIC tickets and early data so a resumed session cannot
+span withdrawal and reactivation. New connections still require a valid Retry
+for their current address and UDP port.
+
+## Private storage and certificate selection
 
 The process must be able to read configuration/content and own its private cache;
 run under a dedicated unprivileged service UID. Choose an unprivileged listener
@@ -91,7 +115,10 @@ closed. Permission protection is not at-rest encryption or protection from root,
 same-UID processes, malicious backups, swap or hardware failure.
 
 Each certificate group has a worker that polls continuously, renews in the last third of certificate
-lifetime and retries failures with exponential delay (60 seconds to one hour).
+lifetime and retries failures with an exponential local delay of 60 seconds
+to one hour. [ACME retry policy](acme-resilience.md) covers CA deferrals up
+to 24 hours, polling deadlines and one immediate re-signing on an explicit
+`badNonce` rejection.
 It persists the account before contacting the CA and each checked certificate
 before activation. A valid cached certificate serves immediately after restart.
 If renewal fails, the valid old identity stays active. Missing/expired identities
@@ -123,5 +150,8 @@ test uses the standard six-connection peer limit. Its polling client binds
 `127.0.0.2` so that it cannot consume a validation slot on `127.0.0.1`.
 
 For SIGHUP reload, SIGTERM/SIGINT draining, redacted JSON logging and the optional
-loopback `--monitor` endpoints, see [runtime operation](runtime.md). Hostname and
-ACME identity changes require restart; root/publication changes can be reloaded.
+loopback `--monitor` endpoints, see [runtime operation](runtime.md).
+For supervised single-listener upgrades, see [worker handoff](worker-handoff.md).
+A standby worker requires an existing valid certificate for each group.
+It reads the cache without writing, then takes exclusive renewal locks and
+loads the latest durable certificates when the previous worker releases them.

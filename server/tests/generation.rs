@@ -1,6 +1,44 @@
 use pathward_config::ParsedConfig;
 use pathward_server::deployment::generate;
 #[test]
+fn upstream_transports_survive_generation_without_new_proxy_coverage() {
+    let parsed = ParsedConfig::parse(
+        r#"
+site "app.example" {
+    tls "auto"
+    root "/srv/old"
+    publish "/" "old.html"
+    proxy-path "/api"
+    reverse-proxy-https "origin.example" "[2001:db8::10]:8443"
+    proxy-keepalive "on"
+}
+site "other.example" {
+    tls "auto"
+    reverse-proxy "127.0.0.1:4000"
+    proxy-keepalive "on"
+}
+"#,
+    )
+    .unwrap();
+    let source = parsed.compile().unwrap();
+    let text = generate(&source, "app.example", "/srv/new", "new.html\n", None).unwrap();
+    let updated = ParsedConfig::parse(&text).unwrap();
+    let config = updated.compile().unwrap();
+    let app = config.site("app.example").unwrap();
+    assert_eq!(app.proxy_paths(), &["/api"]);
+    assert_eq!(
+        app.https_upstream(),
+        source.site("app.example").unwrap().https_upstream()
+    );
+    assert!(app.proxy_keepalive());
+    assert!(app.upstream().is_none());
+    let other = config.site("other.example").unwrap();
+    assert!(other.proxy_keepalive());
+    assert!(other.https_upstream().is_none());
+    assert_eq!(other.upstream().unwrap().to_string(), "127.0.0.1:4000");
+}
+
+#[test]
 fn generation_preserves_explicit_startup_capacity() {
     let text = "capacity \"shared-nat\"\nsite \"app.example\" {\n tls \"auto\"\n encode \"gzip,zstd\"\n root \"/srv/old\"\n publish \"/\" \"index.html\"\n}\n";
     let parsed = ParsedConfig::parse(text).unwrap();
@@ -16,6 +54,39 @@ fn generation_preserves_explicit_startup_capacity() {
     assert!(updated.compile().unwrap().shared_nat());
     assert_eq!(updated.compile().unwrap().sites()[0].encoding(), 3);
 }
+#[test]
+fn generation_preserves_each_sites_http3_advertisement_policy() {
+    let parsed = ParsedConfig::parse(
+        r#"site "app.example" {
+    tls "auto"
+    root "/srv/old"
+    publish "/" "old.html"
+    http3-advertise "off"
+}
+site "other.example" {
+    tls "auto"
+    http3-advertise "off"
+    reverse-proxy "127.0.0.1:3000"
+}
+site "enabled.example" {
+    tls "auto"
+    http3-advertise "on"
+    reverse-proxy "127.0.0.1:4000"
+}"#,
+    )
+    .unwrap();
+    let base = parsed.compile().unwrap();
+    let output = generate(&base, "app.example", "/srv/new", "new.html\n", None).unwrap();
+    let updated = ParsedConfig::parse(&output).unwrap();
+    let config = updated.compile().unwrap();
+    for site in base.sites() {
+        assert_eq!(
+            config.site(site.host()).unwrap().http3_advertise(),
+            site.http3_advertise()
+        );
+    }
+}
+
 #[test]
 fn explicit_manifest_round_trips_without_expansion_and_preserves_other_policies() {
     let parsed=ParsedConfig::parse("site \"example.com\" {\nroot \"/srv/old\"\ntls \"auto\"\npublish \"/\" \"index.html\"\nheader \"*\" \"content-security-policy\" \"default-src 'none'\"\nredirect \"/legacy\" \"example.com\" \"/\" \"308\"\n}\nsite \"other.example\" {\nroot \"/srv/other\"\ntls \"auto\"\npublish \"/\" \"index.html\"\n}").unwrap();

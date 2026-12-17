@@ -57,8 +57,10 @@ uses one RwLock write section to replace the Arc snapshot and generation, and ca
 the extracted decision again inside that section. Request dispatch clones one Arc
 before parsing; every lookup and root open uses that same snapshot. No lock spans
 request I/O. Invalid parse/schema/root opens return without an active-state write.
-TLS host sets are fixed and roots are rechecked against the same cache pathname;
-certificate renewal continues independently for that unchanged set.
+The certificate allowlist is fixed and roots are rechecked against the same cache
+pathname. [Dynamic host reload](runtime.md#dynamic-hosts) can select a subset of
+the approved names with current certificates. Renewal continues independently
+for the full approved set.
 
 The booleans in the extracted contract are adapter facts. Lean does **not** prove
 KDL parsing, std Arc/RwLock, signal delivery, scheduler fairness, OS filesystem

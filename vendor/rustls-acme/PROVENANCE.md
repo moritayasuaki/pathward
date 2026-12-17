@@ -26,6 +26,14 @@ The original ACME/JOSE signing and protocol structures are retained. Changes:
   This adds only a local dependency already present in the server graph.
 - Categorize transport failures by fixed DNS/connect/TLS/write/response labels.
   These categories contain no CA response text, nonces, account URLs or keys.
+- Sign all POSTs, including account creation, through one bounded recovery
+  path. A 400 badNonce problem may trigger one re-signing with the CA's
+  unique replacement nonce. A deferred response, ambiguous error or failed
+  transport returns to the caller. The retry keeps the URL, key and payload.
+- Carry one bounded Retry-After field to the renewal scheduler, including on
+  non-success responses. The diagnostic representation omits its contents.
+  See [ACME resilience](../../docs/acme-resilience.md) and the loopback
+  tests in `src/retry_tests.rs`.
 - Remove response-body debug logging. Return RNG and challenge-key errors rather
   than unwrapping. Reject duplicate identity-bearing response headers.
 - Supply only ring cryptography. The smaller manifest omits upstream high-level

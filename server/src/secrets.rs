@@ -34,11 +34,15 @@ mod linux {
         directory: File,
         uid: u32,
         write_lock: Mutex<()>,
+        writer: std::sync::atomic::AtomicBool,
     }
     impl SecretStore {
         /// Create only the leaf directory. Ancestors must already be trusted.
         /// Root-owned sticky temporary directories are permitted for local tests.
         pub fn open(path: &Path, roots: &[&str]) -> io::Result<Self> {
+            Self::prepare(path, roots, false)
+        }
+        pub(crate) fn prepare(path: &Path, roots: &[&str], standby: bool) -> io::Result<Self> {
             if !path.is_absolute()
                 || path
                     .components()
@@ -88,7 +92,7 @@ mod linux {
                     return Err(denied());
                 }
                 let leaf = i + 1 == parts.len();
-                if leaf {
+                if leaf && !standby {
                     match fs::mkdirat(&directory, *part, Mode::from_raw_mode(0o700)) {
                         Ok(()) => directory.sync_all()?,
                         Err(rustix::io::Errno::EXIST) => {}
@@ -109,15 +113,31 @@ mod linux {
                 directory,
                 uid,
                 write_lock: Mutex::new(()),
+                writer: std::sync::atomic::AtomicBool::new(false),
             };
             store.check_directory()?;
-            fs::flock(&store.directory, FlockOperation::NonBlockingLockExclusive)?;
-            // A crash can leave the private staging inode. Validate before removal.
-            if store.load_name(".pending")?.is_some() {
-                fs::unlinkat(&store.directory, ".pending", AtFlags::empty())?;
-                store.directory.sync_all()?;
+            if !standby {
+                store.promote()?;
             }
             Ok(store)
+        }
+        pub(crate) fn writable(&self) -> bool {
+            self.writer.load(std::sync::atomic::Ordering::Acquire)
+        }
+        pub(crate) fn promote(&self) -> io::Result<()> {
+            if self.writable() {
+                return Ok(());
+            }
+            self.check_directory()?;
+            fs::flock(&self.directory, FlockOperation::NonBlockingLockExclusive)?;
+            // A crash can leave the private staging inode. Validate before removal.
+            if self.load_name(".pending")?.is_some() {
+                fs::unlinkat(&self.directory, ".pending", AtFlags::empty())?;
+                self.directory.sync_all()?;
+            }
+            self.writer
+                .store(true, std::sync::atomic::Ordering::Release);
+            Ok(())
         }
         fn check_directory(&self) -> io::Result<()> {
             let m = self.directory.metadata()?;
@@ -165,6 +185,9 @@ mod linux {
             Ok(Some(data))
         }
         fn store_name(&self, name: &str, data: &[u8]) -> io::Result<()> {
+            if !self.writable() {
+                return Err(denied());
+            }
             let _writer = self.write_lock.lock().map_err(|_| denied())?;
             if data.len() > 1_048_576 {
                 return Err(denied());
@@ -253,6 +276,15 @@ pub use linux::SecretStore;
 pub struct SecretStore;
 #[cfg(not(target_os = "linux"))]
 impl SecretStore {
+    pub(crate) fn prepare(_: &std::path::Path, _: &[&str], _: bool) -> std::io::Result<Self> {
+        Err(std::io::ErrorKind::Unsupported.into())
+    }
+    pub(crate) fn writable(&self) -> bool {
+        false
+    }
+    pub(crate) fn promote(&self) -> std::io::Result<()> {
+        Err(std::io::ErrorKind::Unsupported.into())
+    }
     pub fn open(_: &std::path::Path, _: &[&str]) -> std::io::Result<Self> {
         Err(std::io::Error::new(
             std::io::ErrorKind::Unsupported,

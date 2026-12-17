@@ -1258,10 +1258,11 @@
     "Cargo.toml": "640695468e86e5a9d3475fc5d844f23937d8fca7bb0b06841939794113642ee4",
     "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
     "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
-    "PROVENANCE.md": "1c9ed212ccb017f6eefc4318294b9fd8dd37f2373dc8a045ce4256a9292521f1",
-    "src/acme.rs": "fd5d9c179cdd783c9dc64439a7d0587323cc983c28f2b56443228a2f4c5d26ef",
-    "src/https_helper.rs": "05bb81b7eb36cd6d4be3ab488e5ac8ea9d815dae23ee4a195e66cd78f7ddcf41",
+    "PROVENANCE.md": "f3e90d5f2cf5d85b8b10248ebc0aec1871b5ab94aab4913b6e27c2a3f9ecef74",
+    "src/acme.rs": "458680a867acdc06889d9ed0ef22a78d8c30cd1d9ad12646e0433604c2488c5c",
+    "src/https_helper.rs": "d9a43b3e032212b991fe9360783016ecd6ea07a0a2921b71371d5c327ba75e51",
     "src/jose.rs": "c8fe2b0ee1f8a687b0d0762138fdbf0b610dd8c39f301c3c2a5dbf7883046080",
-    "src/lib.rs": "d898b71308f8341ccfc61fe42ececb48f773680254589bebd52ca927293106a1"
+    "src/lib.rs": "d898b71308f8341ccfc61fe42ececb48f773680254589bebd52ca927293106a1",
+    "src/retry_tests.rs": "dcdc97924a47b3545752ec6afdf95a95e33b6c3be5ede5a41ae1d0bed9f49f83"
   }
 }
