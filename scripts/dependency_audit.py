@@ -33,10 +33,11 @@ def graph_snapshot(metadata, directory=FIXTURE):
         source = package["source"]
         local = {(ROOT / "Cargo.toml").resolve(): "path:.",
                  (ROOT / "config/Cargo.toml").resolve(): "path:config",
+                 (ROOT / "vendor/h3/Cargo.toml").resolve(): "path:vendor/h3",
                  (ROOT / "vendor/rustls-acme/Cargo.toml").resolve(): "path:vendor/rustls-acme"}
         if source is None:
             source = local.get(Path(package["manifest_path"]).resolve())
-        if source not in (REGISTRY, "path:.", "path:config", "path:vendor/rustls-acme"):
+        if source not in (REGISTRY, "path:.", "path:config", "path:vendor/rustls-acme", "path:vendor/h3"):
             raise SystemExit(f"Unreviewed package source: {package['name']} {package['source']}")
         packages.append({
             "name": package["name"], "version": package["version"],
@@ -54,6 +55,10 @@ def graph_snapshot(metadata, directory=FIXTURE):
         vendor = ROOT / "vendor/rustls-acme"
         result["vendor_files_sha256"] = {str(p.relative_to(vendor)): digest(p)
                                         for p in sorted(vendor.rglob("*")) if p.is_file()}
+    if any(p["source"] == "path:vendor/h3" for p in packages):
+        vendor = ROOT / "vendor/h3"
+        result["h3_files_sha256"] = {str(p.relative_to(vendor)): digest(p)
+                                     for p in sorted(vendor.rglob("*")) if p.is_file()}
     return result
 
 
@@ -112,10 +117,19 @@ def main():
         reports = {"core": scan(database, ROOT / "Cargo.lock", 1)}
         for name, directory in PROFILES.items():
             reports[name] = scan(database, directory / "Cargo.lock", len(graphs[name]["packages"]) + 1)
+        # Also run the registry checks for the original version of the patched crate.
+        original = (ROOT / "server/Cargo.lock").read_text()
+        marker = 'name = "h3"\nversion = "0.0.8"\n'
+        if original.count(marker + "dependencies") != 1:
+            raise SystemExit("Revisit the h3 WebSocket patch and its registry audit.")
+        upstream = Path(temporary) / "Cargo.lock"
+        upstream.write_text(original.replace(marker, marker + f'source = "{REGISTRY}"\n'
+            'checksum = "10872b55cfb02a821b69dc7cf8dc6a71d6af25eb9a79662bec4a9d016056b3be"\n'))
+        reports["unpatched_h3"] = scan(database, upstream, len(graphs["http_server"]["packages"]) + 1)
         result = {
             "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "auditor": AUDITOR_VERSION, "database_commit": revision,
-            "profiles": {name: {key: graph[key] for key in ("manifest_sha256", "lockfile_sha256", "vendor_files_sha256") if key in graph}
+            "profiles": {name: {key: graph[key] for key in ("manifest_sha256", "lockfile_sha256", "vendor_files_sha256", "h3_files_sha256") if key in graph}
                          for name, graph in graphs.items()},
             "rustc": output("rustc", "--version"),
             "server_rustc": output("rustc", "+1.99.1", "--version"), "reports": reports,

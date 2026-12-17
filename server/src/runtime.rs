@@ -2,15 +2,16 @@
 use crate::files::DocumentRoot;
 use pathward::rules::Publication;
 use pathward_config::{CompiledConfig, ProxyLimits};
-use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 use std::{io, path::Path};
 
 pub(crate) struct Site {
     pub encoding: u8,
+    pub http3_advertise: bool,
     pub host: String,
-    pub root: Option<DocumentRoot>,
-    pub upstream: Option<SocketAddr>,
+    pub root: Option<Arc<DocumentRoot>>,
+    pub precompressed: crate::precompressed::Variants,
+    pub upstream: Option<crate::proxy::Upstream>,
     pub proxy_routes: Vec<crate::proxy::UpstreamRoute>,
     pub limits: ProxyLimits,
     pub websocket_origins: Vec<String>,
@@ -342,7 +343,13 @@ pub(crate) struct Snapshot {
     pub source: String,
 }
 impl Snapshot {
+    pub fn retire_upstreams(&self) {
+        for upstream in self.sites.iter().filter_map(|site| site.upstream.as_ref()) {
+            upstream.retire();
+        }
+    }
     pub fn retire_pools(&self) {
+        self.retire_upstreams();
         for route in self.sites.iter().flat_map(|site| &site.proxy_routes) {
             if let Some(pool) = &route.pool {
                 pool.retire();
@@ -398,15 +405,21 @@ impl Snapshot {
                 "public root overlaps private cache",
             ));
         }
-        let sites = config
+        let mut sites = config
             .sites()
             .iter()
             .map(|site| {
                 Ok(Site {
                     encoding: site.encoding(),
+                    http3_advertise: site.http3_advertise(),
                     host: site.host().to_owned(),
-                    root: site.root().map(DocumentRoot::open).transpose()?,
-                    upstream: site.upstream(),
+                    root: site
+                        .root()
+                        .map(DocumentRoot::open)
+                        .transpose()?
+                        .map(Arc::new),
+                    precompressed: Default::default(),
+                    upstream: crate::proxy::Upstream::from_site(site)?,
                     proxy_routes: site
                         .proxy_routes()
                         .iter()
@@ -483,6 +496,7 @@ impl Snapshot {
                 })
             })
             .collect::<io::Result<Vec<_>>>()?;
+        crate::precompressed::prepare(&mut sites);
         Ok(Self {
             sites,
             source: config.source().to_owned(),

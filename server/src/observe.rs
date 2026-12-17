@@ -20,6 +20,11 @@ pub struct Observability {
     pub(crate) quic_migrations: AtomicU64,
     pub(crate) quic_retries: AtomicU64,
     pub(crate) quic_retry_dropped: AtomicU64,
+    pub(crate) quic_invalid_token_observed: AtomicU64,
+    pub(crate) quic_address_validated: AtomicU64,
+    pub(crate) quic_admission_rejected: AtomicU64,
+    quic_handshakes_started: AtomicU64,
+    quic_handshakes: [AtomicU64; 4],
     pub(crate) early_static: AtomicU64,
     pub(crate) early_rejected: AtomicU64,
     admission_rejected: AtomicU64,
@@ -65,7 +70,56 @@ struct ResponseTimes {
     sum: AtomicU64,
 }
 
+/// One outcome per admitted handshake, even if its future is dropped before
+/// the first poll. A later HTTP/3 error cannot reclassify a confirmation.
+pub(crate) struct QuicHandshake<'a> {
+    observe: &'a Observability,
+    recorded: bool,
+}
+
+const QUIC_OUTCOMES: [&str; 4] = ["confirmed", "timeout", "failed", "abandoned"];
+
+impl QuicHandshake<'_> {
+    pub(crate) fn confirmed(&mut self) {
+        self.finish(true, None);
+    }
+    pub(crate) fn failed(&mut self, error: &io::Error) {
+        self.finish(false, Some(error.kind()));
+    }
+    fn finish(&mut self, confirmed: bool, failure: Option<io::ErrorKind>) {
+        use pathward::release::{QuicHandshakeOutcome, quic_handshake_outcome};
+        let index = match quic_handshake_outcome(
+            self.recorded,
+            confirmed,
+            failure == Some(io::ErrorKind::TimedOut),
+            failure.is_some(),
+        ) {
+            QuicHandshakeOutcome::AlreadyRecorded => return,
+            QuicHandshakeOutcome::Confirmed => 0,
+            QuicHandshakeOutcome::Timeout => 1,
+            QuicHandshakeOutcome::Failed => 2,
+            QuicHandshakeOutcome::Abandoned => 3,
+        };
+        self.recorded = true;
+        self.observe.quic_handshakes[index].fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+impl Drop for QuicHandshake<'_> {
+    fn drop(&mut self) {
+        self.finish(false, None);
+    }
+}
+
 impl Observability {
+    pub(crate) fn quic_handshake(&self) -> QuicHandshake<'_> {
+        self.quic_handshakes_started.fetch_add(1, Ordering::Relaxed);
+        QuicHandshake {
+            observe: self,
+            recorded: false,
+        }
+    }
+
     pub(crate) fn response_time(
         &self,
         protocol: Protocol,
@@ -197,9 +251,11 @@ impl Observability {
         thread::Builder::new()
             .name("pathward-log".into())
             .spawn(move || {
-                for line in receive {
-                    // Do not hold stderr's lock while waiting for another record.
-                    if writeln!(io::stderr().lock(), "{line}").is_err() {
+                for mut line in receive {
+                    // Submit a single record to the shared supervisor pipe.
+                    // Separate body/newline writes can straddle a worker event.
+                    line.push('\n');
+                    if io::stderr().lock().write_all(line.as_bytes()).is_err() {
                         break;
                     }
                 }
@@ -434,6 +490,26 @@ impl Observability {
                 self.quic_retry_dropped.load(Ordering::Relaxed),
             ),
             (
+                "quic_invalid_token_observed_total",
+                "counter",
+                self.quic_invalid_token_observed.load(Ordering::Relaxed),
+            ),
+            (
+                "quic_address_validated_total",
+                "counter",
+                self.quic_address_validated.load(Ordering::Relaxed),
+            ),
+            (
+                "quic_admission_rejected_total",
+                "counter",
+                self.quic_admission_rejected.load(Ordering::Relaxed),
+            ),
+            (
+                "quic_handshakes_started_total",
+                "counter",
+                self.quic_handshakes_started.load(Ordering::Relaxed),
+            ),
+            (
                 "quic_path_changes_total",
                 "counter",
                 self.quic_migrations.load(Ordering::Relaxed),
@@ -573,6 +649,13 @@ impl Observability {
                 "# TYPE pathward_{name} {kind}\npathward_{name} {value}\n"
             ));
         }
+        out.push_str("# TYPE pathward_quic_handshakes_total counter\n");
+        for (outcome, count) in QUIC_OUTCOMES.iter().zip(&self.quic_handshakes) {
+            out.push_str(&format!(
+                "pathward_quic_handshakes_total{{outcome=\"{outcome}\"}} {}\n",
+                count.load(Ordering::Relaxed)
+            ));
+        }
         out.push_str("# TYPE pathward_admission_rejections_total counter\n");
         for reason in crate::admission::Rejection::ALL {
             out.push_str(&format!(
@@ -608,6 +691,35 @@ impl Drop for Active {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn quic_progress_counts_one_terminal_outcome_per_started_handshake() {
+        let obs = Observability::default();
+        let (tx, rx) = mpsc::sync_channel(8);
+        *obs.log.lock().unwrap() = Some(tx);
+        let timeout = io::Error::from(io::ErrorKind::TimedOut);
+        let error = io::Error::other("private peer identity");
+        {
+            let mut success = obs.quic_handshake();
+            success.confirmed();
+            success.failed(&timeout);
+            success.failed(&error);
+            success.confirmed();
+        }
+        obs.quic_handshake().failed(&timeout);
+        obs.quic_handshake().failed(&error);
+        let cancelled = obs.quic_handshake();
+        drop(async move { drop(cancelled) });
+        let text = obs.metrics(1, true, false, true, None);
+        assert!(text.contains("pathward_quic_handshakes_started_total 4\n"));
+        for outcome in QUIC_OUTCOMES {
+            assert!(text.contains(&format!(
+                "pathward_quic_handshakes_total{{outcome=\"{outcome}\"}} 1\n"
+            )));
+        }
+        assert!(!text.contains("private"));
+        assert!(rx.try_recv().is_err());
+    }
+
     #[test]
     fn io_failures_retain_failure_totals_and_never_format_error_messages() {
         let obs = Observability::default();

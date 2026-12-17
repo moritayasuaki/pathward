@@ -353,6 +353,9 @@ impl crate::Server {
                 Ok(state) => state.snapshot.clone(),
                 Err(_) => return,
             };
+            for upstream in snapshot.sites.iter().filter_map(|s| s.upstream.as_ref()) {
+                upstream.expire();
+            }
             for route in snapshot.sites.iter().flat_map(|site| &site.proxy_routes) {
                 if let Some(pool) = &route.pool {
                     pool.refresh(&local_ports, shutdown).await;

@@ -8,7 +8,6 @@ use crate::{
 };
 use std::{
     collections::{HashMap, VecDeque},
-    fs::File,
     io::{self, Read, Write},
     net::{IpAddr, TcpStream},
     sync::{
@@ -86,17 +85,8 @@ impl Drop for Lease {
 }
 
 enum Body {
-    Bytes {
-        data: Box<[u8]>,
-        at: usize,
-    },
-    File {
-        file: File,
-        left: u64,
-        chunk: Box<[u8; FILE_CHUNK]>,
-        at: usize,
-        end: usize,
-    },
+    Bytes { data: Box<[u8]>, at: usize },
+    File(crate::file_work::Reader),
 }
 pub struct Prepared {
     head: Box<[u8]>,
@@ -116,7 +106,7 @@ impl Prepared {
     pub(crate) fn deadline_at(&self) -> Instant {
         self.deadline
     }
-    pub(crate) fn next_chunk(&mut self) -> io::Result<Option<Vec<u8>>> {
+    pub(crate) async fn next_chunk(&mut self) -> io::Result<Option<Vec<u8>>> {
         match &mut self.body {
             Body::Bytes { data, at } if *at < data.len() => {
                 let end = data.len().min(*at + FILE_CHUNK);
@@ -124,12 +114,7 @@ impl Prepared {
                 *at = end;
                 Ok(Some(bytes))
             }
-            Body::File { file, left, .. } if *left > 0 => {
-                let mut bytes = vec![0; (*left).min(FILE_CHUNK as u64) as usize];
-                file.read_exact(&mut bytes)?;
-                *left -= bytes.len() as u64;
-                Ok(Some(bytes))
-            }
+            Body::File(reader) => reader.next().await,
             _ => Ok(None),
         }
     }
@@ -147,7 +132,7 @@ impl Prepared {
             observe::DeliveryPhase::Head
         } else if match &self.body {
             Body::Bytes { data, at } => *at < data.len(),
-            Body::File { left, .. } => *left > 0,
+            Body::File(reader) => reader.active(),
         } {
             observe::DeliveryPhase::Body
         } else {
@@ -189,7 +174,8 @@ impl Prepared {
     }
     pub fn file(
         head: String,
-        file: File,
+        file: std::fs::File,
+        start: u64,
         count: u64,
         status: u16,
         deadline: Instant,
@@ -199,22 +185,18 @@ impl Prepared {
             return Err(io::Error::other("response head too large"));
         }
         let head = head.into_bytes().into_boxed_slice();
-        lease.shrink((head.len() + FILE_CHUNK) as u64)?;
+        lease.shrink(head.len() as u64 + crate::file_work::storage(count))?;
+        let reader = crate::file_work::Reader::new(file, start, count, deadline, Some(lease))?;
         Ok(Self {
             head,
             head_at: 0,
-            body: Body::File {
-                file,
-                left: count,
-                chunk: Box::new([0; FILE_CHUNK]),
-                at: 0,
-                end: 0,
-            },
+            body: Body::File(reader),
             status,
             bytes: 0,
             deadline,
             idle: Instant::now() + Duration::from_secs(5),
-            _lease: Some(lease),
+            // The reader and any outstanding read share the file reservation.
+            _lease: None,
             reusable: false,
         })
     }
@@ -262,27 +244,15 @@ impl Prepared {
                 *at += n;
                 n
             }
-            Body::File {
-                file,
-                left,
-                chunk,
-                at,
-                end,
-            } if *left > 0 => {
-                if *at == *end {
-                    let count = (*left).min(FILE_CHUNK as u64) as usize;
-                    *end = file.read(&mut chunk[..count])?;
-                    *at = 0;
-                    if *end == 0 {
-                        return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "file changed"));
-                    }
+            Body::File(reader) if reader.active() => {
+                if !reader.ready()? {
+                    return Ok(false);
                 }
-                let n = c.write(&chunk[*at..*end])?;
+                let n = c.write(reader.chunk())?;
                 if n == 0 {
                     return Err(io::ErrorKind::WriteZero.into());
                 }
-                *at += n;
-                *left -= n as u64;
+                reader.advance(n);
                 n
             }
             _ => {

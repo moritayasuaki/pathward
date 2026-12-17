@@ -1,5 +1,18 @@
 //! Gates for opt-in long-lived proxy exchanges. No protocol parsing or I/O.
 
+/// Extended CONNECT is a WebSocket handshake, never a generic TCP tunnel.
+/// Ordinary path, origin, protocol and lease checks still follow this gate.
+pub fn extended_connect(
+    connect: bool,
+    websocket: bool,
+    early: bool,
+    framed: bool,
+    proxy: bool,
+    enabled: bool,
+) -> bool {
+    connect && websocket && !early && !framed && proxy && enabled
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn upgrade_request(
     enabled: bool,

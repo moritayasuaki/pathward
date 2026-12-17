@@ -31,9 +31,34 @@ once. Stream budget directives require at least one enabled stream type and an
 upstream. `generate` preserves both opt-ins and every budget. All changes are
 compiled and activated through the same immutable configuration mechanism.
 
+## Extended CONNECT
+
+The HTTPS listeners advertise extended CONNECT for HTTP/2
+([RFC 8441](https://www.rfc-editor.org/rfc/rfc8441)) and experimental HTTP/3
+([RFC 9220](https://www.rfc-editor.org/rfc/rfc9220)). Only the exact
+`websocket` protocol on an enabled WebSocket proxy route is eligible.
+A plain CONNECT cannot open a tunnel. A request must have an HTTPS scheme,
+matching authority and SNI, and a valid path and query. The normal origin,
+version, subprotocol, extension and per-site streaming checks apply.
+A request with early data, a content length, a caller-supplied challenge key
+or an accept field cannot initiate an upstream exchange.
+
+PathWard generates a fresh 16-byte key for the local HTTP/1.1 handshake.
+Only a validated 101 from the application becomes a 200 for the multiplexed
+client. The accept value and connection-specific fields stay on the HTTP/1 leg.
+Only the validated application stream is relayed in DATA frames. The existing
+stream limits still apply. HTTP/3 additionally caps raw input at 32 KiB plus
+twice the smaller of the configured upload allowance and 64 MiB. Writes have
+a five-second ceiling within the stream deadlines. EOF, an error or a stop
+ends this relay. There is no automatic reconnect or upstream write replay.
+
+See [transport tests](../server/src/extended_tests.rs) for real TLS and QUIC
+handshakes and [early-data tests](../server/src/http3_early_tests.rs) for
+a resumed connection before confirmation.
+
 ## Handshake and routing
 
-For WebSocket, PathWard requires HTTP/1.1 GET, no request body or prefetched client
+For HTTP/1.1 WebSocket Upgrade, PathWard requires GET, no request body or prefetched client
 frames, a canonical 16-byte base64 key, version 13 and matching WebSocket Upgrade /
 Connection fields. It regenerates the upstream handshake alongside the existing
 trusted forwarding fields. Duplicate request fields, other Upgrade protocols,

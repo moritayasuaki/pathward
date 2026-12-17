@@ -72,8 +72,10 @@ is dated evidence, not a security guarantee. std/compiler/OS are outside RustSec
   the base and changes. All vendored bytes are hashed by the audit gate.
 - Only configured domains enter the fixed SAN order. SNI/Host cannot request
   certificates. Unknown/missing SNI fails; Host must equal SNI and selected host.
-  ACME-only ALPN completes validation without entering HTTP. TLS 1.2/1.3 only;
-  resumption, tickets and early data are disabled. HTTP/2 is not advertised.
+  ACME-only ALPN completes validation without entering HTTP. TCP supports
+  TLS 1.2/1.3 with HTTP/2 and HTTP/1.1, without resumption or early data.
+  The separate [HTTP/3 transport](modern-http.md) disables resumption and
+  early data when dynamic hosts are enabled.
 - ACME requests validate every URL against the original HTTPS authority before
   DNS/TCP, including directory/authorization/order/finalize/certificate URLs.
   Web PKI verification is retained, redirects are rejected, and errors never
@@ -85,8 +87,10 @@ is dated evidence, not a security guarantee. std/compiler/OS are outside RustSec
   lengths; CL/TE ambiguity, compression, trailers and chunk extensions fail.
   The upstream async-http-codec's unchecked chunk arithmetic is not linked.
 - One worker handles one order at a time, with 10-minute total order budget,
-  bounded poll/auth counts, 60-second to one-hour failure backoff, and continuous
-  lifecycle polling. Issuance uses fresh P-256 keys; the account key is durable
+  bounded poll/auth counts, 60-second to one-hour local backoff and continuous
+  lifecycle polling. [ACME recovery](acme-resilience.md) includes bounded
+  CA deferrals and a single re-signing after an explicit nonce error.
+  Issuance uses fresh P-256 keys. The account key is durable
   before any network request. Cache corruption/unsafe permissions fail startup.
 - Cache access uses trusted ancestor directories and a pinned 0700 service-owned
   directory, exclusive nonblocking directory flock, O_PATH/openat2 pinning,
@@ -134,8 +138,7 @@ Root/same-UID attackers and malicious mount namespaces are outside this boundary
 Blocking DNS resolver work and filesystem calls cannot always be forcibly
 cancelled; network/async deadlines do not prove a global OS scheduling bound.
 
-ARI, Retry-After-aware scheduling, in-order badNonce retry, revocation/OCSP,
-contact updates, account rollover, DNS-01/HTTP-01, per-site certificate separation,
+ARI, revocation/OCSP, contact updates, account rollover, DNS-01/HTTP-01
 and external alert delivery remain future work. Publication/root reload, signal
 draining and loopback metrics are implemented; see the [runtime audit](runtime-audit.md). The
 fallback renewal schedule starts in the last third of lifetime; failures emit

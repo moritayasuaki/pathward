@@ -1,6 +1,6 @@
 name = "pathward_proofs"
 version = "0.1.0"
-defaultTargets = ["PathwardProofs", "RulesProofs", "ServingProofs", "TlsProofs", "RuntimeProofs", "ResponseProofs", "ReleaseProofs", "ProxyProofs", "RoutingProofs", "StreamingProofs", "ContentProofs", "UpstreamProofs", "PlatformProofs", "LinuxProofs", "DeliveryProofs", "SafetyProofs", "CancellationProofs", "ConnectionProofs", "CutoverProofs", "RecoveryProofs", "GuardUpgradeProofs", "PlanMigrationProofs", "ContractMigrationProofs", "PublicationProofs", "BootstrapProofs", "AuthorityProofs", "RetryProofs", "RetryRustProofs"]
+defaultTargets = ["PathwardProofs", "RulesProofs", "ServingProofs", "TlsProofs", "RuntimeProofs", "ResponseProofs", "ReleaseProofs", "ProxyProofs", "RoutingProofs", "StreamingProofs", "ContentProofs", "UpstreamProofs", "PlatformProofs", "LinuxProofs", "DeliveryProofs", "SafetyProofs", "CancellationProofs", "ConnectionProofs", "CutoverProofs", "RecoveryProofs", "GuardUpgradeProofs", "PlanMigrationProofs", "ContractMigrationProofs", "PublicationProofs", "BootstrapProofs", "AuthorityProofs", "RetryProofs", "RetryRustProofs", "Http3Proofs", "OperationProofs", "AmplificationProofs", "ResourceProofs", "ReplacementProofs", "HandoffProofs"]
 
 [[lean_lib]]
 name = "PathwardProofs"
@@ -92,3 +92,21 @@ name = "RetryProofs"
 
 [[lean_lib]]
 name = "RetryRustProofs"
+
+[[lean_lib]]
+name = "Http3Proofs"
+
+[[lean_lib]]
+name = "OperationProofs"
+
+[[lean_lib]]
+name = "AmplificationProofs"
+
+[[lean_lib]]
+name = "ResourceProofs"
+
+[[lean_lib]]
+name = "ReplacementProofs"
+
+[[lean_lib]]
+name = "HandoffProofs"

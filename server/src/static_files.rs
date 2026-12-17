@@ -121,9 +121,9 @@ fn range(value: &[u8], size: u64) -> Option<Result<(u64, u64), ()>> {
 pub(crate) fn plan(
     req: &Request<'_>,
     file: &OpenedFile,
+    metadata: &std::fs::Metadata,
     cache: CachePolicy,
 ) -> Result<Plan, Rejection> {
-    let metadata = file.file.metadata().map_err(|_| Rejection(500))?;
     if metadata.len() != file.length {
         return Err(Rejection(404));
     }

@@ -5,7 +5,7 @@ use crate::crypto::signature::{
     ECDSA_P256_SHA256_FIXED_SIGNING, EcdsaKeyPair, EcdsaSigningAlgorithm,
 };
 use crate::https_helper::HttpsClient as ClientConfig;
-use crate::https_helper::{HttpsRequestError, https};
+use crate::https_helper::{HttpsRequestError, RetryAfter, checked, https, signed_response};
 use crate::jose::{JoseError, key_authorization, key_authorization_sha256, sign};
 use base64::prelude::*;
 use futures_rustls::pki_types::{PrivateKeyDer, PrivatePkcs8KeyDer};
@@ -30,6 +30,10 @@ pub struct Account {
     pub directory: Directory,
     pub kid: String,
 }
+
+#[cfg(test)]
+#[path = "retry_tests.rs"]
+mod retry_tests;
 
 static ALG: &EcdsaSigningAlgorithm = &ECDSA_P256_SHA256_FIXED_SIGNING;
 
@@ -68,20 +72,15 @@ impl Account {
             "contact": contact,
         })
         .to_string();
-        let body = sign(
-            &key_pair,
-            None,
-            directory.nonce(client_config).await?,
-            &directory.new_account,
-            &payload,
-        )?;
-        let response = https(
-            client_config,
-            &directory.new_account,
-            Method::POST,
-            Some(body),
-        )
-        .await?;
+        let response = directory
+            .signed_post(
+                client_config,
+                &key_pair,
+                None,
+                &directory.new_account,
+                &payload,
+            )
+            .await?;
         let kid = get_header(&response, "Location")?;
         Ok(Account {
             key_pair,
@@ -94,19 +93,16 @@ impl Account {
         client_config: &Arc<ClientConfig>,
         url: impl AsRef<str>,
         payload: &str,
-    ) -> Result<(Option<String>, String), AcmeError> {
-        let body = sign(
-            &self.key_pair,
-            Some(&self.kid),
-            self.directory.nonce(client_config).await?,
-            url.as_ref(),
-            payload,
-        )?;
-        let response = https(client_config, url.as_ref(), Method::POST, Some(body)).await?;
-        let location = get_header(&response, "Location").ok();
-        let body = response.into_body();
-        // Do not log CA response bodies or account data.
-        Ok((location, body))
+    ) -> Result<Response<String>, AcmeError> {
+        self.directory
+            .signed_post(
+                client_config,
+                &self.key_pair,
+                Some(&self.kid),
+                url.as_ref(),
+                payload,
+            )
+            .await
     }
     pub async fn new_order(
         &self,
@@ -118,8 +114,8 @@ impl Account {
         let response = self
             .request(client_config, &self.directory.new_order, &payload)
             .await?;
-        let url = response.0.ok_or(AcmeError::MissingHeader("Location"))?;
-        let order = serde_json::from_str(&response.1)?;
+        let url = get_header(&response, "Location")?;
+        let order = Order::parse(&response)?;
         Ok((url, order))
     }
     pub async fn auth(
@@ -127,17 +123,18 @@ impl Account {
         client_config: &Arc<ClientConfig>,
         url: impl AsRef<str>,
     ) -> Result<Auth, AcmeError> {
-        let payload = "".to_string();
-        let response = self.request(client_config, url, &payload).await?;
-        Ok(serde_json::from_str(&response.1)?)
+        let response = self.request(client_config, url, "").await?;
+        let mut auth: Auth = serde_json::from_str(response.body())?;
+        auth.retry_after = RetryAfter::from_response(&response);
+        Ok(auth)
     }
     pub async fn challenge(
         &self,
         client_config: &Arc<ClientConfig>,
         url: impl AsRef<str>,
-    ) -> Result<(), AcmeError> {
-        self.request(client_config, &url, "{}").await?;
-        Ok(())
+    ) -> Result<Option<RetryAfter>, AcmeError> {
+        let response = self.request(client_config, url, "{}").await?;
+        Ok(RetryAfter::from_response(&response))
     }
     pub async fn order(
         &self,
@@ -145,7 +142,7 @@ impl Account {
         url: impl AsRef<str>,
     ) -> Result<Order, AcmeError> {
         let response = self.request(client_config, &url, "").await?;
-        Ok(serde_json::from_str(&response.1)?)
+        Order::parse(&response)
     }
     pub async fn finalize(
         &self,
@@ -155,14 +152,14 @@ impl Account {
     ) -> Result<Order, AcmeError> {
         let payload = format!("{{\"csr\":\"{}\"}}", BASE64_URL_SAFE_NO_PAD.encode(csr));
         let response = self.request(client_config, &url, &payload).await?;
-        Ok(serde_json::from_str(&response.1)?)
+        Order::parse(&response)
     }
     pub async fn certificate(
         &self,
         client_config: &Arc<ClientConfig>,
         url: impl AsRef<str>,
     ) -> Result<String, AcmeError> {
-        Ok(self.request(client_config, &url, "").await?.1)
+        Ok(self.request(client_config, url, "").await?.into_body())
     }
     pub fn tls_alpn_01<'a>(
         &self,
@@ -223,8 +220,62 @@ impl Directory {
     }
     pub async fn nonce(&self, client_config: &Arc<ClientConfig>) -> Result<String, AcmeError> {
         let response = &https(client_config, &self.new_nonce.as_str(), Method::HEAD, None).await?;
-        get_header(response, "replay-nonce")
+        replay_nonce(response).ok_or(AcmeError::MissingHeader("replay-nonce"))
     }
+
+    // RFC 8555 §6.5. Sign the same URL and payload with the error's own
+    // replacement nonce. Even account creation goes through this one gate.
+    async fn signed_post(
+        &self,
+        client: &Arc<ClientConfig>,
+        key: &EcdsaKeyPair,
+        kid: Option<&str>,
+        url: &str,
+        payload: &str,
+    ) -> Result<Response<String>, AcmeError> {
+        client.check_url(url)?;
+        let mut nonce = self.nonce(client).await?;
+        let mut retried = false;
+        loop {
+            let body = sign(key, kid, nonce.clone(), url, payload)?;
+            let response = signed_response(client, url, body).await?;
+            let Some(next) = replacement_nonce(&response, &nonce, retried) else {
+                return Ok(checked(response)?);
+            };
+            nonce = next;
+            retried = true;
+        }
+    }
+}
+
+fn replay_nonce(response: &Response<String>) -> Option<String> {
+    let value = get_header(response, "replay-nonce").ok()?;
+    if value.is_empty() || BASE64_URL_SAFE_NO_PAD.decode(&value).is_err() {
+        return None;
+    }
+    Some(value)
+}
+
+fn replacement_nonce(response: &Response<String>, sent: &str, retried: bool) -> Option<String> {
+    let status = response.status().as_u16();
+    if status != 400 {
+        return None;
+    }
+    let media_type = get_header(response, "content-type").ok()?;
+    let media_type = media_type.split(';').next()?.trim();
+    let exact_problem = media_type.eq_ignore_ascii_case("application/problem+json")
+        && response.body().trim_start().starts_with('{')
+        && serde_json::from_str::<Problem>(response.body())
+            .is_ok_and(|p| p.typ.as_deref() == Some("urn:ietf:params:acme:error:badNonce"));
+    let replacement = replay_nonce(response)?;
+    pathward::tls::bad_nonce_retry(
+        retried,
+        status,
+        exact_problem,
+        replacement != sent,
+        response.headers().contains_key("retry-after"),
+    )
+    .then_some(replacement)
 }
 
 #[derive(Debug, Deserialize, Eq, PartialEq)]
@@ -247,6 +298,16 @@ pub struct Order {
     pub authorizations: Vec<String>,
     pub finalize: String,
     pub error: Option<Problem>,
+    #[serde(skip)]
+    pub retry_after: Option<RetryAfter>,
+}
+
+impl Order {
+    fn parse(response: &Response<String>) -> Result<Self, AcmeError> {
+        let mut order: Order = serde_json::from_str(response.body())?;
+        order.retry_after = RetryAfter::from_response(response);
+        Ok(order)
+    }
 }
 
 #[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
@@ -265,6 +326,8 @@ pub struct Auth {
     pub status: AuthStatus,
     pub identifier: Identifier,
     pub challenges: Vec<Challenge>,
+    #[serde(skip)]
+    pub retry_after: Option<RetryAfter>,
 }
 
 #[derive(Debug, Deserialize)]

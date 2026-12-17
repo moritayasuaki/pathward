@@ -39,7 +39,7 @@ pub(crate) fn check(source: &str) -> Result<(), ConfigError> {
             let start = input.pos;
             while input
                 .peek()
-                .is_some_and(|b| b.is_ascii_lowercase() || b == b'-')
+                .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
             {
                 input.pos += 1;
             }
@@ -47,14 +47,23 @@ pub(crate) fn check(source: &str) -> Result<(), ConfigError> {
                 "root"
                 | "tls"
                 | "reverse-proxy"
+                | "proxy-keepalive"
                 | "deny"
                 | "proxy-path"
                 | "proxy-stream"
                 | "encode"
+                | "http3-advertise"
                 | "websocket-origin"
                 | "websocket-compression" => 1,
-                "publish" | "proxy-limit" | "proxy-timeout" | "cache" | "cache-prefix"
-                | "proxy-route" | "proxy-drain" | "redirect-fallback" => 2,
+                "publish"
+                | "proxy-limit"
+                | "proxy-timeout"
+                | "cache"
+                | "cache-prefix"
+                | "proxy-route"
+                | "proxy-drain"
+                | "redirect-fallback"
+                | "reverse-proxy-https" => 2,
                 "redirect" | "redirect-prefix" => 4,
                 "header" | "header-prefix" | "header-query" | "proxy-resource" | "proxy-pool" => 3,
                 _ => {

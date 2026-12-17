@@ -1,6 +1,37 @@
 //! Pure HTTP response policy; serialization and I/O stay in the adapter.
 use crate::{same_path, serving::request_path, valid_path};
 
+/// A stored representation cannot expand the public set or satisfy a range.
+pub fn precompressed_allowed(
+    original: bool,
+    sidecar: bool,
+    same_content: bool,
+    unchanged: bool,
+    negotiated: bool,
+    ranged: bool,
+) -> bool {
+    original && sidecar && same_content && unchanged && negotiated && !ranged
+}
+
+/// Only the trusted listener can supply an alternate port. Clear cached
+/// advertisements for an opted-out origin while the QUIC listener is live.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Http3Advertisement {
+    Omit,
+    Clear,
+    Announce(u16),
+}
+
+pub fn http3_advertisement(tls: bool, listener: u16, enabled: bool) -> Http3Advertisement {
+    if !tls || listener == 0 {
+        Http3Advertisement::Omit
+    } else if enabled {
+        Http3Advertisement::Announce(listener)
+    } else {
+        Http3Advertisement::Clear
+    }
+}
+
 /// Public TLS/redirect modes use their fixed external ports, even behind DNAT.
 /// Direct loopback HTTP uses its listening port. Forwarded headers are ignored.
 pub fn authority_port(local: u16, encrypted: bool, redirect: bool) -> u16 {

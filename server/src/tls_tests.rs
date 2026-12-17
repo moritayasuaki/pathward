@@ -115,6 +115,98 @@ fn real_tls_rejects_unknown_missing_sni_and_unsupported_alpn() {
     }
 }
 #[test]
+fn dynamic_hosts_activate_only_provisioned_sni_and_retain_on_failure() {
+    use crate::Server;
+    use pathward_config::ParsedConfig;
+    use std::sync::atomic::AtomicBool;
+    fn parsed(host: &str) -> ParsedConfig {
+        ParsedConfig::parse(&format!(
+            "site \"{host}\" {{\n tls \"auto\"\n reverse-proxy \"127.0.0.1:39003\"\n}}\n"
+        ))
+        .unwrap()
+    }
+    let server = Server::new(&parsed("a.test").compile().unwrap()).unwrap();
+    let (a, ra) = pem(&["a.test"]);
+    let (b, rb) = pem(&["b.test"]);
+    let b_id = Arc::new(Identity::new(vec!["b.test".into()], None));
+    let groups = IdentitySet::new(vec![
+        Arc::new(Identity::new(
+            vec!["a.test".into()],
+            Some(Certificate::parse(&a, &["a.test".into()]).unwrap()),
+        )),
+        b_id.clone(),
+    ])
+    .unwrap()
+    .bind_sites(&server)
+    .unwrap();
+    let tls = TlsServer::for_groups(groups).unwrap();
+    let mut roots = RootCertStore::empty();
+    roots.add(ra).unwrap();
+    roots.add(rb).unwrap();
+    let cfg = Arc::new(
+        ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_root_certificates(roots)
+            .with_no_client_auth(),
+    );
+    let check = |name: &'static str, success: bool| {
+        assert_eq!(tls.current_identity(name), success);
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        thread::scope(|s| {
+            let t = s.spawn(|| {
+                let (client, _) = l.accept().unwrap();
+                let result = tls.accept(client, Instant::now());
+                assert_eq!(matches!(result, Ok(Some(_))), success);
+            });
+            let mut sock = TcpStream::connect(l.local_addr().unwrap()).unwrap();
+            sock.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+            let mut c =
+                ClientConnection::new(cfg.clone(), ServerName::try_from(name).unwrap()).unwrap();
+            while c.is_handshaking() {
+                if c.complete_io(&mut sock).is_err() {
+                    break;
+                }
+            }
+            assert_eq!(!c.is_handshaking(), success);
+            t.join().unwrap();
+        });
+    };
+    let stop = AtomicBool::new(false);
+    check("a.test", true);
+    assert!(
+        server
+            .reload(&parsed("b.test").compile().unwrap(), &stop)
+            .is_err()
+    );
+    b_id.install(Certificate::parse(&b, &["b.test".into()]).unwrap(), true)
+        .unwrap();
+    check("b.test", false);
+    assert_eq!(
+        server
+            .reload(&parsed("b.test").compile().unwrap(), &stop)
+            .unwrap(),
+        2
+    );
+    check("b.test", true);
+    check("a.test", false);
+    assert!(
+        server
+            .reload(&parsed("outside.test").compile().unwrap(), &stop)
+            .is_err()
+    );
+    assert_eq!(server.generation(), 2);
+    check("b.test", true);
+    assert_eq!(
+        server
+            .reload(&parsed("a.test").compile().unwrap(), &stop)
+            .unwrap(),
+        3
+    );
+    check("a.test", true);
+}
+
+#[test]
 fn stalled_clienthello_has_a_total_deadline() {
     let server = TlsServer::new(Arc::new(Identity::new(vec!["a.test".into()], None))).unwrap();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();

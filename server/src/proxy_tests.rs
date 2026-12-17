@@ -84,6 +84,189 @@ fn one_response(reply: &[u8], request: &[u8]) -> (Vec<u8>, Vec<u8>) {
 const GET: &[u8] = b"GET /api/ HTTP/1.1\r\nHost: app.example\r\n\r\n";
 
 #[test]
+fn upstream_transport_finishes_an_already_sent_post_during_drain() {
+    let origin = TcpListener::bind("127.0.0.1:0").unwrap();
+    let cfg = configured(origin.local_addr().unwrap(), "proxy-keepalive \"on\"");
+    let server = Server::new(&cfg.compile().unwrap()).unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let stop = AtomicBool::new(false);
+    std::thread::scope(|scope| {
+        let _stop = crate::StopOnExit(&stop);
+        let serving = scope.spawn(|| server.serve(listener, &stop));
+        let client = scope.spawn(|| exchange(addr, b"POST /api/ HTTP/1.1\r\nHost: app.example\r\nContent-Length: 4\r\nConnection: close\r\n\r\nonce"));
+        let mut peer = bounded_accept(&origin);
+        assert!(read_request(&peer).ends_with(b"\r\n\r\nonce"));
+        stop.store(true, Ordering::Release);
+        let end = std::time::Instant::now() + Duration::from_secs(2);
+        while !server.is_draining() {
+            assert!(std::time::Instant::now() < end);
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        peer.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK")
+            .unwrap();
+        let reply = client.join().unwrap();
+        assert!(
+            reply.starts_with(b"HTTP/1.1 200 "),
+            "{}",
+            String::from_utf8_lossy(&reply)
+        );
+        assert!(reply.ends_with(b"\r\n\r\nOK"));
+        serving.join().unwrap().unwrap();
+        assert_eq!(
+            origin.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    });
+}
+
+#[test]
+fn upstream_transport_reuses_one_socket_without_replaying_a_lost_post() {
+    let upstream = TcpListener::bind("127.0.0.1:0").unwrap();
+    let cfg = configured(upstream.local_addr().unwrap(), "proxy-keepalive \"on\"");
+    with_config(&cfg, |addr, _| {
+        std::thread::scope(|scope| {
+            let origin = scope.spawn(|| {
+                let mut socket = bounded_accept(&upstream);
+                for reply in [b"A", b"B"] {
+                    let request = String::from_utf8(read_request(&socket)).unwrap();
+                    assert!(request.contains("\r\nConnection: keep-alive\r\n"));
+                    socket
+                        .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\n")
+                        .unwrap();
+                    socket.write_all(reply).unwrap();
+                }
+                let post = read_request(&socket);
+                assert!(post.starts_with(b"POST /api/ "));
+                assert!(post.ends_with(b"\r\n\r\nonce"));
+                // The origin received the full mutation, then lost its reply.
+            });
+            assert!(exchange(addr, GET).ends_with(b"A"));
+            assert!(exchange(addr, GET).ends_with(b"B"));
+            let reply = exchange(
+                addr,
+                b"POST /api/ HTTP/1.1\r\nHost: app.example\r\nContent-Length: 4\r\n\r\nonce",
+            );
+            origin.join().unwrap();
+            assert!(reply.starts_with(b"HTTP/1.1 502 "));
+            assert_eq!(
+                upstream.accept().unwrap_err().kind(),
+                std::io::ErrorKind::WouldBlock
+            );
+        });
+    });
+}
+
+#[test]
+fn upstream_transport_discards_idle_connections_on_reload_and_without_explicit_opt_in() {
+    let a = TcpListener::bind("127.0.0.1:0").unwrap();
+    let b = TcpListener::bind("127.0.0.1:0").unwrap();
+    let cfg = configured(a.local_addr().unwrap(), "proxy-keepalive \"on\"");
+    with_config(&cfg, |addr, server| {
+        std::thread::scope(|scope| {
+            let first = scope.spawn(|| exchange(addr, GET));
+            let mut old = bounded_accept(&a);
+            read_request(&old);
+            old.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\nA")
+                .unwrap();
+            assert!(first.join().unwrap().ends_with(b"A"));
+            let prior = server.state.read().unwrap().snapshot.clone();
+            let mut spent = true;
+            let backend = prior.sites[0].upstream.as_ref().unwrap();
+            let duplicate = futures_lite::future::block_on(backend.start(
+                true,
+                addr.port(),
+                std::time::Instant::now() + Duration::from_secs(2),
+                Duration::from_secs(1),
+                GET,
+                &mut spent,
+            ));
+            assert!(matches!(duplicate, Err(crate::http::Rejection(503))));
+            assert!(spent);
+            let next = configured(b.local_addr().unwrap(), "");
+            server
+                .reload(&next.compile().unwrap(), &AtomicBool::new(false))
+                .unwrap();
+            // Retaining the snapshot cannot keep the old idle socket alive.
+            assert_eq!(old.read(&mut [0]).unwrap(), 0);
+            let retired = prior.sites[0].upstream.as_ref().unwrap();
+            let mut dispatched = false;
+            let result = futures_lite::future::block_on(retired.start(
+                true,
+                addr.port(),
+                std::time::Instant::now() + Duration::from_secs(2),
+                Duration::from_secs(1),
+                GET,
+                &mut dispatched,
+            ));
+            assert!(matches!(result, Err(crate::http::Rejection(503))));
+            assert!(dispatched);
+            assert_eq!(
+                a.accept().unwrap_err().kind(),
+                std::io::ErrorKind::WouldBlock
+            );
+            for _ in 0..2 {
+                let task = scope.spawn(|| exchange(addr, GET));
+                let mut new = bounded_accept(&b);
+                let request = String::from_utf8(read_request(&new)).unwrap();
+                assert!(request.contains("\r\nConnection: close\r\n"));
+                new.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\nB")
+                    .unwrap();
+                assert!(task.join().unwrap().ends_with(b"B"));
+                assert_eq!(new.read(&mut [0]).unwrap(), 0);
+            }
+        })
+    });
+}
+
+#[test]
+fn upstream_transport_excludes_credentials_and_unsuitable_responses() {
+    let upstream = TcpListener::bind("127.0.0.1:0").unwrap();
+    let cfg = configured(upstream.local_addr().unwrap(), "proxy-keepalive \"on\"");
+    with_config(&cfg, |addr, _| {
+        for (request, response) in [
+            (
+                GET,
+                "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 1\r\n\r\nA",
+            ),
+            (GET, "HTTP/1.0 200 OK\r\nContent-Length: 1\r\n\r\nA"),
+            (
+                GET,
+                "HTTP/1.1 200 OK\r\nSet-Cookie: example=yes\r\nContent-Length: 1\r\n\r\nA",
+            ),
+            (
+                GET,
+                "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\nA\r\n0\r\n\r\n",
+            ),
+            (
+                b"GET / HTTP/1.1\r\nHost: app.example\r\nCookie: example=yes\r\n\r\n",
+                "HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\nA",
+            ),
+            (
+                b"GET / HTTP/1.1\r\nHost: app.example\r\nAuthorization: custom\r\n\r\n",
+                "HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\nA",
+            ),
+        ] {
+            std::thread::scope(|scope| {
+                let client = scope.spawn(|| exchange(addr, request));
+                let mut socket = bounded_accept(&upstream);
+                let raw = read_request(&socket);
+                if request != GET {
+                    assert!(
+                        String::from_utf8(raw)
+                            .unwrap()
+                            .contains("\r\nConnection: close\r\n")
+                    );
+                }
+                socket.write_all(response.as_bytes()).unwrap();
+                assert!(client.join().unwrap().ends_with(b"A"));
+                assert_eq!(socket.read(&mut [0]).unwrap(), 0);
+            });
+        }
+    });
+}
+
+#[test]
 fn explicit_nondefault_authority_reaches_origin_checks() {
     let upstream = TcpListener::bind("127.0.0.1:0").unwrap();
     with_proxy(upstream.local_addr().unwrap(), |addr, _| {
@@ -849,7 +1032,7 @@ fn independent_hosts_keep_independent_service_capacity() {
     });
 }
 
-fn bounded_accept(listener: &TcpListener) -> TcpStream {
+pub(super) fn bounded_accept(listener: &TcpListener) -> TcpStream {
     listener.set_nonblocking(true).unwrap();
     let end = std::time::Instant::now() + Duration::from_secs(4);
     loop {

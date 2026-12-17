@@ -100,7 +100,15 @@ def registry(entries, axiom_map):
                            ROOT / "scripts/pool_guard_paths.mjs", ROOT / "server/src/pool_locks.rs",
                            ROOT / "audit/pool-linux-target.json", ROOT / "server/src/admission.rs",
                            ROOT / "server/src/http3.rs", ROOT / "server/src/http3_retry_tests.rs",
-                           ROOT / "scripts/check_retry_traces.mjs"])
+                           ROOT / "scripts/check_retry_traces.mjs", ROOT / "server/src/lib.rs",
+                           ROOT / "server/src/runtime.rs", ROOT / "server/src/multiplex.rs",
+                           ROOT / "server/src/streaming.rs", ROOT / "server/src/file_work.rs",
+                           ROOT / "server/src/delivery.rs", ROOT / "server/src/resource_tests.rs",
+                           ROOT / "server/src/supervisor.rs", ROOT / "server/tests/handoff.rs",
+                           ROOT / "server/src/quic_handoff.rs", ROOT / "server/src/quic_handoff/router.rs",
+                           ROOT / "server/src/main.rs", ROOT / "vendor/h3/src/server/connection.rs",
+                           ROOT / "server/src/backend_pool.rs", ROOT / "server/src/proxy.rs",
+                           ROOT / "server/src/upstream_transport.rs", ROOT / "server/src/proxy_tests.rs"])
     return {"schema": 1, "lean_toolchain": (PROOFS / "lean-toolchain").read_text().strip(),
             "theorem_count": len(result),
             "axiom_free_count": sum(not entry["axioms"] for entry in result),

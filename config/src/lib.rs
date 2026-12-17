@@ -5,7 +5,7 @@
 
 mod cache;
 mod upstream;
-pub use upstream::ProxyRoute;
+pub use upstream::{HttpsUpstream, ProxyRoute};
 mod surface;
 pub use cache::{CachePolicy, CacheRule};
 
@@ -179,7 +179,10 @@ impl ParsedConfig {
             let mut root = None;
             let mut tls = None;
             let mut encoding = None;
+            let mut http3_advertise = None;
             let mut upstream = None;
+            let mut https_upstream = None;
+            let mut proxy_keepalive = None;
             let mut denies = Vec::new();
             let mut proxy_paths = Vec::new();
             let mut proxy_routes = Vec::new();
@@ -276,6 +279,24 @@ impl ParsedConfig {
                         }
                         proxy_routes.push(route);
                     }
+                    "reverse-proxy-https" => {
+                        let values = self.arguments(child, 2)?;
+                        let endpoint = HttpsUpstream::parse(values[0], values[1])
+                            .ok_or_else(|| self.at(child, "HTTPS proxy requires a DNS identity and a fixed unicast IP:port"))?;
+                        if https_upstream.replace(endpoint).is_some() {
+                            return Err(self.at(child, "duplicate HTTPS upstream"));
+                        }
+                    }
+                    "proxy-keepalive" => {
+                        let flag = match self.arguments(child, 1)?[0] {
+                            "on" => true,
+                            "off" => false,
+                            _ => return Err(self.at(child, "proxy-keepalive must be on or off")),
+                        };
+                        if proxy_keepalive.replace(flag).is_some() {
+                            return Err(self.at(child, "duplicate proxy-keepalive"));
+                        }
+                    }
                     "reverse-proxy" => {
                         let values = self.arguments(child, 1)?;
                         let address = values[0].parse::<SocketAddr>().map_err(|_| {
@@ -320,6 +341,16 @@ impl ParsedConfig {
                         };
                         if encoding.replace(mode).is_some() {
                             return Err(self.at(child, "duplicate encode directive"));
+                        }
+                    }
+                    "http3-advertise" => {
+                        let enabled = match self.arguments(child, 1)?[0] {
+                            "on" => true,
+                            "off" => false,
+                            _ => return Err(self.at(child, "http3-advertise must be on or off")),
+                        };
+                        if http3_advertise.replace(enabled).is_some() {
+                            return Err(self.at(child, "duplicate http3-advertise directive"));
                         }
                     }
                     "tls" => {
@@ -483,8 +514,20 @@ impl ParsedConfig {
                 }
                 pool.drained = members;
             }
-            let has_proxy =
-                upstream.is_some() || proxy_routes.iter().any(|r| r.health_path.is_some());
+            if (https_upstream.is_some() || proxy_keepalive.is_some())
+                && (https_upstream.is_some() == upstream.is_some()
+                    || !proxy_routes.is_empty()
+                    || limits.websocket
+                    || limits.sse)
+            {
+                return Err(self.at(
+                    node,
+                    "HTTPS and keepalive require one fixed, non-streaming upstream",
+                ));
+            }
+            let has_proxy = upstream.is_some()
+                || https_upstream.is_some()
+                || proxy_routes.iter().any(|r| r.health_path.is_some());
             if has_proxy && redirects.iter().any(|r| r.fallback) {
                 return Err(self.at(node, "redirect fallback cannot coexist with a proxy"));
             }
@@ -545,10 +588,13 @@ impl ParsedConfig {
             // accepted by rules::compile; no expansion or additional rule occurs.
             sites.push(CompiledSite {
                 encoding: encoding.unwrap_or(0),
+                http3_advertise: http3_advertise.unwrap_or(true),
                 host,
                 root,
                 tls,
                 upstream,
+                https_upstream,
+                proxy_keepalive: proxy_keepalive.unwrap_or(false),
                 denies,
                 proxy_paths,
                 proxy_routes,
@@ -561,6 +607,16 @@ impl ParsedConfig {
             });
         }
         for site in &sites {
+            if site
+                .https_upstream
+                .is_some_and(|u| sites.iter().any(|s| s.host == u.name()))
+            {
+                return Err(error(
+                    &self.source,
+                    0,
+                    "HTTPS upstream cannot name a served site",
+                ));
+            }
             if site
                 .redirects
                 .iter()
@@ -625,9 +681,12 @@ pub enum TlsPolicy {
 
 pub struct CompiledSite<'a> {
     encoding: u8,
+    http3_advertise: bool,
     host: &'a str,
     root: Option<&'a str>,
     upstream: Option<SocketAddr>,
+    https_upstream: Option<HttpsUpstream<'a>>,
+    proxy_keepalive: bool,
     denies: Vec<&'a str>,
     proxy_paths: Vec<&'a str>,
     proxy_routes: Vec<ProxyRoute<'a>>,
@@ -643,6 +702,10 @@ pub struct CompiledSite<'a> {
 impl<'a> CompiledSite<'a> {
     pub fn encoding(&self) -> u8 {
         self.encoding
+    }
+    /// Permit advertising an already enabled HTTP/3 listener for this site.
+    pub fn http3_advertise(&self) -> bool {
+        self.http3_advertise
     }
     pub fn proxy_routes(&self) -> &[ProxyRoute<'a>] {
         &self.proxy_routes
@@ -677,8 +740,14 @@ impl<'a> CompiledSite<'a> {
     pub fn upstream(&self) -> Option<SocketAddr> {
         self.upstream
     }
+    pub fn https_upstream(&self) -> Option<HttpsUpstream<'a>> {
+        self.https_upstream
+    }
+    pub fn proxy_keepalive(&self) -> bool {
+        self.proxy_keepalive
+    }
     pub fn has_proxy(&self) -> bool {
-        self.upstream.is_some() || !self.proxy_routes.is_empty()
+        self.upstream.is_some() || self.https_upstream.is_some() || !self.proxy_routes.is_empty()
     }
     pub fn tls(&self) -> TlsPolicy {
         self.tls

@@ -118,10 +118,24 @@ integration are reviewed/tested trusted code, outside the Lean proof.
 
 ## Runtime operation
 
-SIGHUP atomically reloads publications, redirects, headers and pinned roots; failed reloads retain the
-active configuration. SIGTERM/SIGINT drain active connections. Runtime events are
+- [Worker replacement](docs/worker-handoff.md) keeps the TCP listener and
+  optional Linux HTTP/3 port open. The old worker drains accepted streams
+  while new connections reach its successor.
+- [ACME retries](docs/acme-resilience.md) honor bounded CA delays and allow one
+  immediate re-signing after an explicit nonce rejection.
+- [Static file workers](docs/static-performance.md) support verified gzip and
+  zstd variants. [Upstream transports](docs/upstream-transports.md) support
+  opt-in HTTP/1.1 reuse and explicitly configured HTTPS origins.
+- [Extended CONNECT](docs/streaming.md#extended-connect) supports WebSockets on
+  HTTP/2 and experimental HTTP/3 for routes with streaming enabled.
+
+
+SIGHUP atomically reloads publications, redirects, headers, pinned roots and
+[per-site HTTP/3 advertisement](docs/modern-http.md#per-site-http3-advertisement).
+Failed reloads retain the active configuration. [QUIC counters](docs/quic-retry.md#handshake-diagnostics)
+separate observed token rejections, admission failures and handshake outcomes. SIGTERM/SIGINT drain active connections. Runtime events are
 redacted JSON on stderr; optional `--monitor 127.0.0.1:9090` exposes health,
-readiness and Prometheus metrics. Host/ACME identity changes require restart.
+readiness and Prometheus metrics. [Dynamic host reload](docs/runtime.md#dynamic-hosts) requires explicitly reserved ACME names.
 See [operation](docs/runtime.md) and [source/proof audit](docs/runtime-audit.md).
 
 The four production basics add optional HTTP→HTTPS and configured 301/308
@@ -326,6 +340,11 @@ identity, private-file admission, no unpersisted/expired activation and total
 renewal arithmetic. Metadata, clock, certificate-name/key checks and durable-write
 results are adapter inputs. Lean does not establish TLS cryptography, parser/OS
 correctness, renewal liveness or whole-server resource bounds.
+
+The [resource, QUIC and worker replacement proofs](docs/verification-bounds.md)
+cover ordered socket traces, aggregate delivery reservations and request
+ownership during handoff. The guide gives numerical limits and distinguishes
+the verified rules from runtime assumptions.
 
 Read the [Japanese proof walkthrough](docs/proof-tour-ja.md) for publication
 restriction/revocation, stale-writer exclusion, early-data restrictions and

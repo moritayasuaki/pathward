@@ -1,5 +1,7 @@
-//! Bounded, one-exchange HTTP/1 proxy to a configured numeric loopback address.
+//! Bounded HTTP/1 proxy to explicitly configured upstreams.
 //! Pool failover is confined to establishing one socket before the application write.
+#[path = "upstream_transport.rs"]
+mod transport;
 use crate::http::{self, Rejection, Request, Transport};
 use crate::streaming::{self, Live, Mode};
 use pathward::proxy as policy;
@@ -10,6 +12,8 @@ use std::{
     net::{SocketAddr, TcpStream},
     time::{Duration, Instant},
 };
+use transport::Socket;
+pub(crate) use transport::Upstream;
 
 pub(crate) struct Response {
     pub status: u16,
@@ -62,7 +66,7 @@ fn field_value(value: &[u8]) -> bool {
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn forward_async(
-    upstream: Option<SocketAddr>,
+    upstream: Option<&Upstream>,
     req: &Request<'_>,
     prefetched: &[u8],
     client: &mut impl Transport,
@@ -96,7 +100,10 @@ pub(crate) async fn forward_async(
     )?;
     // Repeat the extraction-backed gate at the only connect call's boundary.
     let local_port = client.local_port().map_err(|_| Rejection(502))?;
-    if upstream.is_some_and(|addr| !allowed_endpoint(addr, local_port)) {
+    if upstream.is_some_and(|backend| {
+        !backend.allowed(local_port)
+            || (backend.managed() && (limits.websocket || limits.sse || !routes.is_empty()))
+    }) {
         return Err(Rejection(502));
     }
     if !pathward::routing::request_framing(req.content_length, limits.request_bytes, false, false) {
@@ -188,7 +195,9 @@ pub(crate) async fn forward_async(
     let method = std::str::from_utf8(req.method).map_err(|_| Rejection(400))?;
     let target = std::str::from_utf8(req.target).map_err(|_| Rejection(400))?;
     let authority = forwarded_authority(req, external_port, encrypted);
-    let mut head = format!("{method} {target} HTTP/1.1\r\nHost: {authority}\r\n");
+    let host = upstream.and_then(Upstream::authority).unwrap_or(&authority);
+    let persistent = upstream.filter(|backend| backend.persistent(req));
+    let mut head = format!("{method} {target} HTTP/1.1\r\nHost: {host}\r\n");
     if let Some(ws) = &upgrade {
         head.push_str(&format!("Connection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Key: {}\r\nSec-WebSocket-Version: 13\r\n", ws.key));
         if ws.deflate {
@@ -204,8 +213,13 @@ pub(crate) async fn forward_async(
             ));
         }
     } else {
+        let connection = if persistent.is_some() {
+            "keep-alive"
+        } else {
+            "close"
+        };
         head.push_str(&format!(
-            "Connection: close\r\nContent-Length: {}\r\n",
+            "Connection: {connection}\r\nContent-Length: {}\r\n",
             body.len()
         ));
     }
@@ -218,20 +232,44 @@ pub(crate) async fn forward_async(
         head.push_str(&format!("X-Forwarded-For: {peer}\r\n"));
     }
     head.push_str("\r\n");
+    let stopping = || response_budget.as_ref().is_some_and(|out| (out.stopping)());
+    if stopping() {
+        return Err(Rejection(503));
+    }
     let mut dispatched = false;
-    let (mut socket, written) = start_upstream(
-        upstream,
-        routes,
-        req,
-        local_port,
-        encrypted,
-        external_port,
-        deadline,
-        limits,
-        head.as_bytes(),
-        &mut dispatched,
-    )
-    .await?;
+    let (mut socket, written) = if let Some(backend) = upstream.filter(|backend| backend.managed())
+    {
+        backend
+            .start(
+                persistent.is_some(),
+                local_port,
+                deadline,
+                Duration::from_millis(limits.connect_ms),
+                head.as_bytes(),
+                &mut dispatched,
+            )
+            .await?
+    } else {
+        let (socket, written) = start_upstream(
+            upstream.map(|backend| backend.address),
+            routes,
+            req,
+            local_port,
+            encrypted,
+            external_port,
+            deadline,
+            limits,
+            head.as_bytes(),
+            &mut dispatched,
+        )
+        .await?;
+        (Socket::local(socket), written)
+    };
+    // Plain and discovery-selected sockets have only connected so far.
+    // Managed sockets and pools have already charged a positive first write.
+    if written == 0 && (stopping() || !pathward::upstream::begin_dispatch(&mut dispatched)) {
+        return Err(Rejection(503));
+    }
     crate::async_http::write_all_from(&mut socket, head.as_bytes(), written, deadline)
         .await
         .map_err(failure)?;
@@ -248,6 +286,7 @@ pub(crate) async fn forward_async(
         limits,
         upgrade.as_ref(),
         response_budget,
+        persistent,
     )
     .await
     .map_err(failure)
@@ -264,18 +303,19 @@ fn receive(
 ) -> io::Result<Response> {
     socket.set_nonblocking(true)?;
     futures_lite::future::block_on(receive_async(
-        socket,
+        Socket::local(socket),
         head_only,
         deadline,
         head_deadline,
         limits,
         upgrade,
         None,
+        None,
     ))
 }
 
 struct Wire {
-    socket: TcpStream,
+    socket: Socket,
     prefix: Vec<u8>,
     offset: usize,
     deadline: Instant,
@@ -332,14 +372,16 @@ impl Wire {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn receive_async(
-    mut socket: TcpStream,
+    mut socket: Socket,
     head_only: bool,
     deadline: Instant,
     head_deadline: Instant,
     limits: ProxyLimits,
     upgrade: Option<&streaming::Upgrade>,
     response_budget: Option<ResponseBudget<'_>>,
+    persistent: Option<&Upstream>,
 ) -> io::Result<Response> {
     let limit = limits.response_bytes;
     let raw = crate::async_http::read_head(&mut socket, head_deadline).await?;
@@ -489,7 +531,7 @@ async fn receive_async(
             length: None,
             headers: outgoing,
             body: Vec::new(),
-            live: Some(Live::new(mode, socket, prefix.to_vec())),
+            live: Some(Live::new(mode, socket.into_local()?, prefix.to_vec())),
         });
     }
     let mut wire = Wire {
@@ -517,7 +559,11 @@ async fn receive_async(
     let delivery_lease = if let Some(out) = response_budget {
         let until = deadline.min(Instant::now() + crate::delivery::QUEUE_BUDGET);
         Some(loop {
-            if (out.stopping)() || Instant::now() >= until {
+            // The exchange still owns its request lease and has already sent
+            // the upstream request. Draining blocks new dispatches, but a
+            // validated reply still needs its normal byte credit. Neither
+            // this wait nor a successful reservation extends the worker drain.
+            if Instant::now() >= until {
                 return Err(io::ErrorKind::TimedOut.into());
             }
             if let Some(lease) = out.budget.reserve(out.peer, credit, false) {
@@ -532,9 +578,8 @@ async fn receive_async(
     // transient geometric growth while ordinary response bodies are validated.
     let mut body = Vec::with_capacity(body_capacity as usize);
     let declared = if bodyless {
-        // This socket carries only this request and is never reused. HEAD
-        // discards any noncompliant prefetched bytes by dropping it; they
-        // cannot become a downstream body or the next response.
+        // Bodyless responses never enter the idle pool. HEAD discards any
+        // noncompliant prefetched bytes by dropping the connection.
         length
     } else if chunked {
         loop {
@@ -591,6 +636,27 @@ async fn receive_async(
         return Err(invalid());
     }
     http::remaining(deadline)?;
+    if let Some(backend) = persistent {
+        // Successful ordinary length-framed responses only. No bodyless,
+        // upgrade, close-delimited, chunked or connection-auth responses.
+        let keep_open = nominated.iter().all(|v| v == "keep-alive")
+            && ![
+                "proxy-connection",
+                "set-cookie",
+                "www-authenticate",
+                "authentication-info",
+                "proxy-authenticate",
+            ]
+            .iter()
+            .any(|name| seen.contains(*name));
+        backend.store(
+            wire.socket,
+            version == 1,
+            !bodyless && (200..300).contains(&status) && status != 205,
+            length.is_some() && !chunked,
+            keep_open,
+        );
+    }
     Ok(Response {
         status,
         delivery_lease,

@@ -60,6 +60,9 @@ pub fn generate(
             "site {} {{\n    tls \"auto\"\n",
             quoted(site.host())
         ));
+        if !site.http3_advertise() {
+            out.push_str("    http3-advertise \"off\"\n");
+        }
         if site.encoding() != 0 {
             out.push_str(&format!(
                 "    encode {}\n",
@@ -81,6 +84,16 @@ pub fn generate(
                 "    reverse-proxy {}\n",
                 quoted(&upstream.to_string())
             ));
+        }
+        if let Some(remote) = site.https_upstream() {
+            out.push_str(&format!(
+                "    reverse-proxy-https {} {}\n",
+                quoted(remote.name()),
+                quoted(&remote.address().to_string())
+            ));
+        }
+        if site.proxy_keepalive() {
+            out.push_str("    proxy-keepalive \"on\"\n");
         }
         for route in site.proxy_routes() {
             let endpoints = route
@@ -359,7 +372,7 @@ impl Server {
             let text = std::str::from_utf8(bytes).map_err(|_| error())?;
             let parsed = ParsedConfig::parse(text).map_err(|_| error())?;
             let config = parsed.compile().map_err(|_| error())?;
-            if !old.same_hosts(&config)
+            if !self.hosts_allowed(&old, &config)
                 || !pathward::release::capacity_reload_allowed(self.shared_nat, config.shared_nat())
                 || !self.isolated(&config)
                 || !Snapshot::isolated(&config, Some(directory))
@@ -376,6 +389,9 @@ impl Server {
             let commit = (|| {
                 saved?;
                 let mut state = self.state.write().map_err(|_| error())?;
+                if !self.hosts_allowed(&state.snapshot, &config) {
+                    return Err(error());
+                }
                 let draining = state.draining || shutdown.load(Ordering::Acquire);
                 if !pathward::release::commit_allowed(
                     revision(state.snapshot.source.as_bytes()).as_bytes(),

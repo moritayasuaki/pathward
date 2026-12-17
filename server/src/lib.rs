@@ -3,6 +3,8 @@
 
 #[cfg(test)]
 mod browser_fixture;
+#[cfg(test)]
+mod resource_tests;
 
 pub mod acme;
 mod admission;
@@ -12,6 +14,7 @@ pub mod control;
 mod delivery;
 pub mod deployment;
 mod encoding;
+mod file_work;
 pub mod files;
 pub mod http;
 mod http3;
@@ -22,8 +25,11 @@ mod pool_locks;
 pub mod pool_preflight;
 #[cfg(target_os = "linux")]
 pub mod pool_recovery;
+mod precompressed;
 mod proxy;
 mod quic_bounds;
+#[cfg(target_os = "linux")]
+pub mod quic_handoff;
 mod runtime;
 pub mod secrets;
 #[cfg(target_os = "linux")]
@@ -72,13 +78,18 @@ struct ResponseHandoff<'a> {
     http3_port: u16,
 }
 impl ResponseHandoff<'_> {
-    fn advertise(&self, head: &mut String, tls: bool) {
-        if tls && self.http3_port != 0 {
-            head.truncate(head.len() - 2);
-            head.push_str(&format!(
-                "Alt-Svc: h3=\":{}\"; ma=60\r\n\r\n",
-                self.http3_port
-            ));
+    fn advertise(&self, head: &mut String, tls: bool, site: &runtime::Site) {
+        use pathward::response::{Http3Advertisement, http3_advertisement};
+        match http3_advertisement(tls, self.http3_port, site.http3_advertise) {
+            Http3Advertisement::Omit => {}
+            Http3Advertisement::Clear => {
+                head.truncate(head.len() - 2);
+                head.push_str("Alt-Svc: clear\r\n\r\n");
+            }
+            Http3Advertisement::Announce(port) => {
+                head.truncate(head.len() - 2);
+                head.push_str(&format!("Alt-Svc: h3=\":{port}\"; ma=60\r\n\r\n"));
+            }
         }
     }
 }
@@ -93,7 +104,11 @@ pub struct Server {
     shared_nat: bool,
     http3_port: AtomicU16,
     pending_requests: AtomicU64,
-    state: RwLock<State>,
+    worker_paused: AtomicBool,
+    worker_ready: AtomicBool,
+    worker_accepting: AtomicBool,
+    state: Arc<RwLock<State>>,
+    dynamic_hosts: std::sync::OnceLock<Arc<tls::IdentitySet>>,
     reload_lock: Mutex<()>,
     stream_quota: streaming::Quota,
     cache: Option<PathBuf>,
@@ -111,17 +126,35 @@ impl Server {
             shared_nat: config.shared_nat(),
             http3_port: AtomicU16::new(0),
             pending_requests: AtomicU64::new(0),
-            state: RwLock::new(State {
+            worker_paused: AtomicBool::new(false),
+            worker_ready: AtomicBool::new(false),
+            worker_accepting: AtomicBool::new(false),
+            dynamic_hosts: std::sync::OnceLock::new(),
+            state: Arc::new(RwLock::new(State {
                 generation: 1,
                 draining: false,
                 snapshot: Arc::new(Snapshot::prepare(config, cache)?),
-            }),
+            })),
             reload_lock: Mutex::new(()),
             stream_quota: streaming::Quota::default(),
             cache: cache.map(Path::to_owned),
             protected: RwLock::new(Vec::new()),
             observe: Arc::new(observe::Observability::for_capacity(config.shared_nat())),
         })
+    }
+    /// Arm before starting a supervised process. The inherited listener is
+    /// never polled before the parent has checked the prepared revision.
+    pub fn pause_worker(&self) {
+        self.worker_paused.store(true, Ordering::Release);
+    }
+    pub fn release_worker(&self) {
+        self.worker_paused.store(false, Ordering::Release);
+    }
+    pub fn worker_ready(&self) -> bool {
+        self.worker_ready.load(Ordering::Acquire)
+    }
+    pub fn worker_accepting(&self) -> bool {
+        self.worker_accepting.load(Ordering::Acquire)
     }
     pub fn check_files(&self) -> io::Result<usize> {
         let snapshot = self
@@ -192,6 +225,7 @@ impl Server {
     }
     pub(crate) fn begin_shutdown(&self) {
         if let Ok(mut state) = self.state.write() {
+            state.snapshot.retire_upstreams();
             state.draining = true;
         }
     }
@@ -221,13 +255,29 @@ impl Server {
         self.observe.reload(result.is_ok(), self.generation());
         result
     }
+    fn hosts_allowed(&self, old: &Snapshot, config: &CompiledConfig<'_>) -> bool {
+        let unchanged = old.same_hosts(config);
+        let set = self.dynamic_hosts.get();
+        let all = |valid: fn(&tls::IdentitySet, &str) -> bool| {
+            set.is_some_and(|s| config.sites().iter().all(|site| valid(s, site.host())))
+        };
+        pathward::release::activate_hosts(
+            unchanged,
+            set.is_some(),
+            all(tls::IdentitySet::authorized),
+            all(tls::IdentitySet::current),
+        )
+    }
     fn reload_inner(&self, config: &CompiledConfig<'_>, shutdown: &AtomicBool) -> io::Result<u64> {
         let (expected, identity_matches) = {
             let state = self
                 .state
                 .read()
                 .map_err(|_| io::Error::other("state lock"))?;
-            (state.generation, state.snapshot.same_hosts(config))
+            (
+                state.generation,
+                self.hosts_allowed(&state.snapshot, config),
+            )
         };
         let isolated = self.isolated(config);
         if !identity_matches
@@ -239,6 +289,9 @@ impl Server {
             return Err(io::Error::other("reload policy rejected"));
         }
         let mut candidate = Snapshot::prepare(config, self.cache.as_deref())?;
+        if self.dynamic_hosts.get().is_some() {
+            candidate.check_files()?;
+        }
         candidate.inherit_budgets(
             &self
                 .state
@@ -255,7 +308,7 @@ impl Server {
             state.generation,
             expected,
             true,
-            identity_matches,
+            self.hosts_allowed(&state.snapshot, config),
             isolated,
             state.draining || shutdown.load(Ordering::Acquire),
         );
@@ -498,7 +551,7 @@ impl Server {
                 None
             };
             let mut response = match proxy::forward_async(
-                site.upstream,
+                site.upstream.as_ref(),
                 &req,
                 prefetched,
                 stream,
@@ -547,7 +600,7 @@ impl Server {
                     ) {
                         return reject(stream, encoding::rejection(&e)).await;
                     }
-                    out.advertise(&mut head, sni.is_some());
+                    out.advertise(&mut head, sni.is_some(), site);
                     let prepared = delivery::Prepared::buffered(
                         head,
                         response.body,
@@ -638,19 +691,34 @@ impl Server {
         };
         let target = std::str::from_utf8(grant.target)
             .map_err(|_| io::Error::other("invalid verified target"))?;
-        // This is the only serving-file open. It is reachable only after a grant.
+        // Move only the already granted target and pinned root into a worker.
         let Some(root) = site.root.as_ref() else {
             return reject(stream, 404).await;
         };
-        let mut opened = match root.open_file(target) {
-            Ok(file) => file,
-            Err(_) => return reject(stream, 404).await,
+        let deadline = Instant::now() + Duration::from_secs(120);
+        let open = file_work::Task::start(Instant::now() + Duration::from_secs(5), {
+            let root = root.clone();
+            let target = target.to_owned();
+            move || {
+                let Ok(file) = root.open_file(&target) else {
+                    return Ok(None);
+                };
+                let metadata = file.file.metadata()?;
+                Ok(Some((file, metadata)))
+            }
+        });
+        let Ok(open) = open else {
+            return reject(stream, 503).await;
         };
-        let plan = match static_files::plan(&req, &opened, site.cache_policy(path)) {
+        let (opened, metadata) = match open.wait().await {
+            Ok(Some(pair)) => pair,
+            Ok(None) => return reject(stream, 404).await,
+            Err(_) => return reject(stream, 503).await,
+        };
+        let plan = match static_files::plan(&req, &opened, &metadata, site.cache_policy(path)) {
             Ok(plan) => plan,
             Err(http::Rejection(status)) => return reject(stream, status).await,
         };
-        let deadline = Instant::now() + Duration::from_secs(120);
         let mut head = site.head(
             plan.status,
             plan.count,
@@ -669,10 +737,11 @@ impl Server {
         head.push_str(&plan.fields);
         head.push_str("\r\n");
         if let Some(out) = handoff {
-            out.advertise(&mut head, sni.is_some());
+            out.advertise(&mut head, sni.is_some(), site);
+            let count = if grant.send_body { plan.count } else { 0 };
             let Some(lease) = out.budget.reserve(
                 out.peer,
-                (delivery::HEAD_BYTES + delivery::FILE_CHUNK) as u64,
+                delivery::HEAD_BYTES as u64 + file_work::storage(count),
                 stopping(),
             ) else {
                 return reject(stream, 503).await;
@@ -684,15 +753,37 @@ impl Server {
                     Err(e) => return reject(stream, encoding::rejection(&e)).await,
                 };
                 if selected != 0 {
-                    if let Some(_workspace) =
+                    if let Some(workspace) =
                         out.budget
                             .reserve(out.peer, encoding::WORKSPACE, stopping())
                     {
-                        let mut body = vec![0; plan.count as usize];
-                        opened.file.read_exact(&mut body)?;
-                        if let Err(e) =
-                            encoding::transform(site.encoding, &req, &mut head, &mut body)
-                        {
+                        let variant = precompressed::candidate(
+                            site,
+                            &req,
+                            &publications,
+                            grant.target,
+                            selected,
+                        );
+                        let root = root.clone();
+                        let count = plan.count as usize;
+                        let Ok(work) = file_work::Task::start(deadline, move || {
+                            let mut input = vec![0; count];
+                            let mut file = opened.file;
+                            file.read_exact(&mut input)?;
+                            let encoded = variant
+                                .and_then(|v| v.load(&root, &input))
+                                .or_else(|| encoding::smaller_variant(selected, &input));
+                            // The job retains the workspace even if its caller is cancelled.
+                            Ok((workspace, encoded.is_some(), encoded.unwrap_or(input)))
+                        }) else {
+                            return reject(stream, 503).await;
+                        };
+                        let Ok((_workspace, encoded, mut body)) = work.wait().await else {
+                            return reject(stream, 503).await;
+                        };
+                        if encoded {
+                            encoding::encoded_head(selected, &mut head, body.len());
+                        } else if let Err(e) = encoding::identity(&req) {
                             return reject(stream, encoding::rejection(&e)).await;
                         }
                         // This small representation needs a body reservation, not a file chunk.
@@ -721,16 +812,17 @@ impl Server {
                     }
                 }
             }
-            use std::io::{Seek, SeekFrom};
-            opened.file.seek(SeekFrom::Start(plan.start))?;
-            let prepared = delivery::Prepared::file(
+            let Ok(prepared) = delivery::Prepared::file(
                 head,
                 opened.file,
-                if grant.send_body { plan.count } else { 0 },
+                plan.start,
+                count,
                 plan.status,
                 deadline,
                 lease,
-            )?;
+            ) else {
+                return reject(stream, 503).await;
+            };
             out.prepared = Some(Handoff::Output(prepared));
             return Ok((plan.status, 0));
         }
@@ -741,31 +833,23 @@ impl Server {
         )
         .await?;
         if grant.send_body && plan.count > 0 {
-            use std::io::{Seek, SeekFrom};
-            opened.file.seek(SeekFrom::Start(plan.start))?;
-            let mut left = plan.count;
-            let mut buffer = [0u8; 16_384];
+            let mut reader =
+                file_work::Reader::new(opened.file, plan.start, plan.count, deadline, None)?;
             let mut drain_deadline = None;
-            while left > 0 {
+            while let Some(buffer) = reader.next().await? {
                 // Preserve the active response during graceful shutdown, but
                 // do not let a large/slow transfer retain its full 120s budget.
                 if stopping() && drain_deadline.is_none() {
                     drain_deadline = Some(Instant::now() + Duration::from_secs(5));
                 }
-                let size = buffer.len().min(left as usize);
-                let n = opened.file.read(&mut buffer[..size])?;
-                if n == 0 {
-                    return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "file changed"));
-                }
                 async_http::write_all(
                     stream,
-                    &buffer[..n],
+                    &buffer,
                     deadline
                         .min(drain_deadline.unwrap_or(deadline))
                         .min(Instant::now() + Duration::from_secs(5)),
                 )
                 .await?;
-                left -= n as u64;
             }
         }
         Ok((plan.status, if grant.send_body { plan.count } else { 0 }))
@@ -965,12 +1049,31 @@ impl Server {
         shutdown: &AtomicBool,
         tls: &tls::TlsServer,
     ) -> io::Result<()> {
-        if listener.local_addr()? != udp.local_addr()? {
-            return Err(io::Error::other(
-                "HTTP/3 must share the TLS address and port",
-            ));
-        }
-        self.serve_transport(listener, redirect, shutdown, Some(tls), Some(udp))
+        self.serve_transport(
+            listener,
+            redirect,
+            shutdown,
+            Some(tls),
+            Some(http3::Socket::Direct(udp)),
+        )
+    }
+    /// Use only the supervisor's connected datagram channel. The parent owns
+    /// the UDP listener for the full lifetime of both worker generations.
+    #[cfg(target_os = "linux")]
+    pub fn serve_tls_http3_worker(
+        &self,
+        listener: TcpListener,
+        udp: quic_handoff::WorkerSocket,
+        shutdown: &AtomicBool,
+        tls: &tls::TlsServer,
+    ) -> io::Result<()> {
+        self.serve_transport(
+            listener,
+            None,
+            shutdown,
+            Some(tls),
+            Some(http3::Socket::Worker(udp)),
+        )
     }
     fn serve_transport(
         &self,
@@ -978,8 +1081,15 @@ impl Server {
         redirect: Option<TcpListener>,
         shutdown: &AtomicBool,
         tls: Option<&tls::TlsServer>,
-        udp: Option<std::net::UdpSocket>,
+        udp: Option<http3::Socket>,
     ) -> io::Result<()> {
+        if let Some(udp) = &udp
+            && listener.local_addr()? != udp.local_addr()?
+        {
+            return Err(io::Error::other(
+                "HTTP/3 must share the TLS address and port",
+            ));
+        }
         listener.set_nonblocking(true)?;
         if let Some(redirect) = &redirect {
             redirect.set_nonblocking(true)?;
@@ -1020,19 +1130,24 @@ impl Server {
                 let admission = admission.clone();
                 let budget = budget.clone();
                 let tls = tls.ok_or_else(|| io::Error::other("HTTP/3 requires TLS"))?;
-                Some(
-                    thread::Builder::new()
-                        .name("pathward-quic".into())
-                        .spawn_scoped(scope, move || {
-                            let _stop = StopOnExit(shutdown);
-                            tokio::runtime::Builder::new_current_thread()
-                                .enable_all()
-                                .build()?
-                                .block_on(crate::http3::serve(
-                                    self, udp, tls, &admission, &budget, shutdown,
-                                ))
-                        })?,
-                )
+                // Publishing worker_ready requires a working endpoint, not
+                // just a spawned thread. A failed startup drops the sender.
+                let (ready, started) = std::sync::mpsc::sync_channel(1);
+                let thread = thread::Builder::new()
+                    .name("pathward-quic".into())
+                    .spawn_scoped(scope, move || {
+                        let _stop = StopOnExit(shutdown);
+                        tokio::runtime::Builder::new_current_thread()
+                            .enable_all()
+                            .build()?
+                            .block_on(crate::http3::serve(
+                                self, udp, tls, &admission, &budget, shutdown, ready,
+                            ))
+                    })?;
+                started
+                    .recv()
+                    .map_err(|_| io::Error::other("HTTP/3 startup failed"))?;
+                Some(thread)
             } else {
                 None
             };
@@ -1202,9 +1317,14 @@ impl Server {
                 }
             }
             let mut health = std::pin::pin!(self.refresh_backend_pools(local_ports, shutdown));
+            self.worker_ready.store(true, Ordering::Release);
             let result = 'accept: loop {
                 if shutdown.load(Ordering::Acquire) {
                     break Ok(());
+                }
+                if self.worker_paused.load(Ordering::Acquire) {
+                    thread::sleep(Duration::from_millis(2));
+                    continue;
                 }
                 if futures_lite::future::block_on(futures_lite::future::poll_once(health.as_mut()))
                     .is_some()
@@ -1215,6 +1335,7 @@ impl Server {
                         Err(io::Error::other("backend health worker stopped"))
                     };
                 }
+                self.worker_accepting.store(true, Ordering::Release);
                 let mut accepted_any = false;
                 for (listener, redirect_only) in
                     std::iter::once((&listener, false)).chain(redirect.iter().map(|l| (l, true)))
@@ -1278,6 +1399,7 @@ impl Server {
                 }
             };
             shutdown.store(true, Ordering::Release);
+            self.worker_accepting.store(false, Ordering::Release);
             self.begin_shutdown();
             drop(listener);
             drop(redirect);

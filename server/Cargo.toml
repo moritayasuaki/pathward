@@ -34,17 +34,16 @@ x509-parser = { version = "=0.18.1", default-features = false }
 futures-lite = { version = "=2.6.1", default-features = false, features = ["std"] }
 async-io = { version = "=2.6.0", default-features = false }
 webpki-roots = { version = "=1.0.11", default-features = false }
+# Already in Quinn's locked graph. Observe one pinned Retry event on its worker.
+tracing-core = { version = "=0.1.36", default-features = false, features = ["std"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rustix = { version = "=1.1.6", default-features = false, features = ["fs", "std", "process", "time"] }
+# The UDP supervisor polls sockets and passes a private datagram descriptor.
+rustix = { version = "=1.1.6", default-features = false, features = ["fs", "std", "process", "time", "net", "event"] }
 
-[target.'cfg(target_os = "linux")'.dev-dependencies]
-# Socket identity and reset fixtures used by the Linux lab.
-rustix = { version = "=1.1.6", default-features = false, features = ["net"] }
+# Preserve the pinned h3 ABI for h3-quinn. See vendor/h3/PROVENANCE.md.
+[patch.crates-io]
+h3 = { path = "../vendor/h3" }
 
 [lints.rust]
 unsafe_code = "forbid"
-
-[dev-dependencies]
-# Already in h2's locked graph; fixed-category diagnostics in the local test driver only.
-tracing-core = { version = "=0.1.36", default-features = false, features = ["std"] }

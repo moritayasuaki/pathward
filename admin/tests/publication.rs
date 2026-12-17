@@ -180,6 +180,33 @@ impl System for Mock {
     }
 }
 #[test]
+fn upstream_transports_survive_bridge_publication() -> Result<()> {
+    let mut x = Fixture::new()?;
+    x.policy["sites"][0]["directives"] = json!([
+        ["reverse-proxy-https", "origin.example", "192.0.2.45:8443"],
+        ["proxy-path", "/api"],
+        ["proxy-keepalive", "on"]
+    ]);
+    let (path, _) = x.bridge().build(&x.policy, &mut |_| Ok(()))?;
+    let candidate = fs::read_to_string(path)?;
+    assert!(candidate.contains("  reverse-proxy-https \"origin.example\" \"192.0.2.45:8443\"\n"));
+    assert!(candidate.contains("  proxy-keepalive \"on\"\n"));
+    assert!(candidate.contains("  proxy-path \"/api\"\n"));
+    Ok(())
+}
+
+#[test]
+fn http3_advertisement_policy_survives_bridge_publication() -> Result<()> {
+    let mut x = Fixture::new()?;
+    for value in ["off", "on"] {
+        x.policy["sites"][0]["directives"] = json!([["http3-advertise", value]]);
+        let (path, _) = x.bridge().build(&x.policy, &mut |_| Ok(()))?;
+        let candidate = fs::read_to_string(path)?;
+        assert!(candidate.contains(&format!("  http3-advertise \"{value}\"\n")));
+    }
+    Ok(())
+}
+#[test]
 fn reviewed_pool_and_drain_survive_publication() -> Result<()> {
     let mut x = Fixture::new()?;
     x.policy["sites"][0]["directives"] = json!([

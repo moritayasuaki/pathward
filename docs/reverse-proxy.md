@@ -1,10 +1,11 @@
-# Bounded local reverse proxy
+# Bounded reverse proxy
 
 Current transport/concurrency additions are described in [Modern HTTP](modern-http.md).
 The dated results and earlier limits below describe their recorded revisions.
 
 PathWard can delegate an entire configured hostname to one explicitly selected
-local HTTP application. It can also coexist with explicit local and denied routes
+local HTTP application or [fixed HTTPS backend](upstream-transports.md).
+It can also coexist with explicit local and denied routes
 using [mixed routing and per-service limits](routing-and-limits.md). This is not a claim of Caddy
 feature parity. Existing static sites still require exact publication grants.
 
@@ -111,9 +112,10 @@ and [the OS contract and isolated Linux observations](pool-platform-contract.md)
 
 ## Delegation and trust
 
-- Only canonical `127.0.0.1:PORT` and `[::1]:PORT` are accepted, with nonzero ports.
-  No DNS, URLs, remote/private-network addresses, credentials, redirects followed,
-  application-request replays, connection pooling, CONNECT tunnels or socket paths are used.
+- Plaintext upstreams require canonical `127.0.0.1:PORT` or `[::1]:PORT` with
+  nonzero ports. [HTTPS upstreams and connection reuse](upstream-transports.md)
+  require explicit opt-in. No DNS resolution, redirects followed, automatic
+  request replays, generic CONNECT tunnels or Unix socket paths are used.
 - Mixed sites select denials before local publications/redirects, then the proxy.
   `proxy-path` optionally restricts its subtrees. Selected local failures never
   fall back to the proxy; upstream failures never fall back to files. The automatic
@@ -130,15 +132,17 @@ and [the OS contract and isolated Linux observations](pool-platform-contract.md)
   escapes are preserved without decoding or validating their meaning. Scoped
   response-header matching is exact on the raw path before `?`; use `header "*"`
   for protections that must cover every spelling accepted by the application.
-- Host selection and TLS SNI/Host agreement precede forwarding. Host is rebuilt
-  from the validated configured name. An explicit nondefault port is preserved
+- Host selection and TLS SNI/Host agreement precede forwarding. For local HTTP,
+  Host is rebuilt from the validated site name. An explicit nondefault port is preserved
   in both Host and X-Forwarded-Host, including anonymous resource probes. It must
   match the trusted frontend port; omitted and scheme-default ports have no suffix.
   This lets applications validate an origin such as `http://app.example:8080`.
   The extracted Rust policy and six Lean statements prove that a nonzero suffix
   can only be the validated explicit frontend port, and prove omission, mismatch
   rejection, default-port normalization and totality. String formatting remains
-  a tested adapter. Incoming `Forwarded`, all `X-Forwarded-*`,
+  a tested adapter. For HTTPS upstreams the configured backend name and port
+  supply Host, and X-Forwarded-Host keeps the frontend authority.
+  Incoming `Forwarded`, all `X-Forwarded-*`,
   `X-Real-IP`, `X-Original-URL`, `X-Rewrite-URL` and `Proxy` are removed. PathWard
   generates X-Forwarded-Host/Proto/Port from the validated frontend authority and
   transport, and X-Forwarded-For from the actual socket peer. There is no trusted
@@ -160,7 +164,7 @@ and [the OS contract and isolated Linux observations](pool-platform-contract.md)
 
 | Resource / behavior | Current limit |
 | --- | --- |
-| Client protocol | HTTP/1.1, one exchange per connection |
+| Client protocol | [HTTP/1.1, HTTP/2 and opt-in HTTP/3](modern-http.md) |
 | Methods | GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS |
 | Request framing | One canonical Content-Length; default 1 MiB, configurable up to 16 MiB |
 | Request body deadline | Default 5 seconds including HTTP head reception; excludes TLS/ready queue |
@@ -191,7 +195,8 @@ forwarding/Via fields and configured response headers can make outgoing heads
 larger than the input-head limit; both additions remain bounded by input/config
 limits. No request is automatically retried, including after a POST may have reached the
 application. A lost response therefore does not imply a failed application write.
-Late surplus bytes cannot become another exchange because sockets are not reused.
+Upstream connections close by default. [Optional reuse](upstream-transports.md)
+requires a trusted application with strict response boundaries.
 A slow downstream can still interrupt delivery after validation.
 
 Buffered HTTP data uses the shared [delivery reservation budget](delivery.md),
@@ -206,8 +211,9 @@ A request captures one immutable configuration snapshot before reading its head.
 Its upstream and response-header rules stay in that generation through completion,
 including when a reload commits concurrently. New requests use the new snapshot.
 Existing generation, expected-digest, persistence-before-activation and draining
-checks also apply to proxy configurations. As with static requests, reload does
-not revoke an already captured request. Drain before revoking active access.
+checks also apply to proxy configurations. Retiring a fixed HTTPS or keepalive
+upstream closes idle sockets and rejects pending first writes. Already dispatched
+requests can complete. Drain before revoking active access.
 
 `generate` preserves proxy policies/budgets when updating a static manifest,
 including a mixed site with a root. It refuses rootless publication targets.
@@ -215,7 +221,7 @@ Connection accounting persists across reload and rollback; the captured and live
 caps both apply to admission. No automatic upstream health/parity validation is
 added to managed activation.
 
-## Source, dependency and proof audit
+## Original local HTTP source, dependency and proof audit
 
 No runtime, development or build dependencies were added. Manifests, lockfiles,
 features and vendored dependency sources match the preceding release: the core
@@ -262,8 +268,7 @@ ordinary Linux file, managed deployment, TLS/ACME and soak suites remain require
    and explicit Origin allowlists are implemented; general streaming remains separate.
 3. Add application-aware readiness/failure telemetry and backend load testing.
    Mixed routing and per-service limits are implemented in the linked guide.
-   HTTP/2/keep-alive and remote HTTPS upstreams need their own
-   transport/trust review.
+   Upstream HTTP/2 and dynamic endpoint discovery remain separate work.
 
 Deployment-specific public DNS/443/CA validation, service ownership and external
 alerts remain required as recorded in [production readiness](production-readiness.md).

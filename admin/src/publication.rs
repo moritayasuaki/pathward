@@ -21,6 +21,7 @@ const SNAPSHOT_BYTES: u64 = 2 << 30;
 const STATE_BYTES: u64 = 8 << 30;
 const DIRECTIVES: &[&str] = &[
     "encode",
+    "http3-advertise",
     "header",
     "header-prefix",
     "header-query",
@@ -30,11 +31,14 @@ const DIRECTIVES: &[&str] = &[
     "redirect-prefix",
     "redirect-fallback",
     "deny",
+    "proxy-path",
     "proxy-route",
     "proxy-resource",
     "proxy-pool",
     "proxy-drain",
     "reverse-proxy",
+    "reverse-proxy-https",
+    "proxy-keepalive",
     "proxy-limit",
     "proxy-timeout",
     "proxy-stream",

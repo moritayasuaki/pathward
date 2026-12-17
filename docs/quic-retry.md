@@ -32,6 +32,10 @@ IPv4-mapped IPv6 shares the IPv4 slot. Changing ports gives no extra credit.
 Collisions share a slot, so unrelated clients can experience delays. A large
 burst can also exhaust the listener budget and delay new legitimate handshakes.
 Reload retains the listener's state. A restart creates full buckets.
+In [supervised HTTP/3 mode](worker-handoff.md#http3-on-linux) each worker
+has its own buckets and Retry keys. Replacement starts a fresh budget. The
+router sends any given datagram to at most one worker. An outstanding Retry
+can expire at the handoff. A client may need a fresh handshake.
 The loop handles up to eight Initials or one validated candidate before
 polling existing connections again.
 
@@ -42,6 +46,53 @@ Quinn handles version negotiation and invalid Retry tokens internally.
 If a NAT changes the port during Retry, Quinn can return `INVALID_TOKEN`.
 The limiter preserves that rejection. An application must still handle a failed
 connection without automatically replaying writes.
+
+## Handshake diagnostics
+
+Scrape the optional loopback monitor. The following names all start with
+`pathward_quic_`. Counts cover the whole listener and carry no peer, token,
+hostname or connection identifiers.
+
+| Suffix | Observation |
+| --- | --- |
+| `retry_challenges_total` | Quinn accepted a request to send Retry |
+| `retry_dropped_total` | The Retry gate ignored an Initial |
+| `invalid_token_observed_total` | Quinn reported rejection of an invalid Retry token before dispatch |
+| `address_validated_total` | A validated, non-retryable peer reached normal admission |
+| `admission_rejected_total` | Ordinary admission refused that peer |
+| `handshakes_started_total` | A handshake obtained its admission permit |
+| `handshakes_total{outcome="confirmed"}` | The server observed handshake completion with no pending close |
+| `handshakes_total{outcome="timeout"}` | A timeout occurred before confirmation |
+| `handshakes_total{outcome="failed"}` | Another error occurred before confirmation, including an unserved SNI |
+| `handshakes_total{outcome="abandoned"}` | The future ended without another outcome, including cancellation |
+
+A rejected packet can be retransmitted. One client connection can therefore
+produce multiple observed token events. The counter also depends on a specific
+quinn-proto 0.11.19 debug call site. Zero means no matching event was seen.
+Recheck the port-change test on every Quinn upgrade. No observation can grant
+admission. The legacy aggregate I/O counters can overlap these diagnostics.
+
+Each started handshake records its first outcome, including an implicit final
+drop. Compare totals on an idle listener after tasks have finished. Active
+handshakes, non-atomic scrapes and process termination can leave a gap.
+Use a fresh client trace to attribute a failure to a request. The counters
+alone cannot identify a changed UDP port or distinguish a particular VPN.
+
+[HTTP/3 proofs](../proofs/Http3Proofs.lean) check the extracted gate,
+advertisement and terminal outcome decisions. The reload and event sequence
+proofs model snapshot lookup and final drop. Quinn's flags, delivery of debug
+events, task and lock lifetimes, atomic increments and wire serialization are
+outside those proofs.
+
+## Isolated Linux validation
+
+On 2026-12-16, all [36 selected tests](http3-controls-validation.json) passed
+as an unprivileged user in a QEMU guest with only loopback networking. A UDP
+port change during Retry produced a token rejection before admission. A
+separate test completed 24 fresh handshakes from one address. Reload tests
+covered [per-site advertisement](modern-http.md#per-site-http3-advertisement),
+including withdrawal, restoration and an invalid candidate. The guest ran
+13 selected server tests and both configuration and generation suites.
 
 ## Loopback comparison
 
@@ -117,12 +168,15 @@ IP each send seven Initials and withhold the Retry replies. It advances the
 budget clock by 500 ms after exhaustion. The test checks 20 replies and eight
 drops and compares attempted payload lengths with bytes received by the relays.
 
-The [trace check](../scripts/check_retry_traces.mjs) passes all 48 receive
-and send-attempt lengths in per-path order to Lean. It records no addresses
-or packet contents. [RetryProofs](../proofs/RetryProofs.lean) proves that
-every prefix of a passing trace includes **all** attempted bytes and agrees
-with the reference ledger. A trace containing a 3,601-byte send after a
-1,200-byte receive fails immediately. Later credit cannot erase that failure.
+The [trace check](../scripts/check_retry_traces.mjs) preserves the global
+order of all 48 receives and send attempts. A separate fixture records the
+Retry and INVALID_TOKEN response across a change of UDP port. Neither log
+includes addresses or packet contents. Both pass through the original
+per-path checker and the [batch checker](../proofs/AmplificationProofs.lean).
+The second checker also covers prefixes within a segmented buffer and
+failed send attempts. A 3,601-byte send after a 1,200-byte receive fails
+immediately. Later credit cannot erase that failure. See the
+[verification guide](verification-bounds.md#quic-before-address-validation).
 
 The clock samples, IP normalization, slot selection, serialization of the
 listener loop and completeness of socket observations remain assumptions.
