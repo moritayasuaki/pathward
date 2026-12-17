@@ -47,8 +47,13 @@ by replacing the snapshot.
 
 ## File workers
 
-Four process-wide threads share a queue of 256 jobs. Static opens, metadata
-sampling, seeks, reads and compression run on these workers. Only an
+Two process-wide threads share a queue of 256 jobs. In a Linux VM the
+HTTP/3 soak with renewal, monitoring and publication reached 30 threads
+before file work and 34 with the original four file workers. Two workers
+keep the same queue depth while targeting the existing 32-thread limit.
+The smaller pool can reduce parallelism on slow disks.
+
+Workers open files, sample metadata, seek, read and compress. Only an
 authorized target and a pinned root reach the file opener. The connection
 owner retains responsibility for network writes. HTTP/1 delivery polls
 readiness and HTTP/2 and HTTP/3 requests yield while waiting.
@@ -60,7 +65,7 @@ and their deadline before starting. A kernel call already in progress can
 outlive the request. The job retains its storage credit until completion and
 cannot write to a client. Saturation before response commitment returns 503.
 A failure after sending headers ends the transfer. A hung filesystem can
-still exhaust all four file workers.
+still exhaust both file workers.
 
 ## Verification boundary
 

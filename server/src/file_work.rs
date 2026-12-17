@@ -14,7 +14,9 @@ use std::{
 };
 
 type Job = Box<dyn FnOnce() + Send>;
-const WORKERS: usize = 4;
+// The HTTP/3 soak with renewal, monitoring and publication can already
+// use 30 threads before the first file open. Keep the process within 32.
+const WORKERS: usize = 2;
 const CAPACITY: usize = 256;
 const BATCH: usize = 64 * 1024;
 // One current block, at most one read-ahead and one multiplexed transfer chunk.

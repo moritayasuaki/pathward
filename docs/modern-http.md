@@ -3,7 +3,7 @@
 The ordinary execution path now polls network waits cooperatively on four fixed
 threads (at most 64 tasks on each). Incomplete heads and finite downstream writes
 use the existing I/O reactor. Request-body reads, upstream connect/head/body waits
-and TLS handshakes yield to other tasks. [Four file workers](static-performance.md)
+and TLS handshakes yield to other tasks. [Two file workers](static-performance.md)
 handle static opens, reads and static compression. Snapshot preparation and
 proxy response compression still run synchronously. HTTP/1 WebSocket and SSE
 retain the separate 16-thread stream pool.
