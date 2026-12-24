@@ -1,14 +1,20 @@
 {
   "schema": 1,
   "lean_toolchain": "leanprover/lean4:v4.31.0",
-  "theorem_count": 860,
-  "axiom_free_count": 303,
+  "theorem_count": 877,
+  "axiom_free_count": 309,
   "axiom_counts": {
-    "Classical.choice": 521,
-    "Quot.sound": 533,
-    "propext": 557
+    "Classical.choice": 532,
+    "Quot.sound": 544,
+    "propext": 568
   },
   "source_sha256": {
+    "admin/src/bin/pathward-hosting.rs": "60c95974f2b89bfd1c94822e174e466de0d60d3e6c213ea7630d380078625595",
+    "admin/src/bin/pathward-publish.rs": "d3eed2407dc6c89018561c39e24bde5b03f152ae00ec3439c24673e05f79ba16",
+    "admin/src/publication.rs": "3a625ff8c126d44c91e56fcd7d00da802e759d2af2b2e4790412153ae2a676fe",
+    "admin/src/publisher.rs": "64da55cc914dc553ac59528d8be556e692d36d00705edce935f29369230c9cbf",
+    "admin/src/publisher_tests.rs": "da0f0bba21163c823be046b8675f5b7d9383294c29763bc1936cae0d1ce82e59",
+    "admin/tests/publication.rs": "32b3ec38ed42babd7aa4ef3fd2b94249e9c58df174bf0d9f8da7b75925a5d112",
     "audit/pool-linux-target.json": "88647d84f929b1751cd980970b7d7949f5765ff8f1fc4827cb4d0525951681ea",
     "proofs/AmplificationProofs.lean": "2cf50648c1bf2454181e605ff4e39fa3ffac4ee4d4850233d6c8d394f8e4683c",
     "proofs/AuthorityProofs.lean": "62c6a6428be2ce91b113895940d9f01aeca7d4713b5d84bdfedeede11c8a8680",
@@ -20,17 +26,18 @@
     "proofs/CutoverProofs.lean": "ce9b916db3120d608b7bea956a893890b8745c5a5f57147c0af289a5f0ed2310",
     "proofs/DeliveryProofs.lean": "9189deb130da2f05bb0ce597eb8e8ead72b757136839c3d531b4afeb7dbe094c",
     "proofs/Generated/GuardPaths.lean": "3d9fdb1e9bd9256dacbf55cfc14c0e327ab105d65d00dee1e32c3ec4f6c72bce",
-    "proofs/Generated/Pathward.lean": "bbe466e3b68c161e489b22d376930dac4bedbeb1f82b93284b3d3a07846937b3",
+    "proofs/Generated/Pathward.lean": "b527cd2239e7502de384828b5eb866c455000651d3cc718444c8d3d2585b1fd4",
     "proofs/GuardUpgradeProofs.lean": "04f2824dadd2134ce029a59bb6f975a819f610364734dd2c4737d9edc1eb22d7",
     "proofs/HandoffProofs.lean": "b71ae51c7c09676283003d7c0cf844a4db5ad5cd769e4471383f0d5a6b979e94",
     "proofs/Http3Proofs.lean": "fe4f79efcc3d0b17d1045599312cabe278239d42bae48aa87591434c0c39ed66",
     "proofs/LinuxProofs.lean": "c72487f4efa58f68c9b961863bd1107dea9c1ab73fd63e7182bfe644630987a3",
+    "proofs/ManagedProofs.lean": "ae8293626c9b48ec7a09e46f409cdcc9eb0e723207833707b4ff6dc72ea97377",
     "proofs/OperationProofs.lean": "20a760f83acb07b819d845576f17203f2b78f101cc1ebf1356d5531ac47728bd",
     "proofs/PathwardProofs.lean": "94ad7cb4763dc8d57da14253e30e16c1ad517d99d1bf1b2d387ad17575b90a67",
     "proofs/PlanMigrationProofs.lean": "97387c14cad8b4637d2f7631d5be89e9aa2ef25b1a758bad408ed753186e9d2f",
     "proofs/PlatformProofs.lean": "f36d4853dfda93ab2ddadb0cfcbecac124ae2aeb88a3e02991be1f2296b18018",
     "proofs/ProxyProofs.lean": "f5e8fa698ee6a5681b75b501fb8983bc7bec676b72a44302254acfaf5466ad0e",
-    "proofs/PublicationProofs.lean": "98f710553d27bbd2f7dbf19fd61412c94dbb98cf32642eb9d294b31b496e05ca",
+    "proofs/PublicationProofs.lean": "8acab5dc8564df40a12c0bc267ddc72dfad65d654c2117bd11cf3f7be4ef379e",
     "proofs/RecoveryProofs.lean": "3ab4e3fd19d24a211f25ef3edb0de82e6c01a8dbab3e74e9cda8e66ca14ffc78",
     "proofs/ReleaseProofs.lean": "180b205174dd844286e19272937a8924af2e237542e6b0b69341727bbb5ed2e3",
     "proofs/ReplacementProofs.lean": "d5d750dc7cd955cac80b3c5ca8f5cfad1efd3bdc84acd3b208c19f102878b2fc",
@@ -47,16 +54,18 @@
     "proofs/TlsProofs.lean": "4635a0bb0552faff84695ae68cb1a3ab4657c76eaec61a98c98940bf6911e09e",
     "proofs/UpstreamProofs.lean": "70cb4acb00150f6b397cd42727be047bbf5a12f7e2669463da291d821c179d83",
     "scripts/check_retry_traces.mjs": "067d372d8473a6e46a6dd6a553a6d8a7dd453a0b4525eff8f3f3fe6c879799aa",
-    "scripts/extract.py": "3755336ee36e69c64cd7f1d3790950ccace1846b041a746d246dd1cef2de5ab5",
+    "scripts/extract.py": "e42e949d310567727f17b224b83c8abb8e3403c78e42955054dbe2e12fd7cf6a",
     "scripts/pool_guard_paths.mjs": "34ea5aa000291cdc3d03a05114c463d82e902ec80436b9eb173a3afa61e32a2f",
     "server/src/admission.rs": "e751881dd3303b19a7fdae139554064747794fef8df9a0d837da5253614a717f",
     "server/src/backend_pool.rs": "9c371dc8033249e5e507bf719021268d868f801951f0ca58dee21d622b73de9d",
+    "server/src/control.rs": "3470470b02cba2b59ac343e585fe0b698c23fd6dfd91af6640e82c75bf2d02f8",
     "server/src/delivery.rs": "9c41ce152bd544f26f8036b2891294d6782b3a64cf3e55f9aa61058280d0357c",
+    "server/src/deployment.rs": "3d130cabb6f568b1fb48f81dfe92b5ba23785b777aa0017ca7d6bd1f5729fd6c",
     "server/src/file_work.rs": "678324c748169caa8162b9507220384a8a669ad47b70e12323a37e8b288a561d",
     "server/src/http3.rs": "a1497ffc9627818059febae339d3375b59da4b20d3511bd3c2d20f87820003ae",
     "server/src/http3_retry_tests.rs": "c40069f44791157bfe7a56c0c57fc4805e97490d8163502923e28bf47c4e8b65",
-    "server/src/lib.rs": "1d63e170d54fd57f11f6b0f1f1ddb2960e97985598b19b87fe3e24e482a574fe",
-    "server/src/main.rs": "d0e54147e57144488effa3829b21a308f1ec647e84561027dd4a7d530f56140c",
+    "server/src/lib.rs": "7d7dadb0012ad8cb2a32d2d0c68bf13a19792ec891c0f1dbc4aa7f0a81698106",
+    "server/src/main.rs": "9c1deb3c0abe241eb799c6bcae5d603160a03a8022915c5a90845a4a58f52083",
     "server/src/multiplex.rs": "21df2b5d5696653116b878dd70458e72217b08e69b780fa9e39a4bd2851649e2",
     "server/src/pool_locks.rs": "dee90bb64996e68a7c663bcb5f7492afc9841cf482a8fd290424204d9a2ebf26",
     "server/src/proxy.rs": "a8ae8e01af3c4d77980b58e3deadc9483fe16802c1e1bf225a70178e72974e9b",
@@ -65,10 +74,13 @@
     "server/src/quic_handoff.rs": "0852825c6798839588b7e7d7ae1fafd792437048468c9ec45d582575ecb90b1b",
     "server/src/resource_tests.rs": "c28cc47c6f5bac1857fbe34d43247ba2de44b261926363184df35c5ba4a345bf",
     "server/src/runtime.rs": "92f35ede165a7fab0776c708e80a99cc4a71960176e9281fdd5c8b1d1b4e22a8",
+    "server/src/secrets.rs": "8709f1d4b4de588f21ba260d11040703558443e2fe15be3d536862a80e2cbea9",
     "server/src/streaming.rs": "ab9bf0932b6f0964a5476202438395ce0531a5fd9d6f4339f4084f5faaf9473e",
-    "server/src/supervisor.rs": "8982a966a4d3ea7bec5d203b26631c065154997b77678ea1aba3d5975430bca3",
+    "server/src/supervisor/bundle.rs": "f0784b9769767f22a7bc9a7336c4301a8335b6e1181c9ad9004684721a1c6c02",
+    "server/src/supervisor.rs": "97a74e26458a405e589534a7be96a1a6b7b222c326bc858a6cd8f8d24846b8c4",
     "server/src/upstream_transport.rs": "e6b0880fd256dcb20ab44f49c97335ee30d33db43ad578ef6c6dba57aab06423",
-    "server/tests/handoff.rs": "d46a11ff956e9823b808989cdd56ea49e234120af773828e3dcb18204b098bd3",
+    "server/tests/handoff/managed.rs": "96a1bbb5534dd94a0474031cfb0006c7049826c47ffd8ee2ecdef595fb40db3e",
+    "server/tests/handoff.rs": "961c1e6934e917ca6d5ef36dda7abc17ff98a5205c284c4d8eccf958a15357f3",
     "src/bootstrap.rs": "0e2efcce51aed2270e5e52b448afd7a452d212e6362a18d21097bc93d1a6e15a",
     "src/connection.rs": "fb64164b7aa53b7e586dea21fa3cddade8d8b3e74be21fce9dfa827e22d460b8",
     "src/content.rs": "e83e68db1f72e5c58725d4a863600b3121e0ffd7bc3dd0d274ba767266070bf2",
@@ -76,9 +88,9 @@
     "src/delivery.rs": "c1d1f67860a12ebfe2dc9e7cbf4c6e7fa0fcd2bce528186c952c5681f9ecbae7",
     "src/lib.rs": "5d8f761beed40f3ccbac0a77272a22c3f9b7284cfe894d4521e9a93569aa92d0",
     "src/proxy.rs": "bbe998b4bdcc5e54026c9db7956d3c3d6e36a57ac0a1e6b847efe2847418a12d",
-    "src/publication.rs": "016a30064cb274c8e89263cdb4d2f80f849cb9305fd6a70d1df28ad9170d82ce",
+    "src/publication.rs": "254258b7da4a550602a39bede8bd554731c613e5a347a170f9e02b1fa6321a4c",
     "src/recovery.rs": "54b03d1cf25d4b795eaf6aa0233630d7d0aac9b703fc59e181e93d7cdde74f99",
-    "src/release.rs": "144cc0a6cf94660a0712d315093d10535bdb36768d493944166702ba050b4578",
+    "src/release.rs": "4f1e367dcf70baab6321f818d9caf4873e481ef7d96bc451054950610cfdf8cb",
     "src/response.rs": "62be9f0db6ffbb81ffb1c8b581c05417525c831fe92f05db8ad92b155b1e189a",
     "src/routing.rs": "3b8389ea373035950377b1f52624c1a7db144725b0033860bf67e0f4a7aac460",
     "src/rules.rs": "47afdd758a71cccfc513ec1a4f6ec6aed290c5419ac2c2760001107e3f45d166",
@@ -3383,6 +3395,150 @@
       "scope": "transition_model"
     },
     {
+      "name": "ManagedProofs.bundle_exact",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 7,
+      "statement": "theorem bundle_exact (primary redirect monitor control revision : Bool) (expected seen : U64) :\n    release.handoff_bundle primary redirect monitor control revision expected seen = ok true ↔\n    primary = true ∧ redirect = true ∧ monitor = true ∧ control = true ∧\n      revision = true ∧ expected ≠ 0#u64 ∧ seen = expected",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "ManagedProofs.dispatch_exact",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 24,
+      "statement": "theorem dispatch_exact (installed accepting replacing stopping : Bool) :\n    release.control_dispatch installed accepting replacing stopping = ok true ↔\n      installed = true ∧ accepting = true ∧ replacing = false ∧ stopping = false",
+      "axioms": [],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "ManagedProofs.approved_exact",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 64,
+      "statement": "theorem approved_exact (s : State) (c : Candidate) (r : Routes) :\n    Approved s c r ↔\n      c.primary = true ∧ c.redirect = true ∧ c.monitor = true ∧ c.control = true ∧\n      c.revision = s.revision ∧ s.generation ≠ 0#u64 ∧ c.generation = s.generation ∧\n      s.routes.retiring = none ∧ c.worker ≠ s.routes.active ∧ c.compatible = true ∧\n      c.ready = true ∧ c.accepting = true ∧ c.stopping = false ∧\n      r = ⟨c.worker, some s.routes.active⟩",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.dispatch_exclusive",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 87,
+      "statement": "theorem dispatch_exclusive (r : Routes) (worker : Nat) (i a b c : Bool)\n    (sent : destination r i a b c = some worker) : worker = r.active",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.control_fenced",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 92,
+      "statement": "theorem control_fenced (s : State) (c : Candidate) (r : Routes)\n    (switched : Approved s c r) (i a b d : Bool) :\n    destination s.routes i a b d ≠ some c.worker ∧\n    destination r i a b d ≠ some s.routes.active",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.control_quiet",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 101,
+      "statement": "theorem control_quiet (r : Routes) (i a b c : Bool)\n    (quiet : i = false ∨ a = false ∨ b = true ∨ c = true) :\n    destination r i a b c = none",
+      "axioms": [],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.switch_preserves_publication",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 134,
+      "statement": "theorem switch_preserves_publication {s t : State} {event : Option (Nat × Nat)}\n    (step : Step s event t) (change : s.routes.active ≠ t.routes.active) :\n    event = none ∧ s.generation = t.generation ∧ s.revision = t.revision",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.dispatch_consumes_one",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 143,
+      "statement": "theorem dispatch_consumes_one {s t : State} {n w : Nat} (step : Step s (some (n, w)) t) :\n    n = s.ordinal ∧ w = s.routes.active ∧ t.ordinal = n + 1 ∧ t.routes = s.routes",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.update_ordered",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 157,
+      "statement": "theorem update_ordered {s : State} {next expected : U64} {p i k d : Bool}\n    (revision ordinal : Nat) (count : s.ordinal ≤ ordinal)\n    (applied : runtime.commit_generation s.generation expected p i k d = ok next) :\n    Ordered s (updated s next revision ordinal)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.step_ordered",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 171,
+      "statement": "theorem step_ordered {s t : State} {event : Option (Nat × Nat)}\n    (step : Step s event t) : Ordered s t",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.history_ordered",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 181,
+      "statement": "theorem history_ordered {s t : State} (past : History s t) : Ordered s t",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.stale_after_change",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 196,
+      "statement": "theorem stale_after_change {first changed last : State}\n    (before : History first changed) (after : History changed last)\n    (change : first.revision ≠ changed.revision) (p i k d : Bool) :\n    first.generation.val < last.generation.val ∧\n    runtime.commit_generation last.generation first.generation p i k d = ok last.generation",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
+      "name": "ManagedProofs.no_redispatch",
+      "source": "proofs/ManagedProofs.lean",
+      "line": 211,
+      "statement": "theorem no_redispatch {s t u v : State} {n m w x : Nat}\n    (first : Step s (some (n, w)) t) (between : History t u)\n    (second : Step u (some (m, x)) v) : n < m",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "transition_model"
+    },
+    {
       "name": "OperationProofs.nonce_retry_exact",
       "source": "proofs/OperationProofs.lean",
       "line": 7,
@@ -4983,6 +5139,42 @@
       "statement": "theorem partial_unlink_retry_idempotent (s : Storage) (id x : Nat) :\n    PlanMigrationProofs.remove (PlanMigrationProofs.remove s.trash id) id x =\n    PlanMigrationProofs.remove s.trash id x",
       "axioms": [],
       "scope": "transition_model"
+    },
+    {
+      "name": "PublicationProofs.retention_eq",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 342,
+      "statement": "theorem retention_eq (retained additions limit : U64) :\n    publication.retention_allowed retained additions limit =\n      ok (decide (retained.val + additions.val ≤ limit.val))",
+      "axioms": [],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "PublicationProofs.retention_prefix_bounded",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 384,
+      "statement": "theorem retention_prefix_bounded (retained additions limit : U64) (written : Nat)\n    (allowed : publication.retention_allowed retained additions limit = ok true)\n    (partialCount : written ≤ additions.val) : retained.val + written ≤ limit.val",
+      "axioms": [],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "PublicationProofs.full_inventory_only_reuse",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 390,
+      "statement": "theorem full_inventory_only_reuse (additions : U64) :\n    publication.retention_allowed 1024#u64 additions 1024#u64 = ok true ↔ additions.val = 0",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "scope": "rust_contract_or_lemma"
+    },
+    {
+      "name": "PublicationProofs.excessive_inventory_closed",
+      "source": "proofs/PublicationProofs.lean",
+      "line": 394,
+      "statement": "theorem excessive_inventory_closed (retained additions limit : U64)\n    (exceeded : limit.val < retained.val) :\n    publication.retention_allowed retained additions limit = ok false",
+      "axioms": [],
+      "scope": "rust_contract_or_lemma"
     },
     {
       "name": "RecoveryProofs.new_iff",

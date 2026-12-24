@@ -358,6 +358,66 @@ fn asset_rules_and_paths() -> Result<()> {
     Ok(())
 }
 #[test]
+fn retention_counts_jobs_and_keeps_recovery_available_at_capacity() -> Result<()> {
+    let mut x = Fixture::new()?;
+    let m = x.stage()?;
+    let work = x.base.join("work");
+    private(&work)?;
+    let uploads = work.join("uploads");
+    private(&uploads)?;
+    for i in 0..1023 {
+        fs::create_dir(work.join(format!("{i:032x}")))?;
+        fs::create_dir(uploads.join(format!("{i:032x}")))?;
+    }
+    let site = profile(&x.config, "site")?;
+    let upload = reserve_upload(site)?;
+    assert_eq!(upload.parent(), Some(uploads.as_path()));
+    assert_eq!(fs::metadata(&upload)?.mode() & 0o777, 0o700);
+    assert_eq!(
+        reserve_upload(site).unwrap_err().to_string(),
+        "upload retention limit"
+    );
+    assert_eq!(fs::read_dir(&uploads)?.count(), 1024);
+    // Applying a reserved upload at the upload limit still consumes just one job.
+    for name in ["public", "manifest.json"] {
+        fs::rename(x.base.join("upload").join(name), upload.join(name))?;
+    }
+    apply(
+        &x.config,
+        "site",
+        &upload,
+        &mut x.sys,
+        &mut Pass,
+        &mut |_| Ok(()),
+    )?;
+    // 1,024 jobs plus the lock, upload directory and active publication pointer.
+    assert_eq!(fs::read_dir(&work)?.count(), 1027);
+    let active = fs::read(work.join("active.json"))?;
+    let err = apply(
+        &x.config,
+        "site",
+        &upload,
+        &mut x.sys,
+        &mut Pass,
+        &mut |_| panic!("unexpected write"),
+    )
+    .unwrap_err();
+    assert_eq!(err.to_string(), "publisher workspace retention limit");
+    recover(
+        &x.config,
+        "site",
+        string(&m, "operation")?,
+        &mut x.sys,
+        &mut |_| Ok(()),
+    )?;
+    assert_eq!(fs::read(work.join("active.json"))?, active);
+    assert!(work.join(format!("{:032x}", 0)).is_dir());
+    assert!(uploads.join(format!("{:032x}", 0)).is_dir());
+    assert_eq!(fs::read(x.base.join("release/public/index.html"))?, b"NEW");
+    Ok(())
+}
+
+#[test]
 fn writes_assets_before_html_and_preserves_omitted_assets() -> Result<()> {
     let mut x = Fixture::new()?;
     put(&x.base.join("release/public/retained.js"), b"retained")?;

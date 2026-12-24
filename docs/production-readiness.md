@@ -72,7 +72,8 @@ the guarantee. Repeat with the intended release pair before deployment.
   [Guide](production-basics.md), [risk assessment](deployment-risk.md),
   [integration and extracted-proof audit](production-basics-audit.md).
 
-- [Worker replacement](worker-handoff.md) on one inherited TCP listener with optional Linux QUIC routing,
+- [Worker replacement](worker-handoff.md) with Linux QUIC routing, HTTP redirects,
+  loopback monitoring and private control,
   [verified precompressed files](static-performance.md), [fixed HTTPS origins
   and upstream reuse](upstream-transports.md) and [WebSockets over HTTP/2
   and HTTP/3](streaming.md#extended-connect).

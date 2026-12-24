@@ -349,6 +349,48 @@ fn confinement_refuses_links_escape_oversize_and_manifest_ambiguity() -> Result<
     Ok(())
 }
 #[test]
+fn retention_reserves_all_sites_before_capture_and_rechecks_a_full_cache() -> Result<()> {
+    let mut x = Fixture::new()?;
+    let mut b = x.bridge();
+    let _lock = p::lock(&b.state)?;
+    let mut second = x.policy["sites"][0].clone();
+    second["id"] = "other".into();
+    second["host"] = "other.test".into();
+    x.policy["sites"].as_array_mut().unwrap().push(second);
+    let snapshots = b.state.join("snapshots");
+    f::directory(&snapshots)?;
+    for i in 0..1023 {
+        fs::create_dir(snapshots.join(format!("{i:064x}")))?;
+    }
+    for i in 0..256 {
+        fs::write(b.state.join(format!("candidate-{i:064x}.kdl")), b"old")?;
+    }
+    // One slot cannot cover two misses. A refusal writes no partial snapshot.
+    let before = b.sys.revision.clone();
+    let err = b
+        .reconcile(&x.policy, &Fixture::now(), &mut |_| {
+            panic!("unexpected write")
+        })
+        .unwrap_err();
+    assert_eq!(err.to_string(), "snapshot retention limit");
+    assert_eq!(b.sys.revision, before);
+    assert!(!b.receipt.exists());
+    assert_eq!(fs::read_dir(&snapshots)?.count(), 1023);
+    fs::remove_dir(snapshots.join(format!("{:064x}", 1022)))?;
+    let r = b.reconcile(&x.policy, &Fixture::now(), &mut |_| Ok(()))?;
+    assert_eq!(fs::read_dir(&snapshots)?.count(), 1024);
+    assert_eq!(b.reconcile(&x.policy, &Fixture::now(), &mut |_| Ok(()))?, r);
+    assert!(snapshots.join(format!("{:064x}", 0)).is_dir());
+
+    let cached = snapshots.join(r["sites"]["portal"]["key"].as_str().unwrap());
+    fs::write(cached.join("public/index.html"), "tampered")?;
+    let err = b.build(&x.policy, &mut |_| Ok(())).unwrap_err();
+    assert_eq!(err.to_string(), "cached snapshot changed");
+    assert_eq!(p::encoded(&r), fs::read(&b.receipt)?);
+    Ok(())
+}
+
+#[test]
 fn private_files_are_not_copied_and_cached_snapshots_are_reverified() -> Result<()> {
     let mut x = Fixture::new()?;
     x.policy["sites"][0]["public_paths"] = json!(["/"]);

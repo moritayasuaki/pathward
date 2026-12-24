@@ -20,6 +20,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[path = "handoff/managed.rs"]
+mod managed;
+
 const WAIT: Duration = Duration::from_secs(20);
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -96,6 +99,10 @@ impl Supervisor {
         if mode != Launch::Tcp {
             command.arg("--experimental-http3");
         }
+        Self::spawn(command)
+    }
+
+    fn spawn(mut command: Command) -> Self {
         let mut process = command
             .stdin(Stdio::null())
             .stdout(Stdio::null())

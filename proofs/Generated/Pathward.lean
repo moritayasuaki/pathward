@@ -1497,6 +1497,18 @@ def publication.collection_allowed
     else ok false
   else ok false
 
+/-- [pathward::publication::retention_allowed]:
+    Source: 'src/publication.rs', lines 31:0-33:1
+    Visibility: public -/
+def publication.retention_allowed
+  (retained : Std.U64) (additions : Std.U64) (limit : Std.U64) :
+  RustM Bool
+  := do
+  if retained <= limit
+  then let i ← limit - retained
+       ok (additions <= i)
+  else ok false
+
 /-- [pathward::recovery::Selection]
     Source: 'src/recovery.rs', lines 5:0-9:1
     Visibility: public -/
@@ -1872,8 +1884,52 @@ def recovery.contract_watchdog_allowed
        then ok request_current
        else ok false
 
+/-- [pathward::release::handoff_bundle]:
+    Source: 'src/release.rs', lines 6:0-22:1
+    Visibility: public -/
+def release.handoff_bundle
+  (primary : Bool) (redirect : Bool) (monitor : Bool) (control : Bool)
+  (same_revision : Bool) (expected_generation : Std.U64)
+  (observed_generation : Std.U64) :
+  RustM Bool
+  := do
+  if primary
+  then
+    if redirect
+    then
+      if monitor
+      then
+        if control
+        then
+          if same_revision
+          then
+            if expected_generation != 0#u64
+            then ok (observed_generation = expected_generation)
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [pathward::release::control_dispatch]:
+    Source: 'src/release.rs', lines 25:0-27:1
+    Visibility: public -/
+def release.control_dispatch
+  (installed : Bool) (accepting1 : Bool) (replacing : Bool) (stopping : Bool) :
+  RustM Bool
+  := do
+  if installed
+  then
+    if accepting1
+    then if replacing
+         then ok false
+         else ok (¬ stopping)
+    else ok false
+  else ok false
+
 /-- [pathward::release::drain_incumbent]:
-    Source: 'src/release.rs', lines 6:0-14:1
+    Source: 'src/release.rs', lines 31:0-39:1
     Visibility: public -/
 def release.drain_incumbent
   (same_listener : Bool) (same_revision : Bool) (ready : Bool)
@@ -1893,7 +1949,7 @@ def release.drain_incumbent
   else ok false
 
 /-- [pathward::release::activate_hosts]:
-    Source: 'src/release.rs', lines 18:0-20:1
+    Source: 'src/release.rs', lines 43:0-45:1
     Visibility: public -/
 def release.activate_hosts
   (unchanged : Bool) (dynamic : Bool) (authorized : Bool) (current : Bool) :
@@ -1946,7 +2002,7 @@ def rules.valid_target (target : Slice Std.U8) : RustM Bool := do
       | State.Reject => ok false
 
 /-- [pathward::release::generated_rule]:
-    Source: 'src/release.rs', lines 23:0-36:1
+    Source: 'src/release.rs', lines 48:0-61:1
     Visibility: public -/
 def release.generated_rule
   (url : Slice Std.U8) (target : Slice Std.U8) (entry : Slice Std.U8)
@@ -1977,7 +2033,7 @@ def release.generated_rule
     else ok false
 
 /-- [pathward::release::commit_allowed]:
-    Source: 'src/release.rs', lines 39:0-47:1
+    Source: 'src/release.rs', lines 64:0-72:1
     Visibility: public -/
 def release.commit_allowed
   (current : Slice Std.U8) (expected : Slice Std.U8) (prepared : Bool)
@@ -1999,7 +2055,7 @@ def release.commit_allowed
   else ok false
 
 /-- [pathward::release::admission_allowed]:
-    Source: 'src/release.rs', lines 50:0-52:1
+    Source: 'src/release.rs', lines 75:0-77:1
     Visibility: public -/
 def release.admission_allowed
   (active : Std.U64) (per_peer : Std.U64) (tokens : Std.U64) (draining : Bool)
@@ -2016,7 +2072,7 @@ def release.admission_allowed
     else ok false
 
 /-- [pathward::release::admission_rejection]:
-    Source: 'src/release.rs', lines 56:0-68:1
+    Source: 'src/release.rs', lines 81:0-93:1
     Visibility: public -/
 def release.admission_rejection
   (active : Std.U64) (per_peer : Std.U64) (tokens : Std.U64) (draining : Bool)
@@ -2036,7 +2092,7 @@ def release.admission_rejection
            else ok 0#u64
 
 /-- [pathward::release::dispatch_allowed]:
-    Source: 'src/release.rs', lines 71:0-73:1
+    Source: 'src/release.rs', lines 96:0-98:1
     Visibility: public -/
 def release.dispatch_allowed
   (running : Std.U64) (peer_running : Std.U64) (draining : Bool) :
@@ -2049,7 +2105,7 @@ def release.dispatch_allowed
        else ok false
 
 /-- [pathward::release::capacity_global]:
-    Source: 'src/release.rs', lines 76:0-78:1
+    Source: 'src/release.rs', lines 101:0-103:1
     Visibility: public -/
 def release.capacity_global (shared_nat : Bool) : RustM Std.U64 := do
   if shared_nat
@@ -2057,7 +2113,7 @@ def release.capacity_global (shared_nat : Bool) : RustM Std.U64 := do
   else ok 12#u64
 
 /-- [pathward::release::capacity_peer]:
-    Source: 'src/release.rs', lines 79:0-81:1
+    Source: 'src/release.rs', lines 104:0-106:1
     Visibility: public -/
 def release.capacity_peer (shared_nat : Bool) : RustM Std.U64 := do
   if shared_nat
@@ -2065,7 +2121,7 @@ def release.capacity_peer (shared_nat : Bool) : RustM Std.U64 := do
   else ok 6#u64
 
 /-- [pathward::release::capacity_queue]:
-    Source: 'src/release.rs', lines 82:0-84:1
+    Source: 'src/release.rs', lines 107:0-109:1
     Visibility: public -/
 def release.capacity_queue (shared_nat : Bool) : RustM Std.U64 := do
   if shared_nat
@@ -2073,7 +2129,7 @@ def release.capacity_queue (shared_nat : Bool) : RustM Std.U64 := do
   else ok 8#u64
 
 /-- [pathward::release::capacity_rate]:
-    Source: 'src/release.rs', lines 85:0-93:1
+    Source: 'src/release.rs', lines 110:0-118:1
     Visibility: public -/
 def release.capacity_rate
   (shared_nat : Bool) (peer : Bool) : RustM Std.U64 := do
@@ -2086,7 +2142,7 @@ def release.capacity_rate
        else ok 64#u64
 
 /-- [pathward::release::capacity_burst]:
-    Source: 'src/release.rs', lines 94:0-102:1
+    Source: 'src/release.rs', lines 119:0-127:1
     Visibility: public -/
 def release.capacity_burst
   (shared_nat : Bool) (peer : Bool) : RustM Std.U64 := do
@@ -2099,7 +2155,7 @@ def release.capacity_burst
        else ok 128#u64
 
 /-- [pathward::release::capacity_rejection]:
-    Source: 'src/release.rs', lines 103:0-121:1
+    Source: 'src/release.rs', lines 128:0-146:1
     Visibility: public -/
 def release.capacity_rejection
   (active : Std.U64) (per_peer : Std.U64) (tokens : Std.U64) (draining : Bool)
@@ -2121,14 +2177,14 @@ def release.capacity_rejection
            else ok 0#u64
 
 /-- [pathward::release::capacity_reload_allowed]:
-    Source: 'src/release.rs', lines 123:0-125:1
+    Source: 'src/release.rs', lines 148:0-150:1
     Visibility: public -/
 def release.capacity_reload_allowed
   (current : Bool) (candidate : Bool) : RustM Bool := do
   ok (current = candidate)
 
 /-- [pathward::release::migration_allowed]:
-    Source: 'src/release.rs', lines 130:0-144:1
+    Source: 'src/release.rs', lines 155:0-169:1
     Visibility: public -/
 def release.migration_allowed
   (current : Slice Std.U8) (inspected : Slice Std.U8) (candidate_ready : Bool)
@@ -2153,7 +2209,7 @@ def release.migration_allowed
   else ok false
 
 /-- [pathward::release::capacity_bucket]:
-    Source: 'src/release.rs', lines 147:0-151:1
+    Source: 'src/release.rs', lines 172:0-176:1
     Visibility: public -/
 def release.capacity_bucket
   (shared_nat : Bool) (peer : Bool) :
@@ -2165,7 +2221,7 @@ def release.capacity_bucket
   ok (rate, burst, i)
 
 /-- [pathward::release::capacity_millis]:
-    Source: 'src/release.rs', lines 154:0-157:1
+    Source: 'src/release.rs', lines 179:0-182:1
     Visibility: public -/
 def release.capacity_millis (elapsed_ns : Std.U128) : RustM Std.U64 := do
   let ms ← elapsed_ns / 1000000#u128
@@ -2174,7 +2230,7 @@ def release.capacity_millis (elapsed_ns : Std.U128) : RustM Std.U64 := do
   else ok (UScalar.cast .U64 ms)
 
 /-- [pathward::release::capacity_refill]:
-    Source: 'src/release.rs', lines 162:0-171:1
+    Source: 'src/release.rs', lines 187:0-196:1
     Visibility: public -/
 def release.capacity_refill
   (credit : Std.U64) (rate : Std.U64) (burst : Std.U64) (elapsed_ns : Std.U128)
@@ -2200,7 +2256,7 @@ def release.capacity_refill
         ok (balance, ms > 0#u64)
 
 /-- [pathward::release::RetryGate]
-    Source: 'src/release.rs', lines 174:0-178:1
+    Source: 'src/release.rs', lines 199:0-203:1
     Visibility: public -/
 @[discriminant isize]
 inductive release.RetryGate where
@@ -2209,7 +2265,7 @@ inductive release.RetryGate where
 | Ignore : release.RetryGate
 
 /-- [pathward::release::retry_gate]:
-    Source: 'src/release.rs', lines 182:0-190:1
+    Source: 'src/release.rs', lines 207:0-215:1
     Visibility: public -/
 def release.retry_gate
   (validated : Bool) (may_retry : Bool) : RustM release.RetryGate := do
@@ -2221,7 +2277,7 @@ def release.retry_gate
     else ok release.RetryGate.Ignore
 
 /-- [pathward::release::QuicHandshakeOutcome]
-    Source: 'src/release.rs', lines 195:0-201:1
+    Source: 'src/release.rs', lines 220:0-226:1
     Visibility: public -/
 @[discriminant isize]
 inductive release.QuicHandshakeOutcome where
@@ -2232,7 +2288,7 @@ inductive release.QuicHandshakeOutcome where
 | Abandoned : release.QuicHandshakeOutcome
 
 /-- [pathward::release::quic_handshake_outcome]:
-    Source: 'src/release.rs', lines 203:0-220:1
+    Source: 'src/release.rs', lines 228:0-245:1
     Visibility: public -/
 def release.quic_handshake_outcome
   (already_recorded : Bool) (confirmed : Bool) (timed_out : Bool)
@@ -2253,7 +2309,7 @@ def release.quic_handshake_outcome
         else ok release.QuicHandshakeOutcome.Abandoned
 
 /-- [pathward::release::retry_take]:
-    Source: 'src/release.rs', lines 223:0-229:1
+    Source: 'src/release.rs', lines 248:0-254:1
     Visibility: public -/
 def release.retry_take
   (global : Std.U64) (peer : Std.U64) :

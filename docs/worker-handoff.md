@@ -1,7 +1,8 @@
 # Replacing a serving worker
 
-Use the opt-in supervisor for a fixed TCP listener and optional same-port
-HTTP/3. It keeps the public sockets open across replacement. The old worker
+The opt-in supervisor keeps fixed listening sockets open across replacement.
+On Linux this includes the HTTP redirect, loopback monitor, private Unix
+control socket and optional same-port HTTP/3. The old worker
 finishes admitted requests with a bounded drain. Neither accepted application
 work nor TLS session state moves to another process. A client whose request
 has already reached an upstream must not assume it is safe to retry.
@@ -15,11 +16,11 @@ has already reached an upstream must not assume it is safe to retry.
 - The first transition from an unsupervised server needs a planned restart.
   Subsequent replacements keep the same listening socket, CLI and configuration
   digest. The supervisor itself stays running.
-- Use `serve-http` on loopback or `serve-tls` with one TCP listener. Linux
-  also supports `serve-tls --experimental-http3` on the same UDP port.
-  Separate monitor, redirect and managed control listeners are refused.
-  Changing listener topology, replacing the parent, or upgrading the earlier
-  TCP-only supervisor to include UDP requires a planned restart.
+- Use `serve-http` on loopback or `serve-tls` for public traffic. Only TLS
+  accepts `--http-listen` or `--experimental-http3`. Use fixed, nonzero ports.
+  A change to the parent, listener set, addresses or flags needs a planned
+  restart. Earlier TCP and HTTP/3 workers remain usable with their original
+  listener sets. Both sides must support bundle v1 for any additional role.
 - Allow capacity for the parent and two workers. Rate limits and warm socket
   caches are per process. New connections may wait in the listener backlog.
   The normal five-second worker drain still applies. Long streams, queued
@@ -40,8 +41,9 @@ ACME settings. Keep a known-good executable for rollback. Use the stable
 parent PID for signals, with no concurrent release or configuration writers.
 
 1. Wait for `WORKER_ACTIVE` and check a fresh request. To update the
-   configuration, atomically publish the file and send the parent SIGHUP.
-   Wait for the reload event. A binary update cannot also apply a new KDL file.
+   configuration in standalone file mode, atomically publish the file and send
+   the parent SIGHUP. In managed mode use the private control commands below.
+   Wait for confirmation. A binary update cannot also apply a new KDL file.
 2. Install the reviewed executable under a new filename on the same filesystem,
    then atomically rename it over the worker path. Never modify an executing
    binary in place. Send the parent SIGUSR2.
@@ -62,6 +64,56 @@ automatic retries for mutations whose outcome is unknown. See the
 A replacement failure after activation, a dead supervisor, or a broken
 filesystem still requires an external service manager and a recovery plan.
 There is no automatic post-activation rollback in this command.
+
+## Managed listeners on Linux
+
+Use an initialized control directory, a separate provisioned certificate
+cache and the matching ACME settings. For example, a staging service can run
+
+```sh
+/opt/pathward/supervisor supervise /opt/pathward/current-worker \
+  serve-tls /var/lib/pathward/control/.config /var/lib/pathward/tls \
+  --accept-terms --acme staging --listen 127.0.0.1:8443 \
+  --http-listen 127.0.0.1:8080 --experimental-http3 \
+  --monitor 127.0.0.1:9090 --control-dir /var/lib/pathward/control
+```
+
+The supervisor creates the sockets once. Bundle v1 sends tagged descriptors
+on a private Unix socket pair. The worker checks each listening address,
+requires a loopback monitor, and verifies the control directory against its
+own confined open. The parent checks the role set, device and inode for each
+resource, the configuration digest and its nonzero generation before
+activation. A worker that lacks this protocol fails preparation. To return
+to an older standalone binary, restore its original unit with a planned
+restart.
+
+- Redirect and primary accepts share one worker activation gate. Both can
+  briefly serve the same revision in two workers. Do not count a new PID as
+  evidence that every old application request has finished.
+- The old monitor must stop accepting and finish its current probe before
+  the successor gets its turn. The socket remains bound while probes queue.
+  New metrics describe the active process. Its counters start afresh and do
+  not include work still draining on its predecessor. During final shutdown
+  the last worker answers `/healthz` with 200 and `/readyz` with 503 while
+  draining network requests.
+- The parent keeps the exclusive directory lock and the mode-0600
+  `control.sock` listener. It alone accepts publication connections. Both
+  processes run as the same trusted service user.
+  It passes one connected stream to the active worker, waits for the
+  resulting generation and digest, and never forwards the same stream
+  again. Reload, control and switch decisions are serialized. Requests may
+  queue or time out during preparation. Check `status` and the actual revision
+  before deciding what to do after a lost reply.
+- Use `status`, `activate` and `rollback` with `--control-dir`. A worker switch
+  preserves the compare-and-swap token. Returning to older content increments
+  the generation. A full service restart starts a new generation sequence,
+  so refresh all expectations after a restart. Do not edit `.config` by hand.
+
+Point the service manager at the stable parent and send signals to that
+PID. Ensure that its sandbox permits executable pinning through procfs,
+descriptor passing and child processes. Worker upgrade and publication
+rollback are independent operations. See the [publication limits](native-publication.md)
+when updating the hosting and publisher binaries.
 
 ## HTTP/3 on Linux
 
@@ -107,6 +159,20 @@ the activation acknowledgment and before asking the old worker to drain.
   copying, tag computation and one polling thread. Budget for the parent,
   socket buffers and two workers. The local tests do not measure line rate.
 
+## Scope of verification
+
+The [managed listener validation record](managed-worker-validation.json)
+covers two builds of the new protocol and rejection of a pre-bundle worker.
+The isolated Linux guests used cached test certificates. One repeated the
+upgrade, rollback and final shutdown with wildcard TCP 80 and TCP/UDP 443.
+This checks the listener topology. Public routing, real certificate issuance
+and the service manager's production sandbox still require separate checks.
+
+The [Lean model](verification-bounds.md#managed-listeners-and-control-requests)
+covers the acceptance conditions, one dispatch per accepted control stream
+and stale publication tokens within one supervisor lifetime. Linux socket
+identity, lock behavior and descriptor transfer are operating system assumptions.
+
 ## Repeating the process tests
 
 Run these tests as a non-root user inside an isolated Linux lab with procfs
@@ -123,8 +189,15 @@ make upgrade-check
 
 `PATHWARD_COMPAT_BIN` is optional. Supplying a distinct binary exercises live
 HTTP/3 upgrade and rollback across two builds of the same worker protocol.
-Omitting it runs that part with the current binary on both sides. The
-standalone release uses a planned stop/start in each direction. The older
+Omitting it runs that part with the current binary on both sides.
+Set `PATHWARD_MANAGED_COMPAT_BIN` to a distinct bundle-v1 build for the
+[combined listener test](../server/tests/handoff/managed.rs). Set
+`PATHWARD_LEGACY_BIN` to a pre-bundle worker to test rejection. The fixture
+checks the same control socket inode, competing publications and stale
+tokens across replacement in both directions, including during a held POST.
+It also checks the monitor during final shutdown.
+
+The standalone release uses a planned stop/start in each direction. The older
 TCP supervisor stays running during TLS worker upgrade and rollback. The
 [Linux tests](../server/tests/handoff.rs) also reject incompatible candidates,
 check cached identity material, and hold an in-flight POST while a new

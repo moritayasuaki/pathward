@@ -19,6 +19,8 @@ use std::{
 
 const SNAPSHOT_BYTES: u64 = 2 << 30;
 const STATE_BYTES: u64 = 8 << 30;
+pub(crate) const RETAINED_RELEASES: u64 = 1024;
+const STATE_ENTRIES: u64 = 2 * RETAINED_RELEASES;
 const DIRECTIVES: &[&str] = &[
     "encode",
     "http3-advertise",
@@ -276,6 +278,31 @@ pub fn lock(state: &Path) -> Result<File> {
     f.try_lock()?;
     Ok(f)
 }
+/// Under the directory's writer lock. Count unknown names against the budget,
+/// propagate enumeration errors and stop on the first excess entry.
+pub(crate) fn reserve_entries(
+    path: &Path,
+    metadata: &[&str],
+    limit: u64,
+    additions: u64,
+    message: &'static str,
+) -> Result<()> {
+    let mut retained = 0;
+    for entry in fs::read_dir(path)? {
+        let entry = entry?;
+        if metadata.iter().any(|name| entry.file_name() == *name) {
+            continue;
+        }
+        retained += 1;
+        if retained > limit {
+            break;
+        }
+    }
+    require(
+        policy::retention_allowed(retained, additions, limit),
+        message,
+    )
+}
 fn state_size(path: &Path, count: &mut usize) -> Result<u64> {
     let mut total = 0u64;
     for entry in fs::read_dir(path)? {
@@ -303,14 +330,14 @@ fn capture(
     s: &Value,
     reference: &Value,
     state: &Path,
-    ph: &str,
+    key: &str,
+    cached: bool,
     left: &mut u64,
     cp: Checkpoint<'_>,
 ) -> Result<Value> {
-    let key = codec::hash(&encoded(&json!({"site":s,"source":reference,"policy":ph})));
-    let target = state.join("snapshots").join(&key);
+    let target = state.join("snapshots").join(key);
     let synthetic = object(s, "synthetic_files")?;
-    if target.exists() {
+    if cached {
         private(&target)?;
         let manifest = codec::parse(&f::bytes(&target.join("manifest.json"), true)?)?;
         require(
@@ -451,23 +478,37 @@ impl<S: System> Bridge<S> {
     pub fn build(&mut self, p: &Value, cp: Checkpoint<'_>) -> Result<(PathBuf, Value)> {
         validate(p)?;
         private(&self.state)?;
-        private(&self.state.join("snapshots"))?;
-        require(
-            fs::read_dir(&self.state)?.count() < 256
-                && fs::read_dir(self.state.join("snapshots"))?.count() < 128,
-            "state retention limit",
-        )?;
+        let snapshots = self.state.join("snapshots");
+        private(&snapshots)?;
+        reserve_entries(&self.state, &[], STATE_ENTRIES, 1, "state retention limit")?;
         let size = state_size(&self.state, &mut 0)?;
         require(size < STATE_BYTES - SNAPSHOT_BYTES, "state capacity")?;
         let mut left = STATE_BYTES - size - (16 << 20);
         let refs = references(p)?;
         let ph = codec::hash(&encoded(p));
+        // Reserve the entire batch before creating the first snapshot. A
+        // recheck of an existing release still works at the snapshot limit.
+        let mut plan = Vec::new();
+        let mut misses = 0;
+        for s in p["sites"].as_array().ok_or("sites")? {
+            let id = string(s, "id")?;
+            let key = codec::hash(&encoded(&json!({"site":s,"source":refs[id],"policy":ph})));
+            let cached = snapshots.join(&key).try_exists()?;
+            misses += u64::from(!cached);
+            plan.push((s, id, key, cached));
+        }
+        reserve_entries(
+            &snapshots,
+            &[],
+            RETAINED_RELEASES,
+            misses,
+            "snapshot retention limit",
+        )?;
         let mut manifests = json!({});
         let mut text = String::from("capacity \"shared-nat\"\n");
         let q = |s: &str| serde_json::to_string(s).expect("quoted string");
-        for s in p["sites"].as_array().ok_or("sites")? {
-            let id = string(s, "id")?;
-            let m = capture(s, &refs[id], &self.state, &ph, &mut left, cp)?;
+        for (s, id, key, cached) in plan {
+            let m = capture(s, &refs[id], &self.state, &key, cached, &mut left, cp)?;
             let urls = object(&m, "urls")?;
             text += &format!("site {} {{\n  tls \"auto\"\n", q(string(s, "host")?));
             if !urls.is_empty() {

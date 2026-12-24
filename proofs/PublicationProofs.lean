@@ -337,4 +337,65 @@ theorem partial_unlink_retry_idempotent (s : Storage) (id x : Nat) :
     PlanMigrationProofs.remove (PlanMigrationProofs.remove s.trash id) id x =
     PlanMigrationProofs.remove s.trash id x := PlanMigrationProofs.remove_retry_idempotent _ _ _
 
+/-- The capacity test is total even for an already excessive inventory or
+    additions so large that summing them as machine integers would wrap. -/
+theorem retention_eq (retained additions limit : U64) :
+    publication.retention_allowed retained additions limit =
+      ok (decide (retained.val + additions.val ≤ limit.val)) := by
+  unfold publication.retention_allowed
+  by_cases fits : retained.val ≤ limit.val
+  · rw [if_pos (show retained ≤ limit from fits),
+        show limit - retained = UScalar.sub limit retained from rfl,
+        UScalar.sub, if_neg (Nat.not_lt_of_le fits)]
+    change ok (decide (additions.val ≤ (limit.val - retained.val) % 18446744073709551616)) = _
+    have small : limit.val - retained.val < 18446744073709551616 :=
+      Nat.lt_of_le_of_lt (Nat.sub_le _ _) limit.bv.toFin.isLt
+    -- Use the bounded branch of Nat.mod and elementary induction to keep
+    -- the capacity calculation independent of logical extensions.
+    have bounded : ∀ n : Nat, n < 18446744073709551616 → n % 18446744073709551616 = n := by
+      intro n h
+      cases n with
+      | zero => rfl
+      | succ n =>
+        change (if 18446744073709551616 ≤ n.succ then n.succ.modCore (18446744073709551616) else n.succ) = n.succ
+        exact if_neg (Nat.not_le_of_lt h)
+    rw [bounded _ small]
+    have capacity : ∀ a b : Nat, a ≤ b → a + (b - a) = b := by
+      intro a
+      induction a with
+      | zero => intro b _; exact Nat.zero_add b
+      | succ a ih =>
+        intro b h
+        cases b with
+        | zero => exact (Nat.not_succ_le_zero _ h).elim
+        | succ b => rw [Nat.succ_sub_succ_eq_sub, Nat.succ_add, ih _ (Nat.le_of_succ_le_succ h)]
+    have total := capacity _ _ fits
+    by_cases h : additions.val ≤ limit.val - retained.val
+    · have bound := Nat.le_trans (Nat.add_le_add_left h retained.val) (Nat.le_of_eq total)
+      rw [decide_eq_true h, decide_eq_true bound]
+    · have no : ¬ retained.val + additions.val ≤ limit.val :=
+        fun bound => h (Nat.le_of_not_lt fun lt =>
+          Nat.not_lt_of_le (bound.trans (Nat.le_of_eq total.symm)) (Nat.add_lt_add_left lt _))
+      rw [decide_eq_false h, decide_eq_false no]
+  · have no : ¬ retained.val + additions.val ≤ limit.val :=
+      fun bound => fits ((Nat.le_add_right _ _).trans bound)
+    rw [if_neg (show ¬ retained ≤ limit from fits), decide_eq_false no]
+
+theorem retention_prefix_bounded (retained additions limit : U64) (written : Nat)
+    (allowed : publication.retention_allowed retained additions limit = ok true)
+    (partialCount : written ≤ additions.val) : retained.val + written ≤ limit.val := by
+  rw [retention_eq] at allowed
+  exact Nat.le_trans (Nat.add_le_add_left partialCount _) (of_decide_eq_true (RustM.ok.inj allowed))
+
+theorem full_inventory_only_reuse (additions : U64) :
+    publication.retention_allowed 1024#u64 additions 1024#u64 = ok true ↔ additions.val = 0 := by
+  simp [retention_eq]
+
+theorem excessive_inventory_closed (retained additions limit : U64)
+    (exceeded : limit.val < retained.val) :
+    publication.retention_allowed retained additions limit = ok false := by
+  have no : ¬ retained.val + additions.val ≤ limit.val :=
+    fun bound => Nat.not_le_of_lt exceeded ((Nat.le_add_right _ _).trans bound)
+  rw [retention_eq, decide_eq_false no]
+
 end PublicationProofs

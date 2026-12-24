@@ -10,7 +10,7 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
     thread,
 };
-const HELP: &str = "pathward-server supervise ABSOLUTE_WORKER serve-http|serve-tls ARGS... (one TCP listener, optional same-port Linux HTTP/3, SIGUSR2 to replace)\npathward-server serve-http CONFIG [127.0.0.1:8080] [--monitor 127.0.0.1:9090]\npathward-server serve-tls CONFIG CACHE_DIRECTORY --accept-terms [--http-listen 0.0.0.0:80] [--experimental-http3] [--http3-send-window 128KiB|256KiB|512KiB] [--acme staging|production] [--listen 0.0.0.0:443] [--contact mailto:admin@example.com] [--acme-group HOST[,HOST...] ...] [--dynamic-hosts] [--monitor 127.0.0.1:9090]\npathward-server check CONFIG [--cache DIR]\npathward-server generate BASE SITE ROOT MANIFEST [--index FILE]\npathward-server init CONTROL_DIR CONFIG\npathward-server status --control-dir DIR\npathward-server activate --control-dir DIR --expect GENERATION:SHA256 CONFIG\npathward-server rollback --control-dir DIR --expect GENERATION:SHA256\npathward-server cutover-policy OP ARGS... (read-only; see docs/cutover-policy.md)\nServing modes accept --control-dir DIR with CONFIG=DIR/.config.\nSIGHUP reloads roots/publications; SIGTERM/SIGINT drain active connections. Monitor is opt-in and loopback-only.\nLinux 5.6+ and trusted procfs required. TLS-ALPN-01 requires public TCP/443 forwarding.\nACME defaults to staging. --accept-terms accepts the selected CA's subscriber terms.";
+const HELP: &str = "pathward-server supervise ABSOLUTE_WORKER serve-http|serve-tls ARGS... (Linux supports redirect, loopback monitor, managed control and same-port HTTP/3, SIGUSR2 to replace)\npathward-server serve-http CONFIG [127.0.0.1:8080] [--monitor 127.0.0.1:9090]\npathward-server serve-tls CONFIG CACHE_DIRECTORY --accept-terms [--http-listen 0.0.0.0:80] [--experimental-http3] [--http3-send-window 128KiB|256KiB|512KiB] [--acme staging|production] [--listen 0.0.0.0:443] [--contact mailto:admin@example.com] [--acme-group HOST[,HOST...] ...] [--dynamic-hosts] [--monitor 127.0.0.1:9090]\npathward-server check CONFIG [--cache DIR]\npathward-server generate BASE SITE ROOT MANIFEST [--index FILE]\npathward-server init CONTROL_DIR CONFIG\npathward-server status --control-dir DIR\npathward-server activate --control-dir DIR --expect GENERATION:SHA256 CONFIG\npathward-server rollback --control-dir DIR --expect GENERATION:SHA256\npathward-server cutover-policy OP ARGS... (read-only; see docs/cutover-policy.md)\nServing modes accept --control-dir DIR with CONFIG=DIR/.config.\nSIGHUP reloads roots/publications; SIGTERM/SIGINT drain active connections. Monitor is opt-in and loopback-only.\nLinux 5.6+ and trusted procfs required. TLS-ALPN-01 requires public TCP/443 forwarding.\nACME defaults to staging. --accept-terms accepts the selected CA's subscriber terms.";
 #[derive(Default)]
 struct ServiceOptions {
     monitor: Option<SocketAddr>,
@@ -21,16 +21,164 @@ struct ServiceOptions {
     http_listen: Option<SocketAddr>,
     control_dir: Option<PathBuf>,
 }
+impl ServiceOptions {
+    fn extended(&self) -> bool {
+        self.monitor.is_some() || self.control_dir.is_some() || self.http_listen.is_some()
+    }
+    fn set_role(
+        &mut self,
+        worker: Option<bool>,
+        bundled: bool,
+        routed: bool,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        if worker.is_some()
+            && (self.extended() != bundled
+                || !bundled && self.http3 != routed
+                || !cfg!(target_os = "linux") && (bundled || self.http3))
+        {
+            return Err("incompatible worker transport".into());
+        }
+        self.worker = worker;
+        Ok(())
+    }
+}
+struct TlsOptions {
+    address: SocketAddr,
+    options: ServiceOptions,
+    cache: PathBuf,
+    directory: &'static str,
+    contact: Vec<String>,
+    groups: Vec<Vec<String>>,
+}
+// The parent and worker must interpret flags and positional arguments identically.
+fn parse_http(
+    args: &[std::ffi::OsString],
+) -> Result<(SocketAddr, ServiceOptions), Box<dyn std::error::Error>> {
+    if args.len() < 2 {
+        return Err(HELP.into());
+    }
+    let mut address: SocketAddr = "127.0.0.1:8080".parse()?;
+    let mut options = ServiceOptions::default();
+    let mut position = 2;
+    if let Some(value) = args.get(position).and_then(|s| s.to_str())
+        && !value.starts_with("--")
+    {
+        address = value.parse()?;
+        position += 1;
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    while position < args.len() {
+        let flag = args[position].to_str().ok_or(HELP)?;
+        if !seen.insert(flag) {
+            return Err("duplicate CLI option".into());
+        }
+        let value = args
+            .get(position + 1)
+            .and_then(|s| s.to_str())
+            .ok_or(HELP)?;
+        match flag {
+            "--monitor" => options.monitor = Some(value.parse()?),
+            "--control-dir" => options.control_dir = Some(value.into()),
+            _ => return Err(HELP.into()),
+        }
+        position += 2;
+    }
+    if !address.ip().is_loopback() {
+        return Err("HTTP-only mode requires loopback".into());
+    }
+
+    Ok((address, options))
+}
+fn parse_tls(args: &[std::ffi::OsString]) -> Result<TlsOptions, Box<dyn std::error::Error>> {
+    if args.len() < 4 {
+        return Err(HELP.into());
+    }
+    let cache = PathBuf::from(&args[2]);
+    let mut accept = false;
+    let mut address = "0.0.0.0:443";
+    let mut directory = acme::STAGING;
+    let mut contact = Vec::new();
+    let mut groups: Vec<Vec<String>> = Vec::new();
+    let mut options = ServiceOptions::default();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut i = 3;
+    while i < args.len() {
+        let flag = args[i].to_str().ok_or(HELP)?;
+        if flag != "--acme-group" && !seen.insert(flag) {
+            return Err("duplicate CLI option".into());
+        }
+        if flag == "--dynamic-hosts" {
+            options.dynamic_hosts = true;
+            i += 1;
+            continue;
+        }
+        if flag == "--experimental-http3" {
+            options.http3 = true;
+            i += 1;
+            continue;
+        }
+        if flag == "--accept-terms" {
+            accept = true;
+            i += 1;
+            continue;
+        }
+        let value = args.get(i + 1).and_then(|s| s.to_str()).ok_or(HELP)?;
+        match flag {
+            "--acme" => {
+                directory = match value {
+                    "staging" => acme::STAGING,
+                    "production" => acme::PRODUCTION,
+                    _ => return Err("ACME must be staging or production".into()),
+                }
+            }
+            "--listen" => address = value,
+            "--monitor" => options.monitor = Some(value.parse()?),
+            "--http-listen" => options.http_listen = Some(value.parse()?),
+            "--control-dir" => options.control_dir = Some(value.into()),
+            "--contact" => contact.push(value.to_owned()),
+            "--acme-group" => groups.push(value.split(',').map(str::to_owned).collect()),
+            "--http3-send-window" => options.send_window = Some(tls::QuicSendWindow::parse(value)?),
+            _ => return Err(HELP.into()),
+        }
+        i += 2;
+    }
+    if !accept {
+        return Err("--accept-terms is required before contacting the selected CA".into());
+    }
+    if options.send_window.is_some() && !options.http3 {
+        return Err("--http3-send-window requires --experimental-http3".into());
+    }
+    let address: SocketAddr = address.parse()?;
+
+    Ok(TlsOptions {
+        address,
+        options,
+        cache,
+        directory,
+        contact,
+        groups,
+    })
+}
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args: Vec<_> = env::args_os().skip(1).collect();
+    let bundled = matches!(
+        args.first().and_then(|a| a.to_str()),
+        Some("__bundle1initial" | "__bundle1standby")
+    );
     let routed = matches!(
         args.first().and_then(|a| a.to_str()),
         Some("__h3v1initial" | "__h3v1standby")
     );
     let worker = match args.first().and_then(|a| a.to_str()) {
         Some("supervise") => return Ok(supervisor::supervise(&args[1..])?),
-        Some("__initial" | "__standby" | "__h3v1initial" | "__h3v1standby") => {
-            let standby = matches!(args.remove(0).to_str(), Some("__standby" | "__h3v1standby"));
+        Some(
+            "__initial" | "__standby" | "__h3v1initial" | "__h3v1standby" | "__bundle1initial"
+            | "__bundle1standby",
+        ) => {
+            let standby = matches!(
+                args.remove(0).to_str(),
+                Some("__standby" | "__h3v1standby" | "__bundle1standby")
+            );
             if routed
                 && (!cfg!(target_os = "linux") || args.first().is_none_or(|a| a != "serve-tls"))
             {
@@ -178,48 +326,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             println!("{}:{}", fields[1], fields[2]);
         }
         "serve-http" => {
-            if args.len() < 2 {
-                return Err(HELP.into());
-            }
-            let mut address: SocketAddr = "127.0.0.1:8080".parse()?;
-            let mut options = ServiceOptions {
-                worker,
-                ..ServiceOptions::default()
-            };
-            let mut position = 2;
-            if let Some(value) = args.get(position).and_then(|s| s.to_str())
-                && !value.starts_with("--")
-            {
-                address = value.parse()?;
-                position += 1;
-            }
-            let mut seen = std::collections::BTreeSet::new();
-            while position < args.len() {
-                let flag = args[position].to_str().ok_or(HELP)?;
-                if !seen.insert(flag) {
-                    return Err("duplicate CLI option".into());
-                }
-                let value = args
-                    .get(position + 1)
-                    .and_then(|s| s.to_str())
-                    .ok_or(HELP)?;
-                match flag {
-                    "--monitor" => options.monitor = Some(value.parse()?),
-                    "--control-dir" => options.control_dir = Some(value.into()),
-                    _ => return Err(HELP.into()),
-                }
-                position += 2;
-            }
-            if !address.ip().is_loopback() {
-                return Err("HTTP-only mode requires loopback".into());
-            }
+            let (address, mut options) = parse_http(&args)?;
+            options.set_role(worker, bundled, routed)?;
             let parsed = control::read_config(Path::new(&args[1]))?;
             let config = parsed.compile()?;
-            let server = Server::new(&config)?;
+            let mut server = Server::new(&config)?;
             let listener = supervisor::listener(address, worker.is_some())?;
             let signals = control::Signals::install()?;
             run_service(
-                &server,
+                &mut server,
                 listener,
                 Path::new(&args[1]),
                 &signals,
@@ -228,76 +343,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             )?;
         }
         "serve-tls" => {
-            if args.len() < 4 {
-                return Err(HELP.into());
-            }
-            let cache = PathBuf::from(&args[2]);
-            let mut accept = false;
-            let mut address = "0.0.0.0:443";
-            let mut directory = acme::STAGING;
-            let mut contact = Vec::new();
-            let mut groups: Vec<Vec<String>> = Vec::new();
-            let mut options = ServiceOptions {
-                worker,
-                ..ServiceOptions::default()
-            };
-            let mut seen = std::collections::BTreeSet::new();
-            let mut i = 3;
-            while i < args.len() {
-                let flag = args[i].to_str().ok_or(HELP)?;
-                if flag != "--acme-group" && !seen.insert(flag) {
-                    return Err("duplicate CLI option".into());
-                }
-                if flag == "--dynamic-hosts" {
-                    options.dynamic_hosts = true;
-                    i += 1;
-                    continue;
-                }
-                if flag == "--experimental-http3" {
-                    options.http3 = true;
-                    i += 1;
-                    continue;
-                }
-                if flag == "--accept-terms" {
-                    accept = true;
-                    i += 1;
-                    continue;
-                }
-                let value = args.get(i + 1).and_then(|s| s.to_str()).ok_or(HELP)?;
-                match flag {
-                    "--acme" => {
-                        directory = match value {
-                            "staging" => acme::STAGING,
-                            "production" => acme::PRODUCTION,
-                            _ => return Err("ACME must be staging or production".into()),
-                        }
-                    }
-                    "--listen" => address = value,
-                    "--monitor" => options.monitor = Some(value.parse()?),
-                    "--http-listen" => options.http_listen = Some(value.parse()?),
-                    "--control-dir" => options.control_dir = Some(value.into()),
-                    "--contact" => contact.push(value.to_owned()),
-                    "--acme-group" => groups.push(value.split(',').map(str::to_owned).collect()),
-                    "--http3-send-window" => {
-                        options.send_window = Some(tls::QuicSendWindow::parse(value)?)
-                    }
-                    _ => return Err(HELP.into()),
-                }
-                i += 2;
-            }
-            if !accept {
-                return Err("--accept-terms is required before contacting the selected CA".into());
-            }
-            if worker.is_some() && options.http3 != routed {
-                return Err("incompatible worker transport".into());
-            }
-            if options.send_window.is_some() && !options.http3 {
-                return Err("--http3-send-window requires --experimental-http3".into());
-            }
-            let address: SocketAddr = address.parse()?;
+            let TlsOptions {
+                address,
+                mut options,
+                cache,
+                directory,
+                contact,
+                groups,
+            } = parse_tls(&args)?;
+            options.set_role(worker, bundled, routed)?;
             let parsed = control::read_config(Path::new(&args[1]))?;
             let config = parsed.compile()?;
-            let server = Server::new_with_cache(&config, Some(&cache))?;
+            let mut server = Server::new_with_cache(&config, Some(&cache))?;
             let mut domains: Vec<_> = config.sites().iter().map(|s| s.host().to_owned()).collect();
             if options.dynamic_hosts {
                 let reserved: Vec<String> = groups.iter().flatten().cloned().collect();
@@ -343,7 +400,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             manager.set_observability(server.observability());
             let listener = supervisor::listener(address, worker.is_some())?;
             run_service(
-                &server,
+                &mut server,
                 listener,
                 Path::new(&args[1]),
                 &signals,
@@ -362,7 +419,7 @@ impl Drop for StopWorker<'_> {
     }
 }
 fn run_service(
-    server: &Server,
+    server: &mut Server,
     listener: TcpListener,
     path: &Path,
     signals: &control::Signals,
@@ -370,21 +427,21 @@ fn run_service(
     options: ServiceOptions,
 ) -> std::io::Result<()> {
     let inherited = if options.worker.is_some() {
-        if options.monitor.is_some()
-            || options.http_listen.is_some()
-            || options.control_dir.is_some()
-            || options.http3 && !cfg!(target_os = "linux")
-        {
-            return Err(std::io::Error::other(
-                "supervised workers require a single TCP listener",
-            ));
-        }
         server.check_files()?;
         server.pause_worker();
         Some(listener.try_clone()?)
     } else {
         None
     };
+    let supervised = options.worker.is_some();
+    #[cfg(target_os = "linux")]
+    let (extra, mut monitor, mut redirect) = if supervised && options.extended() {
+        supervisor::bundle::receive(&options, server, path)?
+    } else {
+        (supervisor::Auxiliary::default(), None, None)
+    };
+    #[cfg(not(target_os = "linux"))]
+    let (extra, mut monitor, mut redirect) = (supervisor::Auxiliary::default(), None, None);
     #[cfg(target_os = "linux")]
     let routed = if options.worker.is_some() && options.http3 {
         Some(pathward_server::quic_handoff::WorkerSocket::receive(
@@ -418,26 +475,32 @@ fn run_service(
                 "configuration changed during startup",
             ));
         }
-        Some(deployment::Managed::open(
-            directory,
-            &parsed
-                .compile()
-                .map_err(|_| std::io::Error::other("config"))?,
-            server.cache_path(),
-        )?)
+        if supervised {
+            None
+        } else {
+            Some(deployment::Managed::open(
+                directory,
+                &parsed
+                    .compile()
+                    .map_err(|_| std::io::Error::other("config"))?,
+                server.cache_path(),
+            )?)
+        }
     } else {
         None
     };
-    let monitor = options
-        .monitor
-        .map(|addr| {
-            if !addr.ip().is_loopback() {
-                return Err(std::io::Error::other("monitor requires loopback"));
-            }
-            TcpListener::bind(addr)
-        })
-        .transpose()?;
-    let redirect = options.http_listen.map(TcpListener::bind).transpose()?;
+    if !supervised {
+        monitor = options
+            .monitor
+            .map(|addr| {
+                if !addr.ip().is_loopback() {
+                    return Err(std::io::Error::other("monitor requires loopback"));
+                }
+                TcpListener::bind(addr)
+            })
+            .transpose()?;
+        redirect = options.http_listen.map(TcpListener::bind).transpose()?;
+    }
     let identity = manager
         .map(|m| {
             let set =
@@ -485,7 +548,7 @@ fn run_service(
             .spawn_scoped(scope, || {
                 let _stop = StopWorker(&signals.shutdown);
                 if let Some(listen) = inherited.as_ref() {
-                    if supervisor::worker(server, signals, path, listen).is_err() {
+                    if supervisor::worker(server, signals, path, listen, &extra, &done).is_err() {
                         signals.shutdown.store(true, Ordering::Release);
                     }
                 } else {
@@ -509,6 +572,16 @@ fn run_service(
                     .name("pathward-monitor".into())
                     .spawn_scoped(scope, || {
                         let _stop = StopWorker(&signals.shutdown);
+                        // The old monitor relinquishes accept before the new one starts.
+                        let _finished = StopWorker(&extra.monitor_finished);
+                        if supervised {
+                            while !extra.monitor_turn.load(Ordering::Acquire) {
+                                if signals.shutdown.load(Ordering::Acquire) {
+                                    return Ok(());
+                                }
+                                thread::sleep(std::time::Duration::from_millis(2));
+                            }
+                        }
                         let result = control::monitor_groups(
                             listener,
                             server,
@@ -558,7 +631,7 @@ fn run_service(
             #[cfg(target_os = "linux")]
             Some(tls) if options.http3 && options.worker.is_some() => {
                 let udp = routed.ok_or_else(|| std::io::Error::other("missing worker socket"))?;
-                server.serve_tls_http3_worker(listener, udp, &signals.shutdown, tls)
+                server.serve_tls_http3_worker(listener, redirect, udp, &signals.shutdown, tls)
             }
             Some(tls) if options.http3 => {
                 let udp = std::net::UdpSocket::bind(listener.local_addr()?)?;

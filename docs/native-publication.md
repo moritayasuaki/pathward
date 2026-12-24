@@ -44,6 +44,24 @@ again, including file membership and hashes. This deliberately costs I/O during
 reconciliation; large releases should be measured before choosing a watch period.
 Never mutate an already published release in place.
 
+The Rust bridge admits up to 1,024 **site snapshots** across all sites.
+One update can consume several slots. Under the bridge lock it reserves space
+for every cache miss before starting a capture. With all snapshot slots in
+use, it can still reverify a cached release. Separate limits apply to
+top-level state entries (2,048), total tree entries (100,000) and bytes.
+The bridge requires more than 2 GiB of byte headroom before a build.
+
+Each Rust publisher workspace admits up to 1,024 staged uploads and 1,024
+jobs independently. A staged upload counts even if it never becomes a job.
+Job counts exclude only `lock`, `active.json` and the `uploads` directory.
+Unknown names count against the corresponding limit. A full upload directory
+blocks new reservations but still allows applying an existing upload if a job
+slot remains. At the job limit, recovery remains available. No limit evicts data.
+Monitor space and counts and plan administrator review before reaching a
+limit. The recovery-contract collector below does not reclaim publication
+snapshots, uploads or jobs. A server-only update leaves these limits unchanged until
+the hosting and publisher binaries are also upgraded.
+
 Server validation precedes the generation/digest CAS. The bridge checks the
 resulting revision and source links again before publishing its receipt.
 Receipts include the boot ID and monotonic observation time. A publisher requires

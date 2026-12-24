@@ -910,6 +910,26 @@ fn restore<S: System>(
         cp,
     )
 }
+/// Reserve a private staging directory under the same lock used by apply.
+/// A staged upload need not become a job, so the two counts are independent.
+pub fn reserve_upload(profile: &Value) -> Result<PathBuf> {
+    let work = Path::new(string(profile, "work")?);
+    let _lock = p::lock(work)?;
+    let uploads = work.join("uploads");
+    private(&uploads)?;
+    p::reserve_entries(
+        &uploads,
+        &[],
+        p::RETAINED_RELEASES,
+        1,
+        "upload retention limit",
+    )?;
+    let dest = uploads.join(nonce()?);
+    require(!dest.try_exists()?, "upload already exists")?;
+    private(&dest)?;
+    Ok(dest)
+}
+
 pub fn apply<S: System, V: Verify>(
     config: &Value,
     id: &str,
@@ -935,8 +955,11 @@ pub fn apply<S: System, V: Verify>(
             "unfinished publication requires recovery",
         )?;
     }
-    require(
-        fs::read_dir(work)?.count() < 128,
+    p::reserve_entries(
+        work,
+        &["lock", "active.json", "uploads"],
+        p::RETAINED_RELEASES,
+        1,
         "publisher workspace retention limit",
     )?;
     let manifest = f::record(&stage.join("manifest.json"))?;

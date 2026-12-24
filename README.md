@@ -118,9 +118,10 @@ integration are reviewed/tested trusted code, outside the Lean proof.
 
 ## Runtime operation
 
-- [Worker replacement](docs/worker-handoff.md) keeps the TCP listener and
-  optional Linux HTTP/3 port open. The old worker drains accepted streams
-  while new connections reach its successor.
+- [Worker replacement](docs/worker-handoff.md) keeps the listening sockets
+  open. Linux supports TLS, HTTP redirects, HTTP/3, a loopback monitor and a
+  private publication socket together. The successor inherits the configuration
+  generation while the old worker drains accepted streams for up to five seconds.
 - [ACME retries](docs/acme-resilience.md) honor bounded CA delays and allow one
   immediate re-signing after an explicit nonce rejection.
 - [Static file workers](docs/static-performance.md) support verified gzip and
