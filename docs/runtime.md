@@ -75,8 +75,11 @@ and 0-RTT to avoid carrying a ticket across withdrawal and reactivation.
 Address validation is unchanged. Changing the approved set or CA still needs
 explicit provisioning and restart.
 
-For binary upgrades on a single TCP listener with optional same-port Linux
-HTTP/3, see [worker handoff](worker-handoff.md).
+For supervised upgrades, send signals to the stable parent PID. On Linux,
+[worker handoff](worker-handoff.md) supports redirect, loopback monitoring,
+managed publication and same-port HTTP/3 together. The supervisor keeps the
+private control listener bound and serializes each command with reloads and
+worker switches. Use the managed commands to update managed configuration.
 
 ## Graceful shutdown
 
@@ -93,7 +96,11 @@ budget. See [staged delivery](delivery.md) for the separate header/queue budgets
 server enters draining; a concurrent signal is sampled again inside the commit
 lock. The ACME worker cancels its pending asynchronous order, clears challenges,
 and exits. Durable private-key writes already running finish normally. The
-monitor stays available during network draining, with readiness returning 503.
+monitor stays available during final network draining, with readiness returning
+503. During worker replacement the new worker takes over monitoring as soon
+as its predecessor stops accepting probes. Probes may queue briefly. Metrics
+then describe the new worker, including its inherited configuration generation.
+Per-process counters start again at zero.
 
 A Server instance has one serving lifetime. Construct a new instance for a
 restart. Repeated termination signals do not bypass cleanup. Configure an external

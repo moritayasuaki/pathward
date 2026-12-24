@@ -229,17 +229,7 @@ fn run() -> Result<()> {
         "receive" => {
             let _lease = pathward_admin::publication_gate::publisher(&config, None)?;
             pathward_admin::publication_gate::native_epoch(&config, &mut Real)?;
-            let work = PathBuf::from(codec::string(profile, "work")?);
-            f::directory(&work)?;
-            let _lock = pathward_admin::publication::lock(&work)?;
-            let uploads = work.join("uploads");
-            f::directory(&uploads)?;
-            require(
-                fs::read_dir(&uploads)?.count() < 64,
-                "upload retention limit",
-            )?;
-            let dest = uploads.join(p::nonce()?);
-            f::directory(&dest)?;
+            let dest = p::reserve_upload(profile)?;
             println!("{}", dest.display());
             return Ok(());
         }

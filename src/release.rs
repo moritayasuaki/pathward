@@ -1,6 +1,31 @@
 //! Manifest correspondence and durable release activation decisions.
 use crate::{rules::valid_target, same_path, valid_path};
 
+/// Each flag includes the expected role and presence, even when disabled.
+/// Generation zero indicates a failed state read. Never adopt it on handoff.
+pub fn handoff_bundle(
+    primary: bool,
+    redirect: bool,
+    monitor: bool,
+    control: bool,
+    same_revision: bool,
+    expected_generation: u64,
+    observed_generation: u64,
+) -> bool {
+    primary
+        && redirect
+        && monitor
+        && control
+        && same_revision
+        && expected_generation != 0
+        && observed_generation == expected_generation
+}
+
+/// The serialized supervisor sends a control command only to its active worker.
+pub fn control_dispatch(installed: bool, accepting: bool, replacing: bool, stopping: bool) -> bool {
+    installed && accepting && !replacing && !stopping
+}
+
 /// The incumbent is only drained after the new generation acknowledges
 /// readiness on the same listener with the same published revision.
 pub fn drain_incumbent(

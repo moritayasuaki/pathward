@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "areas": {
+    "ManagedProofs": "待受一式の引継ぎ、公開世代の維持、制御要求の送信先と再送防止",
     "HandoffProofs": "HTTP/3のワーカー切替、CIDの照合と送信先、Retryの有効範囲、ドレインとGOAWAY",
     "AmplificationProofs": "UDPバッチの分割・検証前の経路別バイト上限・送信試行と実送信",
     "ResourceProofs": "全世代のリース保存則、処理枠と配信バイト数の合算、ワーカー重複時の上限",
@@ -32,7 +33,7 @@
     "GuardUpgradeProofs": "復旧ガード更新の世代照合・再試行判断と中断可能な更新の状態モデル",
     "PlanMigrationProofs": "別の復旧計画への同一サービス移行、再起動後の世代回収と保護参照",
     "ContractMigrationProofs": "Rust管理処理の異なるサービス役割・起動契約への移行判断、停止・起動許可と途中書換えの状態モデル",
-    "PublicationProofs": "Rust公開更新の選択・起動識別子付き受領票・世代整理の判断と中断可能な削除の状態モデル",
+    "PublicationProofs": "Rust公開更新の選択・保持件数・起動識別子付き受領票・世代整理の判断と中断可能な削除の状態モデル",
     "BootstrapProofs": "初回準備・公開アップロード・不変アセット・条件付き復元のRust判断と、準備中断・再試行の状態モデル",
     "AuthorityProofs": "公開権限の固定ハッシュ検証とライセンス文書の限定例外"
   },
@@ -41,6 +42,17 @@
     "LinuxProofs.callback_returns_or_unwinds_through_both_drops"
   ],
   "model_only_theorems": [
+    "ManagedProofs.approved_exact",
+    "ManagedProofs.dispatch_exclusive",
+    "ManagedProofs.control_fenced",
+    "ManagedProofs.control_quiet",
+    "ManagedProofs.switch_preserves_publication",
+    "ManagedProofs.dispatch_consumes_one",
+    "ManagedProofs.update_ordered",
+    "ManagedProofs.step_ordered",
+    "ManagedProofs.history_ordered",
+    "ManagedProofs.stale_after_change",
+    "ManagedProofs.no_redispatch",
     "HandoffProofs.publish_exact",
     "HandoffProofs.incompatible_keeps_routes",
     "HandoffProofs.ambiguous_drop",
@@ -267,6 +279,8 @@
     }
   },
   "trusted_boundaries": [
+    "同一の監督プロセスが制御と切替を直列に行い、役割ごとのFDと設定の識別子・世代を正しく照合する。制御用FDは受付ごとに一度だけ引き渡す。監督プロセス自体の再起動と、クライアント側から再接続した要求の重複は対象外。",
+    "保持枠を予約する間、同じ書込みロックの下で既存項目・除外項目・キャッシュ済み項目を正しく数え、予約件数を超えて追加しないこと。",
     "HTTP/3の世代IDは実行単位。IPCの真正性、鍵の独立性、QUIC v1ヘッダーと送信元の取得、CID照合、QuinnによるRetryの検証、ロック下の経路切替と退役の観測を前提とする。既存通信の再割当て防止には他世代の鍵でCIDが一致しないことが必要。GOAWAYはQuinnがクライアント双方向ストリームを番号順に渡し、h3が境界値を正しく符号化するという前提。実時間内の終了や到達は対象外。",
     "各受信データグラムの適格性と一度だけの計上、すべてのUDP送信試行・長さ・分割の忠実な記録、経路の再利用時に新しい未検証期間を識別すること。",
     "同じ枠の会計更新の直列化、正しい送信元キー、所有権と最終解放の対応。配信予約外のメモリー、キューやTLS・カーネルによるコピーは合算の対象外。",
@@ -292,6 +306,57 @@
     "Rust管理アダプターのsystemd観測・停止完了、起動契約と申告リソースの完全性、レビュー済みJSON/ハッシュ/OS操作ライブラリ。これらの全体をLeanで証明したものではない。"
   ],
   "goals": [
+    {
+      "id": "MANAGED-WORKER-HANDOFF",
+      "priority": "P1",
+      "status": "proved",
+      "title": "待受一式の引継ぎ・公開世代の維持・制御接続の一回限りの引渡し",
+      "acceptance": "実装から抽出した待受と制御の判定を使う。同じ監督プロセス内で、公開内容を変えずに実行ファイルだけを替えても世代番号が変わらない。AからBを経てAに戻す場合を含め、古い世代番号での公開更新は拒否される。切替と制御の引渡しを直列に処理するモデルでは待機中・退役中のワーカーに制御要求が渡らず、切替をまたいでも同じ受付番号を再使用できない。",
+      "theorems": [
+        "ManagedProofs.bundle_exact",
+        "ManagedProofs.dispatch_exact",
+        "ManagedProofs.approved_exact",
+        "ManagedProofs.dispatch_exclusive",
+        "ManagedProofs.control_fenced",
+        "ManagedProofs.control_quiet",
+        "ManagedProofs.switch_preserves_publication",
+        "ManagedProofs.dispatch_consumes_one",
+        "ManagedProofs.update_ordered",
+        "ManagedProofs.step_ordered",
+        "ManagedProofs.history_ordered",
+        "ManagedProofs.stale_after_change",
+        "ManagedProofs.no_redispatch"
+      ]
+    },
+    {
+      "id": "PUBLICATION-RETENTION",
+      "priority": "P1",
+      "status": "proved",
+      "title": "旧版の保持枠と公開前の一括予約",
+      "acceptance": "抽出したRustの判定が、既存件数と追加件数の自然数としての和が上限以下という条件と一致する。許可された一括追加が途中で止まっても、その時点で件数を超過しない。上限1,024件での再利用は追加が0件の場合だけ許可し、既に上限を超えた場合は追加0件でも拒否する。",
+      "theorems": [
+        "PublicationProofs.retention_eq",
+        "PublicationProofs.retention_prefix_bounded",
+        "PublicationProofs.full_inventory_only_reuse",
+        "PublicationProofs.excessive_inventory_closed"
+      ]
+    },
+    {
+      "id": "MANAGED-DESCRIPTOR-REFINEMENT",
+      "priority": "P1",
+      "status": "planned",
+      "title": "Linuxの制御ソケットの引渡しと抽象履歴の対応",
+      "acceptance": "待受の役割・同一性と公開世代の検査、受付から制御用FDの引渡し・解放までを実装と対応付ける。監督プロセスとワーカーの通信が途切れたときも、制御要求の送信先が増えず切替と競合しないことを確認する。",
+      "theorems": []
+    },
+    {
+      "id": "PUBLICATION-INVENTORY-REFINEMENT",
+      "priority": "P2",
+      "status": "planned",
+      "title": "旧版の実件数と予約件数の対応",
+      "acceptance": "ロック下での列挙、管理用ファイルの除外、キャッシュ済みかの判断と追加される実ファイルの対応を検証する。列挙エラーや中断時の再開を含め、予約した追加件数を超過しないことを示す。",
+      "theorems": []
+    },
     {
       "id": "HTTP3-WORKER-HANDOFF",
       "priority": "P2",

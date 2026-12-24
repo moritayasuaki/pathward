@@ -432,9 +432,101 @@ impl Server {
     }
 }
 
-pub struct Managed {
+/// The protocol passes one connected stream at a time. Only the supervisor
+/// owns the listener and its cleanup. Both processes run as the trusted service UID.
+pub struct ControlWriter {
     store: SecretStore,
     directory: PathBuf,
+}
+impl ControlWriter {
+    #[cfg(target_os = "linux")]
+    pub fn inherit(
+        directory: &Path,
+        config: &CompiledConfig<'_>,
+        fd: fs::File,
+    ) -> io::Result<Self> {
+        let roots: Vec<_> = config.sites().iter().filter_map(|s| s.root()).collect();
+        let store = SecretStore::inherit(directory, &roots, fd)?;
+        if store.load_config()?.as_deref() != Some(config.source().as_bytes()) {
+            return Err(error());
+        }
+        Ok(Self {
+            store,
+            directory: directory.to_owned(),
+        })
+    }
+    #[cfg(target_os = "linux")]
+    pub fn descriptor(&self) -> &fs::File {
+        self.store.descriptor()
+    }
+    pub fn handle(&self, server: &Server, shutdown: &AtomicBool, mut stream: UnixStream) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let result = (|| -> io::Result<String> {
+            let line = read_line(&mut stream, deadline, 160)?;
+            let fields: Vec<_> = line.split(' ').collect();
+            #[cfg(target_os = "linux")]
+            if fields == ["POOL-FENCE"] {
+                return Ok(format!("{}\n", crate::pool_preflight::witness()?));
+            }
+            if fields == ["STATUS"] {
+                let (generation, revision) = server.status();
+                return Ok(format!("OK {generation} {revision}\n"));
+            }
+            if fields.len() != 4 || !matches!(fields[0], "APPLY" | "ROLLBACK") {
+                return Err(error());
+            }
+            let generation = fields[1].parse().map_err(|_| error())?;
+            let expected = fields[2];
+            if expected.len() != 64
+                || !expected
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            {
+                return Err(error());
+            }
+            let length: usize = fields[3].parse().map_err(|_| error())?;
+            if length > 1_048_576 {
+                return Err(error());
+            }
+            let bytes = if fields[0] == "ROLLBACK" {
+                if length != 0 {
+                    return Err(error());
+                }
+                self.store.load_previous()?.ok_or_else(error)?
+            } else {
+                let mut bytes = vec![0; length];
+                let mut offset = 0;
+                while offset < length {
+                    prepare(&stream, deadline)?;
+                    let n = stream.read(&mut bytes[offset..])?;
+                    if n == 0 {
+                        return Err(error());
+                    }
+                    offset += n;
+                }
+                bytes
+            };
+            let next = server.activate(
+                &self.store,
+                &self.directory,
+                generation,
+                expected,
+                &bytes,
+                shutdown,
+            )?;
+            Ok(format!("OK {next} {}\n", revision(&bytes)))
+        })();
+        // Exactly one command; no shell, paths or error details from a peer.
+        let response = result.unwrap_or_else(|_| "ERR\n".into());
+        let _ = write_deadline(
+            &mut stream,
+            response.as_bytes(),
+            Instant::now() + Duration::from_secs(1),
+        );
+    }
+}
+pub struct Managed {
+    writer: ControlWriter,
     socket: PathBuf,
     listener: UnixListener,
     socket_identity: (u64, u64),
@@ -475,80 +567,47 @@ impl Managed {
         let meta = fs::symlink_metadata(&socket)?;
         let socket_identity = (meta.dev(), meta.ino());
         Ok(Self {
-            store,
-            directory: directory.to_owned(),
+            writer: ControlWriter {
+                store,
+                directory: directory.to_owned(),
+            },
             socket,
             listener,
             socket_identity,
         })
     }
+    #[cfg(target_os = "linux")]
+    pub fn handoff_descriptor(&self) -> io::Result<&fs::File> {
+        let meta = fs::symlink_metadata(&self.socket)?;
+        if !meta.file_type().is_socket()
+            || (meta.dev(), meta.ino()) != self.socket_identity
+            || meta.uid() != rustix::process::geteuid().as_raw()
+            || meta.mode() & 0o7777 != 0o600
+        {
+            return Err(error());
+        }
+        Ok(self.writer.descriptor())
+    }
+    #[cfg(target_os = "linux")]
+    pub fn accept(&self) -> io::Result<Option<UnixStream>> {
+        match self.listener.accept() {
+            Ok((stream, _)) => Ok(Some(stream)),
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+                ) =>
+            {
+                Ok(None)
+            }
+            Err(e) => Err(e),
+        }
+    }
     pub fn run(&self, server: &Server, shutdown: &AtomicBool) -> io::Result<()> {
         while !shutdown.load(Ordering::Acquire) {
             match self.listener.accept() {
-                Ok((mut stream, _)) => {
-                    let deadline = Instant::now() + Duration::from_secs(5);
-                    let result = (|| -> io::Result<String> {
-                        let line = read_line(&mut stream, deadline, 160)?;
-                        let fields: Vec<_> = line.split(' ').collect();
-                        #[cfg(target_os = "linux")]
-                        if fields == ["POOL-FENCE"] {
-                            return Ok(format!("{}\n", crate::pool_preflight::witness()?));
-                        }
-                        if fields == ["STATUS"] {
-                            let (generation, revision) = server.status();
-                            return Ok(format!("OK {generation} {revision}\n"));
-                        }
-                        if fields.len() != 4 || !matches!(fields[0], "APPLY" | "ROLLBACK") {
-                            return Err(error());
-                        }
-                        let generation = fields[1].parse().map_err(|_| error())?;
-                        let expected = fields[2];
-                        if expected.len() != 64
-                            || !expected
-                                .bytes()
-                                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-                        {
-                            return Err(error());
-                        }
-                        let length: usize = fields[3].parse().map_err(|_| error())?;
-                        if length > 1_048_576 {
-                            return Err(error());
-                        }
-                        let bytes = if fields[0] == "ROLLBACK" {
-                            if length != 0 {
-                                return Err(error());
-                            }
-                            self.store.load_previous()?.ok_or_else(error)?
-                        } else {
-                            let mut bytes = vec![0; length];
-                            let mut offset = 0;
-                            while offset < length {
-                                prepare(&stream, deadline)?;
-                                let n = stream.read(&mut bytes[offset..])?;
-                                if n == 0 {
-                                    return Err(error());
-                                }
-                                offset += n;
-                            }
-                            bytes
-                        };
-                        let next = server.activate(
-                            &self.store,
-                            &self.directory,
-                            generation,
-                            expected,
-                            &bytes,
-                            shutdown,
-                        )?;
-                        Ok(format!("OK {next} {}\n", revision(&bytes)))
-                    })();
-                    // Exactly one command; no shell, paths or error details from a peer.
-                    let response = result.unwrap_or_else(|_| "ERR\n".into());
-                    let _ = write_deadline(
-                        &mut stream,
-                        response.as_bytes(),
-                        Instant::now() + Duration::from_secs(1),
-                    );
+                Ok((stream, _)) => {
+                    self.writer.handle(server, shutdown, stream);
                 }
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                     thread::sleep(Duration::from_millis(10))

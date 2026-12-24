@@ -151,7 +151,8 @@ test uses the standard six-connection peer limit. Its polling client binds
 
 For SIGHUP reload, SIGTERM/SIGINT draining, redacted JSON logging and the optional
 loopback `--monitor` endpoints, see [runtime operation](runtime.md).
-For supervised single-listener upgrades, see [worker handoff](worker-handoff.md).
+For supervised upgrades with redirects, monitoring and managed publication,
+see [worker handoff](worker-handoff.md).
 A standby worker requires an existing valid certificate for each group.
 It reads the cache without writing, then takes exclusive renewal locks and
 loads the latest durable certificates when the previous worker releases them.

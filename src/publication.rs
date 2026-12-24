@@ -26,3 +26,8 @@ pub fn collection_allowed(
 ) -> bool {
     stable && later_boot && observed && !protected && exact
 }
+
+/// Only reserve new slots. A verified existing release needs no additional slot.
+pub fn retention_allowed(retained: u64, additions: u64, limit: u64) -> bool {
+    retained <= limit && additions <= limit - retained
+}

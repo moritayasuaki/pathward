@@ -1,0 +1,161 @@
+{
+  "base_commit": "f5c9d91adb7c7e93c7601261e232043f9f74c0d1",
+  "scope": "Loopback-only system tests under a disposable Linux guest. Synthetic site and local cached certificate. No live site, production secrets or public CA.",
+  "target_manifest": "audit/pool-linux-target.json",
+  "guest": {
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "image_sha256": "406630c08b5e545fcc7209854b129d47e3af822db128c9f19336593b5a2d3fe0",
+    "release": "6.8.0-147-generic",
+    "version_signature": "Ubuntu 6.8.0-147.147-generic 6.8.12",
+    "kernel_sha256": "41ba36d860aa0b0cd995f4ca8856d80249b244577e704929b55be13fbd1ebd2f"
+  },
+  "machine": "QEMU 11.1.4 x86_64 -machine pc -accel tcg,thread=multi -cpu max -smp 4 -m 1536 -nic none, normal wall time",
+  "isolation": "Each run boots a fresh qcow2 overlay of the initialized image. Network wait and cloud-init disabled after offline setup. Test ISO read-only, kernel and executable digests checked. Only lo present. Tests and workers use uid/gid 65534 with cleared groups and no-new-privs.",
+  "build": "Rust 1.99.1 x86_64-unknown-linux-musl, Zig 0.15.2 cc/ar, rust-lld. Cargo offline, locked, incremental off. Test and candidate opt-level 1. Alternate worker opt-level 2 from the same source.",
+  "source_manifest_check": "( find src server/src config/src vendor/rustls-acme/src vendor/h3/src shared admin/src server/tests/handoff -type f -name '*.rs' | LC_ALL=C sort | xargs shasum -a 256\nshasum -a 256 Cargo.toml Cargo.lock admin/Cargo.toml admin/Cargo.lock server/Cargo.toml server/Cargo.lock config/Cargo.toml config/Cargo.lock vendor/rustls-acme/Cargo.toml vendor/h3/Cargo.toml server/tests/handoff.rs admin/tests/publication.rs ) | shasum -a 256",
+  "source_manifest_sha256": "cbf35d6dddd79c256b1ee9387d0b6fc93309e8c69b1970f01c82d3199de15e6e",
+  "inputs_sha256": {
+    "admin-bin": "10b7464f59130320d6799afe72ff2d864bbf3a12344c06e1904e1a0f6832caf5",
+    "alternate-bin": "aecaea21e2cdf58753e5fe0becb9f24da12d4be0bf537087657373b204c16a6f",
+    "descriptor-bin": "1cfd5b6698148c57955a04004f4c76554ccb4c76b1c9c51c9744483aba2b797f",
+    "handoff-bin": "fc2e09fea91664ee6680ed93d78d36e204edb28ea1af2d04f10a823cbeb7e04b",
+    "legacy-bin": "ab20014a576ef7756251a7005df5c9e29c382617709cc838b7a21afdb90376e8",
+    "publication-bin": "4c22453880a9fc3de59db76c772c69cf19b5c052f6cd9b9f1981b769fb9f1c61",
+    "release-bin": "29f38c42ba92b012d66de4b037b3ae0edd2e86e343d81003e6612d012a27dc33",
+    "server-bin": "1df72b37e88ddd27c7fc28ff986b6be72fbe670fa845bc02ec634fe0df9d40f5",
+    "guest.sh": "1211949089723ba346eb632f302814cb8d78b6953628268464a899e9a8a69c72"
+  },
+  "commands": [
+    "export PATHWARD_TEST_BIN=/opt/check/server-bin PATHWARD_RELEASE_BIN=/opt/check/release-bin",
+    "export PATHWARD_MANAGED_COMPAT_BIN=/opt/check/alternate-bin",
+    "export PATHWARD_PREVIOUS_BIN=/opt/check/legacy-bin PATHWARD_COMPAT_BIN=/opt/check/legacy-bin PATHWARD_LEGACY_BIN=/opt/check/legacy-bin",
+    "./admin-bin retention_ --test-threads=1 --show-output --color never",
+    "./publication-bin retention_ --test-threads=1 --show-output --color never",
+    "./descriptor-bin --test-threads=1 --show-output --color never",
+    "./handoff-bin --include-ignored --test-threads=1 --show-output --color never"
+  ],
+  "compatibility": [
+    "The managed bundle requires a compatible supervisor and worker. A pre-bundle f5c9d91 candidate must be refused without loss of the active control socket. Managed replacement and reversal use two distinguishable builds of the new protocol.",
+    "The ordinary TCP and QUIC tests use f5c9d91 for live upgrade and rollback. The older 69c5ace standalone HTTP/3 binary requires a planned restart in both directions."
+  ],
+  "setup_observation": "One exploratory boot stopped emitting test output when the guest login prompt appeared. It was discarded without recording a result. All measured runs open the serial console 15 seconds after service start. Application timeouts were unchanged.",
+  "checks": [
+    "After final TERM, GOAWAY preceded a 503 response on /readyz and 200 on /healthz. The monitor reported ready 0 and draining 1. The final POST completed once. The control socket was absent when the supervisor exited.",
+    "Descriptor checks reject missing, mislabeled or extra rights. TCP listeners must match the requested endpoint and received descriptors close on exec. A public monitor or port zero is refused.",
+    "During managed upgrade and rollback, a pending HTTP/3 POST completes once on the retiring worker after GOAWAY. The active worker serves TLS content, redirects with the original query, loopback readiness and generation metrics, and accepts competing publication commands.",
+    "The same private mode-0600 socket remains bound. Each pair of matching revision and generation requests gets one success and one explicit ERR. STATUS, the durable configuration and public TLS body agree after each change. Stale generations are refused even when the digest matches.",
+    "Changing only the source UDP port or only the source IP between Retry and the next Initial yields INVALID_TOKEN. Fresh connections work afterward.",
+    "The ordinary handoff holds an origin response through the five-second deadline and checks that the successor replies first. No extra origin request is allowed.",
+    "Upload slots and retained jobs have separate 1,024 limits. Recovery remains available at capacity. Two snapshot misses with one slot remaining are refused before any capture. Full cache hits are revalidated and tampering is refused."
+  ],
+  "timing": "Guest elapsed time is functional evidence. Standard overlap ends after writer transfer. Managed overlap includes status, content, competing publication and stale generation checks. Held POST timing starts at WORKER_ACTIVE with the existing 4 to 6 second observation window around a five-second application drain. Host sampling period is 50 ms.",
+  "runs": [
+    {
+      "start_utc": "2026-12-24T11:53:50Z",
+      "finish_utc": "2026-12-24T11:55:04Z",
+      "serial_sha256": "4e45932986e9cf0a152a6166f991224c3a0c95dc4a8ae5af4d7fbfe02011b419",
+      "passed": 15,
+      "failed": 0,
+      "standard": [
+        {
+          "direction": "upgrade",
+          "elapsed_ms": 1022
+        },
+        {
+          "direction": "rollback",
+          "elapsed_ms": 1247
+        }
+      ],
+      "managed": [
+        {
+          "direction": "upgrade",
+          "generation": 3,
+          "elapsed_ms": 1168
+        },
+        {
+          "direction": "rollback",
+          "generation": 4,
+          "elapsed_ms": 1327
+        }
+      ],
+      "held_post": {
+        "origin_eof_ms": 5033,
+        "successor_reply_ms": 183
+      },
+      "host": {
+        "samples": 2217,
+        "gaps_over_250ms": 0,
+        "max_wall_ms": 107,
+        "max_monotonic_ms_rounded_up": 107
+      },
+      "tests": [
+        "publisher::tests::retention_counts_jobs_and_keeps_recovery_available_at_capacity",
+        "retention_reserves_all_sites_before_capture_and_rechecks_a_full_cache",
+        "cutover_policy::tests::protocol_denies_missing_checks_and_rejects_ambiguous_inputs",
+        "supervisor::bundle::tests::refuses_public_monitor_or_unstable_listener_ports",
+        "supervisor::bundle::tests::rejects_missing_confused_and_duplicate_rights",
+        "supervisor::bundle::tests::requires_exact_listening_endpoint_and_cloexec",
+        "cross_version_http3_restart_and_rollback_keep_cache_and_reject_incompatible_worker",
+        "cross_version_tcp_supervisor_upgrades_then_rolls_back_on_the_same_listener",
+        "http3_replacement_drains_an_open_stream_while_the_successor_serves_then_rolls_back",
+        "http3_supervision_preserves_strict_retry_ip_and_port_checks",
+        "http3_worker_drain_expires_a_held_post_without_replaying_it",
+        "managed::managed_handoff_keeps_one_publication_owner_through_upgrade_and_rollback",
+        "reload_then_replace_keeps_denials_and_does_not_resubmit_a_lost_post",
+        "supervisor_rejects_drift_and_hands_off_the_listener_before_draining",
+        "supervisor_serves_cached_tls_and_transfers_the_exclusive_acme_writer"
+      ]
+    }
+  ],
+  "wildcard": {
+    "start_utc": "2026-12-24T11:54:15Z",
+    "finish_utc": "2026-12-24T11:54:25Z",
+    "setup": "A separate offline guest ran a private copy of the managed test. Only endpoint selection and the isolation assertions differed. Server executables match the first guest byte for byte. The harness checked uid 65534 and a single lo interface. Only in this disposable guest, net.ipv4.ip_unprivileged_port_start was set to 80.",
+    "bindings": "--listen 0.0.0.0:443 --experimental-http3 --http-listen 0.0.0.0:80 --monitor 127.0.0.1:39090 --control-dir CONTROL_DIR",
+    "clients": "Loopback destination 127.0.0.1 on TCP 80/443, UDP 443 and TCP 39090. Same private Unix socket, transitions and Retry rejection checks as the ephemeral-port case.",
+    "command": "PATHWARD_TEST_BIN=/opt/check/server-bin PATHWARD_MANAGED_COMPAT_BIN=/opt/check/alternate-bin PATHWARD_LEGACY_BIN=/opt/check/legacy-bin ./handoff-bin managed:: --test-threads=1 --show-output --color never",
+    "managed": [
+      {
+        "direction": "upgrade",
+        "generation": 3,
+        "elapsed_ms": 1329
+      },
+      {
+        "direction": "rollback",
+        "generation": 4,
+        "elapsed_ms": 1436
+      }
+    ],
+    "passed": 1,
+    "failed": 0,
+    "managed_fixture_sha256": "a892bad91dfcb4d6f31b4a436d370a36c9b5f967f2f3a80864fb37808221a503",
+    "inputs_sha256": {
+      "alternate-bin": "aecaea21e2cdf58753e5fe0becb9f24da12d4be0bf537087657373b204c16a6f",
+      "handoff-bin": "6047d23645a8c2ea7d35f5f18b50bcb788c08fdc4e97fae7144ec1ba0bab053f",
+      "legacy-bin": "ab20014a576ef7756251a7005df5c9e29c382617709cc838b7a21afdb90376e8",
+      "server-bin": "1df72b37e88ddd27c7fc28ff986b6be72fbe670fa845bc02ec634fe0df9d40f5",
+      "guest.sh": "37656d2a2aae1a6801e8e8285c0a982a34bec6c90f04854d062ece72e9573cb1"
+    },
+    "serial_sha256": "5f6d6ac79fa78f90c7d44d55f08719870c370f504f3b6fbd6e92ba1e84f72c6b",
+    "host": {
+      "samples": 1402,
+      "gaps_over_250ms": 0,
+      "max_wall_ms": 135,
+      "max_monotonic_ms_rounded_up": 136
+    }
+  },
+  "dependency_audit": {
+    "checked_at": "2026-12-24T11:36:05.780125+00:00",
+    "auditor": "cargo-audit 0.22.2",
+    "database_commit": "33414a2a2e25a68505e69d6961660fe410126d90",
+    "profiles": [
+      "server_candidate",
+      "configuration",
+      "http_server",
+      "native_administrator"
+    ],
+    "manifest_or_lockfile_changes": false,
+    "findings": 0,
+    "warnings": 0
+  }
+}

@@ -2,7 +2,7 @@
 
 The [proof registry](../proofs/registry.json) records the statement, location,
 scope and axiom dependencies of each theorem. The [roadmap](../proofs/roadmap.json)
-tracks the remaining implementation assumptions. The three results below are
+tracks the remaining implementation assumptions. The results below are
 safety properties. They hold at finite prefixes, including when a request
 stalls or the process does not finish a transition.
 
@@ -120,6 +120,49 @@ consistent interpretation of each revision by trusted binaries. They exclude
 client retries, independent discovery probes and application transaction
 semantics. The candidate inherits the TCP listener and, for HTTP/3, a
 private datagram socket. The public UDP socket stays with the supervisor.
+
+## Managed listeners and control requests
+
+[ManagedProofs](../proofs/ManagedProofs.lean) models one supervisor lifetime.
+It distinguishes worker lifetimes from the publication generation used by
+the control socket. The older [replacement model](../proofs/ReplacementProofs.lean)
+uses a worker-local generation starting at one to reason about request
+ownership. Its reset rule does not describe managed publication.
+
+- `bundle_exact` checks the extracted Rust predicate for the primary,
+  redirect, monitor and control roles. A disabled role must match on both
+  sides. `approved_exact` combines this predicate with route publication.
+  A candidate must report the same revision and nonzero generation, pass
+  compatibility checks and acknowledge that it is accepting.
+- `switch_preserves_publication` and `history_ordered` cover arbitrary
+  interleavings of serialized commands, reloads, worker changes and retirements.
+  A binary switch preserves both fields. A revision change requires a higher
+  generation. `stale_after_change` shows that even a return to the original
+  revision after a binary rollback cannot make an old generation current.
+- `dispatch_exact` checks the extracted control gate. The model sends each
+  accepted connection to the installed active worker only. A standby or
+  retiring worker cannot receive it. During replacement or shutdown the gate
+  stays closed. A control step leaves routing unchanged and consumes its
+  connection ordinal even on failure. `no_redispatch` shows every later
+  dispatch uses a higher ordinal. The ordinal is a proof device. A client
+  reconnecting creates a separate request.
+
+These results assume the supervisor serializes the decisions, compares
+the correct socket identities and passes each accepted descriptor at most
+once. They trust status reports from reviewed workers, the IPC channel and
+the operating system. The model excludes restart of the supervisor and
+does not prove that a command completed when its response was lost.
+
+## Retaining older publications
+
+[PublicationProofs](../proofs/PublicationProofs.lean) checks the extracted
+`retention_allowed` subtraction against addition on unbounded natural
+numbers. Every prefix of a reserved batch fits. At 1,024 entries only
+reuse without additions passes that count check. An excessive inventory
+fails even for a zero-size batch. Storage and other limits apply independently.
+The proof assumes accurate counts under the writer lock, including correct
+metadata exemptions, cache hits and a bound on actual additions. It does
+not prove directory enumeration or crash recovery of partial files.
 
 ## HTTP/3 ownership across versions
 

@@ -147,6 +147,20 @@ impl Server {
     pub fn pause_worker(&self) {
         self.worker_paused.store(true, Ordering::Release);
     }
+    /// Initialize a fresh, paused server before any serving threads exist.
+    /// Preserve the CAS token even if the configuration bytes have cycled.
+    #[cfg(target_os = "linux")]
+    pub fn inherit_generation(&mut self, generation: u64) -> io::Result<()> {
+        if generation == 0 || !*self.worker_paused.get_mut() || *self.worker_ready.get_mut() {
+            return Err(io::Error::other("invalid worker generation"));
+        }
+        let state = Arc::get_mut(&mut self.state)
+            .and_then(|lock| lock.get_mut().ok())
+            .filter(|s| !s.draining && s.generation == 1)
+            .ok_or_else(|| io::Error::other("worker already started"))?;
+        state.generation = generation;
+        Ok(())
+    }
     pub fn release_worker(&self) {
         self.worker_paused.store(false, Ordering::Release);
     }
@@ -1063,13 +1077,14 @@ impl Server {
     pub fn serve_tls_http3_worker(
         &self,
         listener: TcpListener,
+        redirect: Option<TcpListener>,
         udp: quic_handoff::WorkerSocket,
         shutdown: &AtomicBool,
         tls: &tls::TlsServer,
     ) -> io::Result<()> {
         self.serve_transport(
             listener,
-            None,
+            redirect,
             shutdown,
             Some(tls),
             Some(http3::Socket::Worker(udp)),

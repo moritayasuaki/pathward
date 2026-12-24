@@ -12,6 +12,7 @@ import GuardUpgradeProofs
 import HandoffProofs
 import Http3Proofs
 import LinuxProofs
+import ManagedProofs
 import OperationProofs
 import PathwardProofs
 import PlanMigrationProofs
@@ -363,6 +364,19 @@ import UpstreamProofs
 #print axioms LinuxProofs.guarded_write_requires_original_release
 #print axioms LinuxProofs.original_release_has_prior_witness
 #print axioms LinuxProofs.either_rollback_preserves_guard_and_submissions
+#print axioms ManagedProofs.bundle_exact
+#print axioms ManagedProofs.dispatch_exact
+#print axioms ManagedProofs.approved_exact
+#print axioms ManagedProofs.dispatch_exclusive
+#print axioms ManagedProofs.control_fenced
+#print axioms ManagedProofs.control_quiet
+#print axioms ManagedProofs.switch_preserves_publication
+#print axioms ManagedProofs.dispatch_consumes_one
+#print axioms ManagedProofs.update_ordered
+#print axioms ManagedProofs.step_ordered
+#print axioms ManagedProofs.history_ordered
+#print axioms ManagedProofs.stale_after_change
+#print axioms ManagedProofs.no_redispatch
 #print axioms OperationProofs.nonce_retry_exact
 #print axioms OperationProofs.nonce_retry_once
 #print axioms OperationProofs.delay_bounds
@@ -521,6 +535,10 @@ import UpstreamProofs
 #print axioms PublicationProofs.every_interrupted_prefix_preserves_roots
 #print axioms PublicationProofs.transitive_dependencies_survive
 #print axioms PublicationProofs.partial_unlink_retry_idempotent
+#print axioms PublicationProofs.retention_eq
+#print axioms PublicationProofs.retention_prefix_bounded
+#print axioms PublicationProofs.full_inventory_only_reuse
+#print axioms PublicationProofs.excessive_inventory_closed
 #print axioms RecoveryProofs.new_iff
 #print axioms RecoveryProofs.old_iff
 #print axioms RecoveryProofs.invalid_plan_holds

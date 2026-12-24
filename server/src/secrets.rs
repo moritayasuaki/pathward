@@ -121,6 +121,29 @@ mod linux {
             }
             Ok(store)
         }
+        pub(crate) fn descriptor(&self) -> &File {
+            &self.directory
+        }
+        /// A lock on a different open file description would conflict with
+        /// the supervisor. Pin the validated path, then verify that the passed
+        /// directory is that same inode and shares the exclusive flock.
+        pub(crate) fn inherit(path: &Path, roots: &[&str], directory: File) -> io::Result<Self> {
+            let mut store = Self::prepare(path, roots, true)?;
+            let observed = store.directory.metadata()?;
+            let passed = directory.metadata()?;
+            if (observed.dev(), observed.ino()) != (passed.dev(), passed.ino()) {
+                return Err(denied());
+            }
+            store.directory = directory;
+            store.check_directory()?;
+            fs::flock(&store.directory, FlockOperation::NonBlockingLockExclusive)?;
+            // Only the parent performs startup cleanup. Never remove a pending
+            // transaction while installing a worker.
+            store
+                .writer
+                .store(true, std::sync::atomic::Ordering::Release);
+            Ok(store)
+        }
         pub(crate) fn writable(&self) -> bool {
             self.writer.load(std::sync::atomic::Ordering::Acquire)
         }
